@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ReadRouteImport } from './routes/read'
 import { Route as LoadingRouteImport } from './routes/loading'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
@@ -19,6 +21,16 @@ import { Route as DashboardLearningPathRouteImport } from './routes/dashboard.le
 import { Route as DashboardExportsRouteImport } from './routes/dashboard.exports'
 import { Route as DashboardArchitectureRouteImport } from './routes/dashboard.architecture'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReadRoute = ReadRouteImport.update({
+  id: '/read',
+  path: '/read',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoadingRoute = LoadingRouteImport.update({
   id: '/loading',
   path: '/loading',
@@ -69,6 +81,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/loading': typeof LoadingRoute
+  '/read': typeof ReadRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/exports': typeof DashboardExportsRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
@@ -79,6 +93,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/loading': typeof LoadingRoute
+  '/read': typeof ReadRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/exports': typeof DashboardExportsRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
@@ -91,6 +107,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/loading': typeof LoadingRoute
+  '/read': typeof ReadRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/exports': typeof DashboardExportsRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
@@ -104,6 +122,8 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/loading'
+    | '/read'
+    | '/sitemap.xml'
     | '/dashboard/architecture'
     | '/dashboard/exports'
     | '/dashboard/learning-path'
@@ -114,6 +134,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/loading'
+    | '/read'
+    | '/sitemap.xml'
     | '/dashboard/architecture'
     | '/dashboard/exports'
     | '/dashboard/learning-path'
@@ -125,6 +147,8 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/loading'
+    | '/read'
+    | '/sitemap.xml'
     | '/dashboard/architecture'
     | '/dashboard/exports'
     | '/dashboard/learning-path'
@@ -137,10 +161,26 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   LoadingRoute: typeof LoadingRoute
+  ReadRoute: typeof ReadRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/read': {
+      id: '/read'
+      path: '/read'
+      fullPath: '/read'
+      preLoaderRoute: typeof ReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/loading': {
       id: '/loading'
       path: '/loading'
@@ -233,6 +273,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRouteWithChildren,
   LoadingRoute: LoadingRoute,
+  ReadRoute: ReadRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
