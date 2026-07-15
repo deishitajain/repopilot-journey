@@ -10,14 +10,14 @@ import {
 } from "lucide-react";
 import { BrandMark } from "./brand-mark";
 
-const NAV = [
+const NAV: Array<{ to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }> = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/dashboard/learning-path", label: "Learning Path", icon: Compass },
   { to: "/dashboard/architecture", label: "Architecture", icon: Network },
   { to: "/dashboard/progress", label: "Progress", icon: TrendingUp },
   { to: "/dashboard/exports", label: "Exports", icon: Download },
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
-] as const;
+];
 
 export function DashboardSidebar() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
@@ -37,7 +37,7 @@ export function DashboardSidebar() {
           return (
             <Link
               key={item.to}
-              to={item.to}
+              to={item.to as "/dashboard"}
               className={[
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                 active
