@@ -17,6 +17,7 @@ import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settin
 import { Route as DashboardProgressRouteImport } from './routes/dashboard.progress'
 import { Route as DashboardLearningPathRouteImport } from './routes/dashboard.learning-path'
 import { Route as DashboardExportsRouteImport } from './routes/dashboard.exports'
+import { Route as DashboardArchitectureRouteImport } from './routes/dashboard.architecture'
 
 const LoadingRoute = LoadingRouteImport.update({
   id: '/loading',
@@ -58,11 +59,17 @@ const DashboardExportsRoute = DashboardExportsRouteImport.update({
   path: '/exports',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardArchitectureRoute = DashboardArchitectureRouteImport.update({
+  id: '/architecture',
+  path: '/architecture',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/loading': typeof LoadingRoute
+  '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/exports': typeof DashboardExportsRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
   '/dashboard/progress': typeof DashboardProgressRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/loading': typeof LoadingRoute
+  '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/exports': typeof DashboardExportsRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
   '/dashboard/progress': typeof DashboardProgressRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/loading': typeof LoadingRoute
+  '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/exports': typeof DashboardExportsRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
   '/dashboard/progress': typeof DashboardProgressRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/loading'
+    | '/dashboard/architecture'
     | '/dashboard/exports'
     | '/dashboard/learning-path'
     | '/dashboard/progress'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/loading'
+    | '/dashboard/architecture'
     | '/dashboard/exports'
     | '/dashboard/learning-path'
     | '/dashboard/progress'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/loading'
+    | '/dashboard/architecture'
     | '/dashboard/exports'
     | '/dashboard/learning-path'
     | '/dashboard/progress'
@@ -185,10 +197,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardExportsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/architecture': {
+      id: '/dashboard/architecture'
+      path: '/architecture'
+      fullPath: '/dashboard/architecture'
+      preLoaderRoute: typeof DashboardArchitectureRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
 interface DashboardRouteChildren {
+  DashboardArchitectureRoute: typeof DashboardArchitectureRoute
   DashboardExportsRoute: typeof DashboardExportsRoute
   DashboardLearningPathRoute: typeof DashboardLearningPathRoute
   DashboardProgressRoute: typeof DashboardProgressRoute
@@ -197,6 +217,7 @@ interface DashboardRouteChildren {
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardArchitectureRoute: DashboardArchitectureRoute,
   DashboardExportsRoute: DashboardExportsRoute,
   DashboardLearningPathRoute: DashboardLearningPathRoute,
   DashboardProgressRoute: DashboardProgressRoute,
