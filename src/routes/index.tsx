@@ -67,7 +67,7 @@ function Hero() {
           Learn any codebase.
           <br />
           <span className="font-display italic font-normal text-gradient-accent">
-            Like the original developers wrote the roadmap.
+            The roadmap every repository should have come with.
           </span>
         </motion.h1>
 
