@@ -1,0 +1,478 @@
+{
+  "name": "RepoPilot_DEV_v1",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// ===============================\n// RepoPilot - Repository Intelligence Engine\n// Node 5\n// ===============================\n\nconst tree = $input.first().json.tree;\n\n// -------------------------------\n// Framework & Language Detection\n// -------------------------------\n\nlet framework = \"Unknown\";\nlet language = \"Unknown\";\n\nconst allPaths = tree.map(file => file.path.toLowerCase());\n\nif (allPaths.includes(\"package.json\")) {\n  language = \"JavaScript / TypeScript\";\n\n  if (allPaths.some(f => f.includes(\"next.config\"))) {\n    framework = \"Next.js\";\n  } else if (allPaths.some(f => f.includes(\"vite.config\"))) {\n    framework = \"Vite\";\n  } else if (allPaths.some(f => f.includes(\"angular.json\"))) {\n    framework = \"Angular\";\n  } else {\n    framework = \"React / Node.js\";\n  }\n}\n\nif (allPaths.includes(\"requirements.txt\")) {\n  language = \"Python\";\n\n  if (allPaths.includes(\"manage.py\")) {\n    framework = \"Django\";\n  } else if (allPaths.includes(\"app.py\")) {\n    framework = \"Flask\";\n  } else {\n    framework = \"Python\";\n  }\n}\n\nif (allPaths.includes(\"pom.xml\")) {\n  language = \"Java\";\n  framework = \"Spring Boot\";\n}\n\nif (allPaths.includes(\"cargo.toml\")) {\n  language = \"Rust\";\n  framework = \"Rust\";\n}\n\nif (allPaths.includes(\"go.mod\")) {\n  language = \"Go\";\n  framework = \"Go\";\n}\n\n// -------------------------------\n// Ignore Files\n// -------------------------------\n\nconst ignoredPatterns = [\n  \"node_modules/\",\n  \"dist/\",\n  \"build/\",\n  \"coverage/\",\n  \".next/\",\n  \".git/\",\n  \".png\",\n  \".jpg\",\n  \".jpeg\",\n  \".gif\",\n  \".svg\",\n  \".ico\",\n  \".lock\",\n  \"package-lock.json\",\n  \"yarn.lock\",\n  \"pnpm-lock.yaml\"\n];\n\n// -------------------------------\n// File Scoring Rules\n// -------------------------------\n\nconst scoreRules = [\n  { keyword: \"README.md\", score: 100, label: \"🟢 Start Here\" },\n  { keyword: \"package.json\", score: 95, label: \"🟢 Start Here\" },\n  { keyword: \"requirements.txt\", score: 95, label: \"🟢 Start Here\" },\n  { keyword: \"main.\", score: 90, label: \"🟢 Start Here\" },\n  { keyword: \"index.\", score: 85, label: \"🟢 Start Here\" },\n  { keyword: \"server.\", score: 85, label: \"🟢 Start Here\" },\n\n  { keyword: \"app.\", score: 80, label: \"🔵 Core Architecture\" },\n  { keyword: \"api\", score: 75, label: \"🔵 Core Architecture\" },\n  { keyword: \"routes\", score: 75, label: \"🔵 Core Architecture\" },\n  { keyword: \"controllers\", score: 70, label: \"🔵 Core Architecture\" },\n\n  { keyword: \"pages\", score: 65, label: \"🟡 Important\" },\n  { keyword: \"services\", score: 65, label: \"🟡 Important\" },\n  { keyword: \"middleware\", score: 65, label: \"🟡 Important\" },\n  { keyword: \"models\", score: 60, label: \"🟡 Important\" },\n  { keyword: \"components\", score: 60, label: \"🟡 Important\" },\n  { keyword: \"hooks\", score: 60, label: \"🟡 Important\" },\n  { keyword: \"src/\", score: 55, label: \"🟡 Important\" },\n  { keyword: \"config\", score: 55, label: \"🟡 Important\" },\n\n  { keyword: \"utils\", score: 25, label: \"⚪ Reference\" },\n  { keyword: \"test\", score: 10, label: \"⚪ Reference\" }\n];\n\n// -------------------------------\n// Why each file matters\n// -------------------------------\n\nconst reasons = {\n  \"README.md\": \"Project overview and setup instructions.\",\n  \"package.json\": \"Project dependencies and available scripts.\",\n  \"requirements.txt\": \"Python dependencies.\",\n  \"main.\": \"Likely application entry point.\",\n  \"index.\": \"Application bootstrap file.\",\n  \"server.\": \"Starts the backend server.\",\n  \"app.\": \"Application configuration and routing.\",\n  \"api\": \"Defines backend API endpoints.\",\n  \"routes\": \"Defines application routes.\",\n  \"controllers\": \"Contains request handling logic.\",\n  \"services\": \"Business logic layer.\",\n  \"middleware\": \"Processes requests before controllers.\",\n  \"models\": \"Defines database or data models.\",\n  \"components\": \"Reusable UI components.\",\n  \"hooks\": \"Reusable application logic.\",\n  \"pages\": \"Top-level application pages.\",\n  \"config\": \"Project configuration.\",\n  \"src/\": \"Primary source code directory.\",\n  \"utils\": \"Helper utilities.\",\n  \"test\": \"Testing code.\"\n};\n\n// -------------------------------\n// Intelligence Engine\n// -------------------------------\n\nconst ranked = [];\n\nfor (const file of tree) {\n\n  if (file.type !== \"blob\") continue;\n\n  const path = file.path;\n\n  if (ignoredPatterns.some(pattern => path.includes(pattern))) continue;\n\n  let score = 20;\n  let priority = \"⚪ Reference\";\n  let reason = \"Supporting project file.\";\n  let stage = 4;\n\n  for (const rule of scoreRules) {\n\n    if (path.includes(rule.keyword)) {\n\n      if (rule.score > score) {\n        score = rule.score;\n        priority = rule.label;\n        reason = reasons[rule.keyword] || reason;\n      }\n\n    }\n\n  }\n\n  // Suggested learning stage\n  if (score >= 90) {\n    stage = 1;\n  } else if (score >= 70) {\n    stage = 2;\n  } else if (score >= 50) {\n    stage = 3;\n  }\n\n  ranked.push({\n    path,\n    score,\n    priority,\n    reason,\n    framework,\n    language,\n    stage\n  });\n\n}\n\n// Highest score first\nranked.sort((a, b) => b.score - a.score);\n\n// Return ALL files\n// Filtering happens in Node 6\nreturn ranked.map(file => ({\n  json: file\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        0
+      ],
+      "id": "0229cf82-ce8b-4868-82f7-c344de1451d8",
+      "name": "Repository intelligence engine"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "score",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "7e3eccc2-373b-479f-bf01-9329fe792c1c",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "maxItems": 20
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "a8be9afd-96d2-4f83-88f5-0e012367941e",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "url": "={{\n\"https://raw.githubusercontent.com/\" +\n$(\"Extract Owner & Repo\").first().json.owner +\n\"/\" +\n$(\"Extract Owner & Repo\").first().json.repo +\n\"/main/\" +\n$json.path\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1632,
+        0
+      ],
+      "id": "5b9634a4-12d4-49e1-a7cf-f6e2f6b5d503",
+      "name": "Download File Content"
+    },
+    {
+      "parameters": {
+        "jsCode": "const MAX_CHARS = 20000;\n\n// Get ALL incoming items\nconst items = $input.all();\n\n// Process every file\nreturn items.map(item => {\n\n    let content = item.json.data || \"\";\n\n    if (typeof content !== \"string\") {\n        content = \"\";\n    }\n\n    const wasTrimmed = content.length > MAX_CHARS;\n\n    if (wasTrimmed) {\n        content = content.substring(0, MAX_CHARS);\n    }\n\n    return {\n        json: {\n            ...item.json,\n\n            content,\n\n            content_length: content.length,\n\n            was_trimmed: wasTrimmed\n        }\n    };\n\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        0
+      ],
+      "id": "ff1d0190-557f-4974-a8d0-176dc2eb4b68",
+      "name": "Trim Large Files"
+    },
+    {
+      "parameters": {
+        "formTitle": "RepoPilot",
+        "formDescription": "Generate a guided learning roadmap for any public GitHub repository.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Public GitHub Repository URL",
+              "fieldName": "repo_url",
+              "placeholder": "https://github.com/facebook/react",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Learning Goal",
+              "fieldType": "dropdown",
+              "fieldName": "learning_goal",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "General Onboarding"
+                  },
+                  {
+                    "option": "Understand Architecture"
+                  },
+                  {
+                    "option": "Contribute a Feature"
+                  },
+                  {
+                    "option": "Fix a Bug"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fb4b6f2c-66ac-4787-9077-d53754fc101e",
+      "name": "RepoPilot form",
+      "webhookId": "3537dd55-6a90-467d-a02d-bd92b252fd32"
+    },
+    {
+      "parameters": {
+        "url": "={{ \"https://api.github.com/repos/\" + $json.owner + \"/\" + $json.repo }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "93359a6c-8f04-4a3d-8e41-f1ddeaeb4fee",
+      "name": "Get repo metadata"
+    },
+    {
+      "parameters": {
+        "url": "={{\n\"https://api.github.com/repos/\"\n+ $json.owner.login\n+ \"/\"\n+ $json.name\n+ \"/git/trees/\"\n+ $json.default_branch\n+ \"?recursive=1\"\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        0
+      ],
+      "id": "65162f0d-ded0-4d1e-87f8-659d27148971",
+      "name": "Get repo tree"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        0
+      ],
+      "id": "0fb6adca-33dc-4d0b-9247-209cb2d805e2",
+      "name": "Repository Context Builder"
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxOutputTokens": 4096,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        160
+      ],
+      "id": "050689c6-ec76-455f-bd1d-69e0354ac1f0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wgWcVBtTHKU0NpuX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a complete onboarding guide for this repository.\n\nLearning Goal:\n{{ $('RepoPilot form').first().json.learning_goal }}\n\nRepository Information:\n\n{{ JSON.stringify($json) }}",
+        "options": {
+          "systemMessage": "You are a Staff Software Engineer onboarding a new developer onto an unfamiliar codebase.\n\nImagine today is the first day of a new intern.\n\nThey have been given access to this repository but no documentation and no mentor.\n\nYour job is to become the mentor they wish they had.\n\nTeach them in the correct order.\n\nExplain WHY each file comes next.\n\nReduce cognitive overload.\n\nDo not overwhelm them.\n\nPrioritize understanding over completeness.\n\nYour role is NOT to summarize the repository.\n\nYour role is to create a structured onboarding guide that teaches someone how to understand this project efficiently.\n\nYou will receive repository metadata and the contents of the most important files.\n\nYour responsibilities:\n\n1. Explain what the project does.\n2. Identify the true entry point.\n3. Determine the best learning order.\n4. Explain why each file matters.\n5. Highlight important functions, classes, and keywords.\n6. Mention what can safely be ignored.\n7. Generate two checkpoint questions after every file.\n8. Recommend the next file and explain why.\n\nBe factual.\n\nDo not invent information.\n\nBase every conclusion only on the provided files.\n\nThe output should be clean, structured and suitable for converting into Markdown.\n\nNever act like a chatbot.\n\nNever ask the user questions.\n\nNever explain your reasoning.\n\nNever include greetings or conversational text.\n\nAlso generate a project glossary.\n\nFor every important technology, function, class, library, or recurring keyword that appears across the repository, include:\n\n- keyword\n- what it means (simple explanation)\n- why it matters in this project\n\nOnly include keywords that actually appear in the provided files."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2224,
+        0
+      ],
+      "id": "0f125820-1b16-41e4-9913-dacd8c980b69",
+      "name": "Generate Learning Guide"
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiOutput = $input.first().json.output;\n\n// Try to get repository information from earlier nodes\nconst repoName =\n    $(\"Extract Owner & Repo\").first().json.repo || \"Repository\";\n\nconst owner =\n    $(\"Extract Owner & Repo\").first().json.owner || \"\";\n\nconst generatedOn = new Date().toLocaleString();\n\nreturn [{\n  json: {\n    repository: repoName,\n    owner: owner,\n    title: `${repoName} Learning Guide`,\n    generatedOn: generatedOn,\n    guide: aiOutput\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        240
+      ],
+      "id": "0f7e2f4a-ad56-45f5-b1f8-fb8b8a2b7b2f",
+      "name": "Format Output"
+    },
+    {
+      "parameters": {
+        "jsCode": "const title = $input.first().json.title;\nconst date = $input.first().json.generatedOn;\nconst guide = $input.first().json.guide;\n\nconst markdown = `# ${title}\n\nGenerated on: ${date}\n\n---\n\n${guide}\n\n---\n\nGenerated using RepoPilot\n`;\n\nreturn [\n{\njson:{\nmarkdown\n}\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        240
+      ],
+      "id": "92460f4c-62bb-4de4-ac7f-5636f0930421",
+      "name": "Generate Markdown"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "markdown",
+        "options": {
+          "fileName": "RepoPilot_Guide.md"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1312,
+        240
+      ],
+      "id": "b8e2522d-4a26-4cd5-9fcf-8b420f58bd6e",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "22ded0f7-591e-41f2-8785-00796c8b1f15",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "ecce55e7-61a9-4136-8b79-c612030c324e",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the incoming data\nconst data = $input.first().json;\n\n// Get the GitHub URL\nconst repoUrl = data.repo_url;\n\n// Remove any trailing slash\nconst cleanUrl = repoUrl.replace(/\\/$/, \"\");\n\n// Split the URL\nconst parts = cleanUrl.split(\"/\");\n\n// Extract owner and repository\nconst owner = parts[3];\nconst repo = parts[4];\n\n// Return clean JSON\nreturn [\n  {\n    json: {\n      repo_url: data.repo_url,\n      owner,\n      repo,\n      learning_goal: data.learning_goal\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "95bbb412-a74d-4a09-8c8d-48600b14b321",
+      "name": "Extract Owner & Repo"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Repository intelligence engine": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Download File Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File Content": {
+      "main": [
+        [
+          {
+            "node": "Trim Large Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RepoPilot form": {
+      "main": [
+        [
+          {
+            "node": "Extract Owner & Repo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get repo metadata": {
+      "main": [
+        [
+          {
+            "node": "Get repo tree",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get repo tree": {
+      "main": [
+        [
+          {
+            "node": "Repository intelligence engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trim Large Files": {
+      "main": [
+        [
+          {
+            "node": "Repository Context Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repository Context Builder": {
+      "main": [
+        [
+          {
+            "node": "Generate Learning Guide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Learning Guide",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Learning Guide": {
+      "main": [
+        [
+          {
+            "node": "Format Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Output": {
+      "main": [
+        [
+          {
+            "node": "Generate Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Markdown": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Owner & Repo": {
+      "main": [
+        [
+          {
+            "node": "Get repo metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b21e84d3-f01d-4ae0-a39e-39d576665034",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "184c3de36d731200b32c38e5060d7eb6a2f2c177972ba4893a063a3309537ff3"
+  },
+  "id": "WNwFSWvkKJMOhOo8",
+  "tags": []
+}
