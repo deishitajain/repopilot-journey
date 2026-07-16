@@ -138,7 +138,7 @@ const FEATURES = [
   },
   {
     icon: MapPinned,
-    title: "Architecture-derived learning paths",
+    title: "Context-aware learning paths",
     body: "Reading order derived from the actual structure and dependency graph of the repository.",
   },
   {
