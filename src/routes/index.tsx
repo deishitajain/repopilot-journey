@@ -284,3 +284,42 @@ function CTA() {
     </section>
   );
 }
+
+const PILLARS = [
+  { icon: Compass, title: "Architectural entry points", body: "The files a system actually starts from — not whatever appears first alphabetically." },
+  { icon: Network, title: "Dependency relationships", body: "How modules import, extend and depend on one another across the tree." },
+  { icon: Waypoints, title: "Execution flow", body: "The path a request, render or job takes as it moves through the system." },
+  { icon: Layers, title: "Foundational abstractions", body: "The core primitives everything else is built on — read these first, understand the rest faster." },
+];
+
+function Philosophy() {
+  return (
+    <section className="relative mx-auto mt-32 max-w-6xl px-6">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+          Philosophy
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Understand the system, not the file tree.
+        </h2>
+        <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+          RepoPilot identifies architectural entry points, dependency
+          relationships, execution flow and foundational abstractions — so
+          developers understand how a codebase works instead of reading files
+          in the order they happen to appear.
+        </p>
+      </div>
+      <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {PILLARS.map((p) => (
+          <div key={p.title} className="rounded-2xl surface-elevated p-6">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03]">
+              <p.icon className="h-4 w-4 text-cyan" />
+            </div>
+            <h3 className="mt-5 text-[15px] font-medium tracking-tight">{p.title}</h3>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{p.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
