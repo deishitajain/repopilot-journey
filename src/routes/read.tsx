@@ -66,6 +66,22 @@ function ReadingMode() {
         <article className="min-w-0 max-w-2xl">
           <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Lesson 04</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">The Work Loop</h1>
+
+          <div className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/5 sm:grid-cols-3">
+            <PrelessonBlock
+              label="Why this next"
+              body="You've read ReactFiber — the data structure. This lesson layers execution flow on top of it."
+            />
+            <PrelessonBlock
+              label="Required beforehand"
+              body="Fiber tree · units of work · basic scheduling terminology."
+            />
+            <PrelessonBlock
+              label="After this lesson"
+              body="You'll understand how React 18 renders interruptibly and why shouldYield() matters."
+            />
+          </div>
+
           <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
             The work loop is where React decides <em>what</em> to render and <em>when</em>. It's the beating heart of the reconciler — a cooperative scheduler that walks the fiber tree, one unit of work at a time, yielding back to the browser when it should.
           </p>
@@ -128,6 +144,29 @@ function ReadingMode() {
               Nice — progress updated. Move on to the next lesson when you're ready.
             </motion.p>
           )}
+
+          <div className="mt-10 rounded-2xl border border-white/10 bg-card/50 p-5">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+              Confidence check
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              How well did that land? RepoPilot uses this to adapt future lessons.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                { k: "again", label: "Need another explanation" },
+                { k: "got", label: "I understand" },
+                { k: "skip", label: "Skip ahead" },
+              ].map((o) => (
+                <button
+                  key={o.k}
+                  className="rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[13px] text-foreground/90 transition-colors hover:bg-white/[0.06]"
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </article>
 
         <aside className="hidden space-y-8 lg:block">
@@ -165,6 +204,15 @@ function ReadingMode() {
           </div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+function PrelessonBlock({ label, body }: { label: string; body: string }) {
+  return (
+    <div className="bg-card/60 px-4 py-4">
+      <p className="text-[10px] uppercase tracking-wider text-cyan/80">{label}</p>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{body}</p>
     </div>
   );
 }
