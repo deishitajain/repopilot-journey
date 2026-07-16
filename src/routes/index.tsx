@@ -8,6 +8,7 @@ import {
   Layers,
   MapPinned,
   Sparkles,
+  Network,
   Waypoints,
 } from "lucide-react";
 import { AuroraBackground } from "@/components/aurora-background";
@@ -26,6 +27,7 @@ function LandingPage() {
       <Hero />
       <Features />
       <HowItWorks />
+      <Philosophy />
       <CTA />
       <SiteFooter />
     </div>
@@ -53,7 +55,7 @@ function Hero() {
           className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-muted-foreground backdrop-blur-md"
         >
           <Sparkles className="h-3.5 w-3.5 text-violet" />
-          Now generating journeys for any public GitHub repo
+          Repository intelligence for any public GitHub repo
         </motion.div>
 
         <motion.h1
@@ -75,9 +77,9 @@ function Hero() {
           transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
           className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
         >
-          AI analyzes repositories and creates personalized learning journeys,
-          architecture maps and interactive guides — so developers understand
-          systems instead of reading random files.
+          RepoPilot analyzes repository architecture and derives personalized
+          learning paths, dependency maps and interactive guides — so
+          developers understand systems instead of reading files sequentially.
         </motion.p>
 
         <motion.form
@@ -136,8 +138,8 @@ const FEATURES = [
   },
   {
     icon: MapPinned,
-    title: "AI-generated roadmaps",
-    body: "Personalized reading order based on the actual structure of the repository.",
+    title: "Architecture-derived learning paths",
+    body: "Reading order derived from the actual structure and dependency graph of the repository.",
   },
   {
     icon: Waypoints,
@@ -192,11 +194,11 @@ function Features() {
 }
 
 const STEPS = [
-  { n: "01", t: "Paste GitHub URL", d: "Point RepoPilot at any public repository." },
-  { n: "02", t: "AI analyzes repository", d: "Rank files, detect framework, model relationships." },
-  { n: "03", t: "Builds architecture graph", d: "A visual map of how the system fits together." },
-  { n: "04", t: "Personalized roadmap", d: "The right files in the right order, for you." },
-  { n: "05", t: "Export or start learning", d: "Markdown, PDF, Notion, Obsidian — or read in-app." },
+  { n: "01", t: "Connect Repository", d: "Point RepoPilot at any public GitHub repository." },
+  { n: "02", t: "Identify System Structure", d: "Detect framework, entry points and layout — separate signal from noise." },
+  { n: "03", t: "Map Architecture", d: "Model dependencies and execution flow into a navigable graph." },
+  { n: "04", t: "Generate Learning Journey", d: "Derive an ordered path grounded in the architecture, not guesswork." },
+  { n: "05", t: "Learn or Export", d: "Read in-app with checkpoints, or export to Markdown, PDF, Notion, Obsidian." },
 ];
 
 function HowItWorks() {
@@ -278,6 +280,45 @@ function CTA() {
             </Button>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+const PILLARS = [
+  { icon: Compass, title: "Architectural entry points", body: "The files a system actually starts from — not whatever appears first alphabetically." },
+  { icon: Network, title: "Dependency relationships", body: "How modules import, extend and depend on one another across the tree." },
+  { icon: Waypoints, title: "Execution flow", body: "The path a request, render or job takes as it moves through the system." },
+  { icon: Layers, title: "Foundational abstractions", body: "The core primitives everything else is built on — read these first, understand the rest faster." },
+];
+
+function Philosophy() {
+  return (
+    <section className="relative mx-auto mt-32 max-w-6xl px-6">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+          Philosophy
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Understand the system, not the file tree.
+        </h2>
+        <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+          RepoPilot identifies architectural entry points, dependency
+          relationships, execution flow and foundational abstractions — so
+          developers understand how a codebase works instead of reading files
+          in the order they happen to appear.
+        </p>
+      </div>
+      <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {PILLARS.map((p) => (
+          <div key={p.title} className="rounded-2xl surface-elevated p-6">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03]">
+              <p.icon className="h-4 w-4 text-cyan" />
+            </div>
+            <h3 className="mt-5 text-[15px] font-medium tracking-tight">{p.title}</h3>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{p.body}</p>
+          </div>
+        ))}
       </div>
     </section>
   );

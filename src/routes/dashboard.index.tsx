@@ -51,6 +51,7 @@ function OverviewPage() {
       />
 
       <RepoCard />
+      <RepositoryFingerprint />
 
       <section className="mt-14">
         <div className="mb-5 flex items-end justify-between">
@@ -106,6 +107,75 @@ function OverviewPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+function RepositoryFingerprint() {
+  const fields: { label: string; value: string; mono?: boolean }[] = [
+    { label: "Languages", value: "JavaScript · TypeScript · Flow", mono: true },
+    { label: "Framework", value: "React 19 (reconciler)" },
+    { label: "Repository type", value: "Monorepo · 34 packages" },
+    { label: "Estimated learning time", value: "14h 20m" },
+    { label: "Difficulty", value: "Advanced" },
+  ];
+  const concepts = [
+    "Fiber tree",
+    "Work loop",
+    "Reconciliation",
+    "Scheduler",
+    "Renderer boundary",
+    "Hooks dispatcher",
+    "Suspense",
+  ];
+  return (
+    <section className="mt-6 rounded-3xl surface-elevated p-8">
+      <div className="flex items-baseline justify-between">
+        <div>
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+            Repository fingerprint
+          </p>
+          <h3 className="mt-2 text-lg font-medium tracking-tight">
+            What we understood about this codebase
+          </h3>
+        </div>
+        <p className="hidden font-mono text-[11px] text-muted-foreground sm:block">
+          derived from architecture
+        </p>
+      </div>
+
+      <div className="mt-6 grid gap-y-4 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        {fields.map((f) => (
+          <div key={f.label}>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {f.label}
+            </p>
+            <p
+              className={
+                "mt-1 text-[14px] text-foreground " + (f.mono ? "font-mono text-[13px]" : "")
+              }
+            >
+              {f.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          Core architectural concepts
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {concepts.map((c) => (
+            <li
+              key={c}
+              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[12px] text-foreground/85"
+            >
+              {c}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
