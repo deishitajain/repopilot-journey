@@ -17,13 +17,21 @@ export const Route = createFileRoute("/loading")({
 
 const CHECKS = [
   "Downloading repository",
-  "Detecting framework",
-  "Ranking important files",
-  "Understanding architecture",
-  "Building learning journey",
-  "Creating checkpoint questions",
-  "Preparing export",
+  "Detecting framework & structure",
+  "Ignoring tests, lockfiles and generated code",
+  "Identifying architecture-relevant files",
+  "Mapping dependency graph",
+  "Deriving learning stages",
+  "Preparing checkpoints",
 ];
+
+const INTEL_TARGETS = {
+  total: 8412,
+  ignored: 6104,
+  relevant: 384,
+  selected: 34,
+  stages: 7,
+};
 
 function LoadingPage() {
   const { repo } = Route.useSearch();
@@ -41,6 +49,14 @@ function LoadingPage() {
 
   const pct = Math.min(100, Math.round((step / CHECKS.length) * 100));
   const remainingSec = Math.max(1, Math.ceil((CHECKS.length - step) * 0.9));
+  const progress = Math.min(1, step / CHECKS.length);
+  const intel = {
+    total: Math.round(INTEL_TARGETS.total * Math.min(1, progress * 1.6)),
+    ignored: step >= 2 ? Math.round(INTEL_TARGETS.ignored * Math.min(1, (progress - 0.2) * 1.6)) : 0,
+    relevant: step >= 3 ? Math.round(INTEL_TARGETS.relevant * Math.min(1, (progress - 0.35) * 1.8)) : 0,
+    selected: step >= 5 ? Math.round(INTEL_TARGETS.selected * Math.min(1, (progress - 0.6) * 2.5)) : 0,
+    stages: step >= 6 ? INTEL_TARGETS.stages : 0,
+  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
@@ -120,6 +136,19 @@ function LoadingPage() {
               );
             })}
           </ul>
+
+          <div className="mt-10">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+              Repository intelligence
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/5 sm:grid-cols-5">
+              <IntelStat label="Files discovered" value={intel.total} />
+              <IntelStat label="Ignored" value={intel.ignored} hint="tests · lockfiles · vendor" />
+              <IntelStat label="Architecture-relevant" value={intel.relevant} />
+              <IntelStat label="Selected" value={intel.selected} accent />
+              <IntelStat label="Learning stages" value={intel.stages} accent />
+            </div>
+          </div>
         </div>
 
         <div className="mt-10">
@@ -140,6 +169,41 @@ function LoadingPage() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function IntelStat({
+  label,
+  value,
+  hint,
+  accent,
+}: {
+  label: string;
+  value: number;
+  hint?: string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="bg-card/60 px-4 py-4 backdrop-blur-md">
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </p>
+      <motion.p
+        key={value}
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className={
+          "mt-1.5 font-mono text-lg tabular-nums " +
+          (accent ? "text-cyan" : "text-foreground")
+        }
+      >
+        {value.toLocaleString()}
+      </motion.p>
+      {hint && (
+        <p className="mt-0.5 text-[10px] text-muted-foreground/80">{hint}</p>
+      )}
     </div>
   );
 }
