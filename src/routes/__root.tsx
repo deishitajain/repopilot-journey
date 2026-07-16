@@ -78,7 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "RepoPilot — Learn any codebase" },
-      { name: "description", content: "AI analyzes repositories and creates personalized learning journeys, architecture maps and interactive guides so developers understand systems instead of reading random files." },
+      { name: "description", content: "RepoPilot analyzes repository architecture to generate personalized learning paths, dependency maps and interactive guides — so developers understand systems instead of reading files sequentially." },
       { name: "author", content: "RepoPilot" },
       { property: "og:title", content: "RepoPilot — Learn any codebase" },
       { property: "og:description", content: "Personalized learning journeys, architecture maps and interactive guides for any GitHub repository." },
