@@ -66,8 +66,8 @@ function Hero() {
         >
           Learn any codebase.
           <br />
-          <span className="font-display italic font-normal text-gradient-accent">
-            The roadmap every repository should have come with.
+          <span className="inline-block mt-3 font-display italic font-normal text-gradient-accent text-4xl sm:text-5xl md:text-6xl">
+            The roadmap every repository should have.
           </span>
         </motion.h1>
 
@@ -75,7 +75,7 @@ function Hero() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
-          className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
+          className="mt-8 max-w-[700px] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
         >
           RepoPilot analyzes repository architecture and derives personalized
           learning paths, dependency maps and interactive guides — so
@@ -87,7 +87,7 @@ function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.25, ease: "easeOut" }}
-          className="mt-10 w-full max-w-2xl"
+          className="mt-12 w-full max-w-2xl"
           id="generate"
         >
           <div className="group relative flex flex-col gap-2 rounded-2xl border border-white/10 bg-card/60 p-2 backdrop-blur-xl transition-shadow focus-within:shadow-[0_0_0_1px_var(--ring),0_20px_60px_-20px_oklch(0.5_0.2_285/0.35)] sm:flex-row sm:items-center sm:pl-5">
