@@ -63,7 +63,7 @@
 }
 
 /* RepoPilot design system — dark navy, minimal, premium.
-   Always dark. Steel Blue / slate / soft cyan accents. */
+   Always dark. Deep Yale Blue / Oxford Navy / clean cyan accents. */
 :root {
   --radius: 0.875rem;
 
@@ -80,9 +80,9 @@
   --elevated: oklch(0.18 0.02 260);
 
 
-  /* Primary - deep metallic steel blue for primary buttons */
-  --primary: oklch(0.38 0.11 250);
-  --primary-foreground: oklch(0.95 0.005 250);
+  /* Primary - Deep Yale / Oxford Blue base */
+  --primary: oklch(0.38 0.13 250);
+  --primary-foreground: oklch(0.98 0.002 250);
 
 
   --secondary: oklch(0.18 0.015 260);
@@ -93,7 +93,7 @@
   --muted-foreground: oklch(0.75 0.015 255);
 
 
-  --accent: oklch(0.20 0.03 250);
+  --accent: oklch(0.22 0.04 250);
   --accent-foreground: oklch(0.95 0.005 250);
 
 
@@ -101,54 +101,53 @@
   --border-strong: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 4%);
 
-  --ring: oklch(0.38 0.11 250 / 40%);
+  --ring: oklch(0.38 0.13 250 / 45%);
 
 
 
-  /* Brand - stripped out purples/violets for deep slate/blues */
-  --violet: #1E293B;
-  --violet-soft: #0F172A;
-  --blue: #1E3A8A;
-  --cyan: #22D3EE;
+  /* Brand - Deep professional blues, no purple tones */
+  --violet: #00356B;      /* Handled as Yale Blue */
+  --violet-soft: #001E3D; /* Deep dark Yale variant */
+  --blue: #0A2540;        /* Premium corporate navy */
+  --cyan: #22D3EE;        /* Highly legible light cyan step numbers */
   
   /* Chart colors */
-  --chart-1: oklch(0.72 0.16 285);
-  --chart-2: oklch(0.7 0.14 245);
-  --chart-3: oklch(0.82 0.09 210);
-  --chart-4: oklch(0.75 0.11 200);
-  --chart-5: oklch(0.66 0.12 275);
+  --chart-1: oklch(0.55 0.15 245);
+  --chart-2: oklch(0.65 0.12 230);
+  --chart-3: oklch(0.75 0.09 210);
+  --chart-4: oklch(0.45 0.14 255);
+  --chart-5: oklch(0.50 0.11 240);
 
   /* Sidebar */
   --sidebar: oklch(0.15 0.02 265);
   --sidebar-foreground: oklch(0.85 0.01 250);
-  --sidebar-primary: oklch(0.55 0.12 250);
-  --sidebar-primary-foreground: oklch(0.12 0.02 265);
+  --sidebar-primary: oklch(0.48 0.14 250);
+  --sidebar-primary-foreground: oklch(0.98 0.002 250);
   --sidebar-accent: oklch(0.20 0.025 250);
   --sidebar-accent-foreground: oklch(0.92 0.006 250);
   --sidebar-border: oklch(1 0 0 / 5%);
-  --sidebar-ring: oklch(0.55 0.12 250 / 45%);
+  --sidebar-ring: oklch(0.38 0.13 250 / 45%);
 
   /* Gradients & shadows */
   /* Premium dark hero atmosphere */
   --gradient-hero:
     radial-gradient(
       circle at 50% 20%,
-      rgba(30, 58, 138, 0.06),
+      rgba(0, 53, 107, 0.12),
       transparent 65%
     ),
     linear-gradient(
       180deg,
-      #0B0F19 0%,
-      #070A12 100%
+      #060B14 0%,
+      #03060B 100%
     );
 
 
-  /* Deep, sophisticated dark blue accent gradient for text and buttons */
   --gradient-accent:
     linear-gradient(
       180deg,
-      #3B82F6 0%,
-      #1D4ED8 100%
+      #004B93 0%,
+      #002855 100%
     );
 
 
@@ -156,14 +155,14 @@
     linear-gradient(
       180deg,
       #FFFFFF 0%,
-      #94A3B8 100%
+      #8EA8C3 100%
     );
 
   --shadow-elevated: 0 1px 0 0 oklch(1 0 0 / 4%) inset,
-    0 20px 40px -20px oklch(0.03 0.01 265 / 0.8);
+    0 20px 40px -20px oklch(0.02 0.01 250 / 0.85);
   --shadow-glow:
     0 0 0 1px rgba(255,255,255,.03),
-    0 18px 42px rgba(7,7,7,.4);
+    0 18px 42px rgba(3,6,11,.5);
 }
 
 /* Force dark scheme */
