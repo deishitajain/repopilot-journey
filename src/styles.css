@@ -94,7 +94,8 @@
 
 
   --accent: oklch(0.20 0.04 255);
-  --accent-foreground: oklch(0.95 0.005 250);
+  /* Mapped directly to provide clean Cyan visibility for inline icons and symbols */
+  --accent-foreground: oklch(0.85 0.12 200);
 
 
   --border: oklch(1 0 0 / 5%);
