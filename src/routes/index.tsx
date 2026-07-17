@@ -133,23 +133,23 @@ function Hero() {
 const FEATURES = [
   {
     icon: Layers,
-    title: "Architecture-first learning",
-    body: "Understand systems as a whole instead of jumping randomly between files.",
+    title: "Architecture-first understanding",
+    body: "See how the entire system fits together before diving into individual files.",
   },
   {
     icon: MapPinned,
-    title: "Context-aware learning paths",
-    body: "Reading order derived from the actual structure and dependency graph of the repository.",
+    title: "Guided code navigation",
+    body: "Follow a structured path through the repository instead of exploring it at random.",
   },
   {
     icon: Waypoints,
-    title: "Interactive learning",
-    body: "Checkpoint questions after every concept, so understanding compounds.",
+    title: "Active comprehension",
+    body: "Checkpoint questions reinforce understanding as you move through the codebase.",
   },
   {
     icon: Compass,
-    title: "Framework detection",
-    body: "Recognizes React, Next.js, Node, Django and Spring Boot — and adapts explanations.",
+    title: "Intelligent framework recognition",
+    body: "Automatically identifies the project's stack and tailors explanations to its architecture.",
   },
 ];
 
