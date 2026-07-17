@@ -80,8 +80,8 @@
   --elevated: oklch(0.18 0.02 260);
 
 
-  /* Primary - deep indigo */
-  --primary: oklch(0.45 0.11 265);
+  /* Primary - Deep Yale Blue to dim down the button brightness unified across UI */
+  --primary: oklch(0.28 0.07 255);
   --primary-foreground: oklch(0.95 0.005 250);
 
 
@@ -93,7 +93,7 @@
   --muted-foreground: oklch(0.75 0.015 255);
 
 
-  --accent: oklch(0.22 0.03 265);
+  --accent: oklch(0.20 0.04 255);
   --accent-foreground: oklch(0.95 0.005 250);
 
 
@@ -101,14 +101,15 @@
   --border-strong: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 4%);
 
-  --ring: oklch(0.45 0.11 265 / 40%);
+  --ring: oklch(0.28 0.07 255 / 40%);
 
 
 
-  /* Brand */
-  --violet: #312E81;
-  --violet-soft: #1E1B4B;
-  --blue: #172554;
+  /* Brand - Deep Yale/Oxford Blue bases, avoiding purples completely */
+  --violet: #0F2537; 
+  --violet-soft: #0A1926; 
+  --blue: #0A1D2F;
+  /* Preservation of specific Cyan from user request */
   --cyan: #22D3EE;
   
   /* Chart colors */
@@ -121,33 +122,34 @@
   /* Sidebar */
   --sidebar: oklch(0.15 0.02 265);
   --sidebar-foreground: oklch(0.85 0.01 250);
-  --sidebar-primary: oklch(0.65 0.14 285);
-  --sidebar-primary-foreground: oklch(0.12 0.02 265);
-  --sidebar-accent: oklch(0.22 0.025 265);
+  --sidebar-primary: oklch(0.28 0.07 255);
+  --sidebar-primary-foreground: oklch(0.95 0.005 250);
+  --sidebar-accent: oklch(0.18 0.02 260);
   --sidebar-accent-foreground: oklch(0.92 0.006 250);
   --sidebar-border: oklch(1 0 0 / 5%);
-  --sidebar-ring: oklch(0.65 0.14 285 / 45%);
+  --sidebar-ring: oklch(0.28 0.07 255 / 45%);
 
   /* Gradients & shadows */
   /* Premium dark hero atmosphere */
   --gradient-hero:
     radial-gradient(
       circle at 50% 20%,
-      rgba(30, 58, 138, 0.08),
+      rgba(15, 37, 55, 0.12),
       transparent 65%
     ),
     linear-gradient(
       180deg,
-      #0B0F19 0%,
-      #070A12 100%
+      #060B11 0%,
+      #04070B 100%
     );
 
 
+  /* Deep, low-brightness Yale Blue gradient for text and buttons */
   --gradient-accent:
     linear-gradient(
       180deg,
-      #4F46E5 0%,
-      #2563EB 100%
+      #14365D 0%, 
+      #0F2537 100% 
     );
 
 
@@ -160,8 +162,9 @@
 
   --shadow-elevated: 0 1px 0 0 oklch(1 0 0 / 4%) inset,
     0 20px 40px -20px oklch(0.03 0.01 265 / 0.8);
+  /* Restricted glow to match deep scheme */
   --shadow-glow:
-    0 0 0 1px rgba(255,255,255,.03),
+    0 0 0 1px rgba(255,255,255,.015),
     0 18px 42px rgba(7,7,7,.4);
 }
 
