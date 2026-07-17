@@ -90,7 +90,7 @@
 
 
   --muted: oklch(0.18 0.015 260);
-  --muted-foreground: oklch(0.65 0.012 255);
+  --muted-foreground: oklch(0.75 0.015 255);
 
 
   --accent: oklch(0.22 0.03 265);
@@ -109,7 +109,7 @@
   --violet: #312E81;
   --violet-soft: #1E1B4B;
   --blue: #172554;
-  --cyan: #0F172A;
+  --cyan: #22D3EE;
   
   /* Chart colors */
   --chart-1: oklch(0.72 0.16 285);
