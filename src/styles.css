@@ -139,9 +139,8 @@ oklch(0.15 0.025 265)
 );
   --gradient-accent:
 linear-gradient(
-135deg,
-#A78BFA 0%,
-#8B5CF6 45%,
+180deg,
+#8B5CF6 0%,
 #6D28D9 100%
 );
   --gradient-text: linear-gradient(180deg, oklch(0.98 0.005 250) 0%, oklch(0.78 0.03 255) 100%);
