@@ -1,12 +1,3 @@
-Here is the updated code configured to achieve the ideal, deeply muted, premium dark aesthetic seen in **Image 2**.
-
-### Key Adjustments Made:
-
-* **Removed Grid Overlay:** The visible grid lines from `grid-bg` have been removed entirely to clean up the canvas.
-* **Darkened Background & Hero Gradient:** The base background is deepened, and the glowing radial highlights are heavily attenuated to achieve that ultra-dark slate environment.
-* **Muted Accent Colors:** The text accent gradient ("*The roadmap every repository deserves.*") and primary call-to-action components have been shifted from the electric violet/indigo of version 1 to a deep, sophisticated midnight sapphire tone.
-
-```css
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -71,89 +62,107 @@ Here is the updated code configured to achieve the ideal, deeply muted, premium 
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* RepoPilot design system — Deep minimal dark sapphire. Always dark. */
+/* RepoPilot design system — dark navy, minimal, premium.
+   Always dark. Purple / blue / soft cyan accents. */
 :root {
   --radius: 0.875rem;
 
-  /* Base surfaces - Ultra-dark graphite navy matching Image 2 */
-  --background: oklch(0.11 0.012 260);
-  --foreground: oklch(0.90 0.01 250);
+  /* Base surfaces - RepoPilot dark graphite navy */
+  --background: oklch(0.12 0.015 260);
+  --foreground: oklch(0.95 0.005 250);
 
-  --card: oklch(0.14 0.015 260);
-  --card-foreground: oklch(0.90 0.01 250);
+  --card: oklch(0.15 0.018 260);
+  --card-foreground: oklch(0.95 0.005 250);
 
-  --popover: oklch(0.13 0.015 260);
-  --popover-foreground: oklch(0.90 0.01 250);
+  --popover: oklch(0.14 0.018 260);
+  --popover-foreground: oklch(0.95 0.005 250);
 
-  --elevated: oklch(0.16 0.018 260);
+  --elevated: oklch(0.18 0.02 260);
 
-  /* Primary - Deep midnight blue/indigo for buttons */
-  --primary: oklch(0.24 0.06 260);
-  --primary-foreground: oklch(0.90 0.01 250);
 
-  --secondary: oklch(0.16 0.015 260);
-  --secondary-foreground: oklch(0.80 0.01 250);
+  /* Primary - deep indigo */
+  --primary: oklch(0.45 0.11 265);
+  --primary-foreground: oklch(0.95 0.005 250);
 
-  --muted: oklch(0.15 0.012 260);
-  --muted-foreground: oklch(0.55 0.01 255);
 
-  --accent: oklch(0.18 0.02 260);
-  --accent-foreground: oklch(0.90 0.01 250);
+  --secondary: oklch(0.18 0.015 260);
+  --secondary-foreground: oklch(0.95 0.005 250);
 
-  --border: oklch(1 0 0 / 4%);
-  --border-strong: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 3%);
 
-  --ring: oklch(0.24 0.06 260 / 40%);
+  --muted: oklch(0.18 0.015 260);
+  --muted-foreground: oklch(0.65 0.012 255);
 
-  /* Brand overrides */
-  --violet: #1E293B;
-  --violet-soft: #0F172A;
-  --blue: #0F172A;
-  --cyan: #111827;
+
+  --accent: oklch(0.22 0.03 265);
+  --accent-foreground: oklch(0.95 0.005 250);
+
+
+  --border: oklch(1 0 0 / 5%);
+  --border-strong: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 4%);
+
+  --ring: oklch(0.45 0.11 265 / 40%);
+
+
+
+  /* Brand */
+  --violet: #312E81;
+  --violet-soft: #1E1B4B;
+  --blue: #172554;
+  --cyan: #0F172A;
   
   /* Chart colors */
-  --chart-1: oklch(0.55 0.1 260);
-  --chart-2: oklch(0.5 0.08 245);
-  --chart-3: oklch(0.6 0.06 210);
-  --chart-4: oklch(0.55 0.07 200);
-  --chart-5: oklch(0.5 0.08 275);
+  --chart-1: oklch(0.72 0.16 285);
+  --chart-2: oklch(0.7 0.14 245);
+  --chart-3: oklch(0.82 0.09 210);
+  --chart-4: oklch(0.75 0.11 200);
+  --chart-5: oklch(0.66 0.12 275);
 
   /* Sidebar */
-  --sidebar: oklch(0.13 0.015 260);
+  --sidebar: oklch(0.15 0.02 265);
   --sidebar-foreground: oklch(0.85 0.01 250);
-  --sidebar-primary: oklch(0.24 0.06 260);
-  --sidebar-primary-foreground: oklch(0.90 0.01 250);
-  --sidebar-accent: oklch(0.16 0.018 260);
-  --sidebar-accent-foreground: oklch(0.90 0.01 250);
-  --sidebar-border: oklch(1 0 0 / 4%);
-  --sidebar-ring: oklch(0.24 0.06 260 / 30%);
+  --sidebar-primary: oklch(0.65 0.14 285);
+  --sidebar-primary-foreground: oklch(0.12 0.02 265);
+  --sidebar-accent: oklch(0.22 0.025 265);
+  --sidebar-accent-foreground: oklch(0.92 0.006 250);
+  --sidebar-border: oklch(1 0 0 / 5%);
+  --sidebar-ring: oklch(0.65 0.14 285 / 45%);
 
-  /* Deeply muted atmosphere */
-  --gradient-hero: linear-gradient(
-    180deg,
-    #090D16 0%,
-    #05070C 100%
-  );
+  /* Gradients & shadows */
+  /* Premium dark hero atmosphere */
+  --gradient-hero:
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(30, 58, 138, 0.08),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      #0B0F19 0%,
+      #070A12 100%
+    );
 
-  /* Muted sapphire accent text gradient */
-  --gradient-accent: linear-gradient(
-    180deg,
-    #3B5283 0%,
-    #1E2C4A 100%
-  );
 
-  --gradient-text: linear-gradient(
-    180deg,
-    #E2E8F0 0%,
-    #94A3B8 100%
-  );
+  --gradient-accent:
+    linear-gradient(
+      180deg,
+      #4F46E5 0%,
+      #2563EB 100%
+    );
 
-  --shadow-elevated: 0 1px 0 0 oklch(1 0 0 / 3%) inset,
-    0 20px 40px -20px oklch(0.02 0.01 265 / 0.8);
+
+  --gradient-text:
+    linear-gradient(
+      180deg,
+      #FFFFFF 0%,
+      #94A3B8 100%
+    );
+
+  --shadow-elevated: 0 1px 0 0 oklch(1 0 0 / 4%) inset,
+    0 20px 40px -20px oklch(0.03 0.01 265 / 0.8);
   --shadow-glow:
-    0 0 0 1px rgba(255,255,255,.02),
-    0 18px 42px rgba(0,0,0,.5);
+    0 0 0 1px rgba(255,255,255,.03),
+    0 18px 42px rgba(7,7,7,.4);
 }
 
 /* Force dark scheme */
@@ -182,6 +191,8 @@ html {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
 
 @utility text-gradient-accent {
@@ -189,53 +200,57 @@ html {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
 
 @utility glass {
-  background: color-mix(in oklab, var(--card) 40%, transparent);
+  background: color-mix(in oklab, var(--card) 60%, transparent);
   border: 1px solid var(--border);
-  backdrop-filter: blur(24px) saturate(110%);
+  backdrop-filter: blur(18px) saturate(140%);
 }
 
 @utility surface-elevated {
   background: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--card) 95%, white 3%) 0%,
+    color-mix(in oklab, var(--card) 92%, white 6%) 0%,
     var(--card) 100%
   );
   border: 1px solid var(--border);
   box-shadow: var(--shadow-elevated);
 }
 
-/* Grid completely disabled as per Image 2 */
 @utility grid-bg {
-  background-image: none;
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.015) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 40%, black 20%, transparent 70%);
 }
 
 @keyframes aurora-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(2%, -1%, 0) scale(1.02); }
-  66% { transform: translate3d(-1%, 1%, 0) scale(0.99); }
+  33% { transform: translate3d(3%, -2%, 0) scale(1.05); }
+  66% { transform: translate3d(-2%, 3%, 0) scale(0.98); }
 }
 @keyframes aurora-drift-2 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-2%, 2%, 0) scale(1.04); }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.02); }
+  50% { transform: translate3d(-4%, 3%, 0) scale(1.08); }
 }
 @keyframes soft-pulse {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 0.5; }
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
 }
 
 @utility aurora-blob {
   animation: aurora-drift 40s ease-in-out infinite;
   will-change: transform;
-  opacity: 0.2;
 }
 @utility aurora-blob-alt {
   animation: aurora-drift-2 48s ease-in-out infinite;
   will-change: transform;
-  opacity: 0.2;
 }
+
 
 @layer base {
   * {
@@ -254,5 +269,3 @@ html {
     letter-spacing: -0.02em;
   }
 }
-
-```
