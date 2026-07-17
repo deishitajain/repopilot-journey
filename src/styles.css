@@ -206,12 +206,12 @@ html {
 
 @keyframes aurora-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(3%, -2%, 0) scale(1.05); }
-  66% { transform: translate3d(-2%, 3%, 0) scale(0.98); }
+  33% { transform: translate3d(1.8%, -1.2%, 0) scale(1.03); }
+  66% { transform: translate3d(-1.2%, 1.8%, 0) scale(0.99); }
 }
 @keyframes aurora-drift-2 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.02); }
-  50% { transform: translate3d(-4%, 3%, 0) scale(1.08); }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.01); }
+  50% { transform: translate3d(-2.4%, 1.8%, 0) scale(1.05); }
 }
 @keyframes soft-pulse {
   0%, 100% { opacity: 0.6; }
@@ -219,11 +219,11 @@ html {
 }
 
 @utility aurora-blob {
-  animation: aurora-drift 22s ease-in-out infinite;
+  animation: aurora-drift 36s ease-in-out infinite;
   will-change: transform;
 }
 @utility aurora-blob-alt {
-  animation: aurora-drift-2 28s ease-in-out infinite;
+  animation: aurora-drift-2 44s ease-in-out infinite;
   will-change: transform;
 }
 
