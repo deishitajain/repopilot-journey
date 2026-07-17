@@ -67,43 +67,50 @@
 :root {
   --radius: 0.875rem;
 
-  /* Base surfaces */
-  --background: oklch(0.17 0.03 265);            /* very dark navy */
-  --foreground: oklch(0.96 0.008 250);
-  --card: oklch(0.21 0.032 265);
-  --card-foreground: oklch(0.96 0.008 250);
-  --popover: oklch(0.19 0.03 265);
-  --popover-foreground: oklch(0.96 0.008 250);
-  --elevated: oklch(0.235 0.034 265);
+  /* Base surfaces - RepoPilot dark graphite navy */
+  --background: oklch(0.14 0.018 260);
+  --foreground: oklch(0.97 0.005 250);
 
-  /* Primary — soft violet */
-  --primary: oklch(0.72 0.16 285);
-  --primary-foreground: oklch(0.14 0.03 265);
+  --card: oklch(0.18 0.02 260);
+  --card-foreground: oklch(0.97 0.005 250);
 
-  --secondary: oklch(0.26 0.03 265);
-  --secondary-foreground: oklch(0.96 0.008 250);
+  --popover: oklch(0.16 0.02 260);
+  --popover-foreground: oklch(0.97 0.005 250);
 
-  --muted: oklch(0.24 0.028 265);
-  --muted-foreground: oklch(0.7 0.02 255);
+  --elevated: oklch(0.21 0.025 260);
 
-  --accent: oklch(0.28 0.05 265);
-  --accent-foreground: oklch(0.96 0.008 250);
 
-  --destructive: oklch(0.62 0.2 22);
-  --destructive-foreground: oklch(0.98 0.005 250);
+  /* Primary - deep indigo */
+  --primary: oklch(0.55 0.12 265);
+  --primary-foreground: oklch(0.97 0.005 250);
 
-  --border: oklch(1 0 0 / 8%);
-  --border-strong: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 6%);
-  --ring: oklch(0.72 0.16 285 / 55%);
 
-  /* Brand accents */
-  /* Deep Indigo + Royal Purple */
---violet: #6D28D9;
---violet-soft: #5B21B6;
---blue: #312E81;
---cyan: #4338CA;
+  --secondary: oklch(0.22 0.02 260);
+  --secondary-foreground: oklch(0.97 0.005 250);
 
+
+  --muted: oklch(0.21 0.018 260);
+  --muted-foreground: oklch(0.72 0.015 255);
+
+
+  --accent: oklch(0.24 0.04 265);
+  --accent-foreground: oklch(0.97 0.005 250);
+
+
+  --border: oklch(1 0 0 / 7%);
+  --border-strong: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 5%);
+
+  --ring: oklch(0.55 0.12 265 / 50%);
+
+
+
+  /* Brand */
+  --violet: #4338CA;
+  --violet-soft: #3730A3;
+  --blue: #1E3A8A;
+  --cyan: #312E81;
+  
   /* Chart colors */
   --chart-1: oklch(0.72 0.16 285);
   --chart-2: oklch(0.7 0.14 245);
@@ -122,29 +129,42 @@
   --sidebar-ring: oklch(0.72 0.16 285 / 55%);
 
   /* Gradients & shadows */
- --gradient-hero:
+ /* Premium dark hero atmosphere */
+--gradient-hero:
+
 radial-gradient(
-circle at 20% 20%,
-oklch(0.38 0.12 285 / .22),
-transparent 58%
-),
-radial-gradient(
-circle at 82% 24%,
-oklch(0.32 0.08 280 / .16),
+circle at 25% 15%,
+rgba(30,58,138,0.22),
 transparent 55%
 ),
+
+radial-gradient(
+circle at 75% 20%,
+rgba(67,56,202,0.12),
+transparent 50%
+),
+
 linear-gradient(
 180deg,
-oklch(0.18 0.03 265),
-oklch(0.15 0.025 265)
+#111827 0%,
+#0B1120 100%
 );
-  --gradient-accent:
+
+
+--gradient-accent:
 linear-gradient(
 180deg,
-#8B5CF6 0%,
-#6D28D9 100%
+#6366F1 0%,
+#3730A3 100%
 );
-  --gradient-text: linear-gradient(180deg, oklch(0.98 0.005 250) 0%, oklch(0.78 0.03 255) 100%);
+
+
+--gradient-text:
+linear-gradient(
+180deg,
+#FFFFFF 0%,
+#CBD5E1 100%
+);
 
   --shadow-elevated: 0 1px 0 0 oklch(1 0 0 / 6%) inset,
     0 20px 40px -20px oklch(0.05 0.02 265 / 0.6);
@@ -233,6 +253,40 @@ html {
 @utility aurora-blob-alt {
   animation: aurora-drift-2 48s ease-in-out infinite;
   will-change: transform;
+}
+
+/* RepoPilot hero serif subtitle */
+.hero-subtitle {
+  color: #24306b;
+  background:
+    linear-gradient(
+      180deg,
+      #3346a8 0%,
+      #1e285e 100%
+    );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  text-shadow:
+    0 0 18px rgba(59,72,180,0.18),
+    0 0 45px rgba(30,58,138,0.12);
+
+  animation: subtitleGlow 14s ease-in-out infinite;
+}
+
+
+@keyframes subtitleGlow {
+
+  0%,100% {
+    filter: brightness(0.95);
+  }
+
+  50% {
+    filter: brightness(1.12);
+  }
+
 }
 
 @layer base {
