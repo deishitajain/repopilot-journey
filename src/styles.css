@@ -98,11 +98,11 @@
   --ring: oklch(0.72 0.16 285 / 55%);
 
   /* Brand accents */
-  //* Rich indigo palette */
---violet: #5B21B6;
---violet-soft: #4C1D95;
---blue: #1E1B4B;
---cyan: #312E81;
+  /* Deep Indigo + Royal Purple */
+--violet: #6D28D9;
+--violet-soft: #5B21B6;
+--blue: #312E81;
+--cyan: #4338CA;
 
   /* Chart colors */
   --chart-1: oklch(0.72 0.16 285);
@@ -124,35 +124,25 @@
   /* Gradients & shadows */
  --gradient-hero:
 radial-gradient(
-circle at 18% 18%,
-rgba(91,33,182,.14),
-transparent 52%
+circle at 20% 20%,
+oklch(0.38 0.12 285 / .22),
+transparent 58%
 ),
-
 radial-gradient(
-circle at 82% 25%,
-rgba(30,27,75,.16),
+circle at 82% 24%,
+oklch(0.32 0.08 280 / .16),
 transparent 55%
 ),
-
-radial-gradient(
-circle at 60% 85%,
-rgba(49,46,129,.10),
-transparent 60%
-),
-
 linear-gradient(
 180deg,
-#111827 0%,
-#0B1120 55%,
-#060913 100%
+oklch(0.18 0.03 265),
+oklch(0.15 0.025 265)
 );
   --gradient-accent:
 linear-gradient(
-135deg,
-#4338CA 0%,
-#5B21B6 45%,
-#312E81 100%
+180deg,
+#8B5CF6 0%,
+#6D28D9 100%
 );
   --gradient-text: linear-gradient(180deg, oklch(0.98 0.005 250) 0%, oklch(0.78 0.03 255) 100%);
 
