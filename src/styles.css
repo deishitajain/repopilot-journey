@@ -144,12 +144,12 @@
     );
 
 
-  /* Deep, low-brightness Yale Blue gradient for text and buttons */
+  /* Bumped brightness up just a little bit for accent text visibility */
   --gradient-accent:
     linear-gradient(
       180deg,
-      #14365D 0%, 
-      #0F2537 100% 
+      #295D94 0%, 
+      #1C4571 100% 
     );
 
 
