@@ -66,7 +66,7 @@ function Hero() {
         >
           Learn any codebase.
           <br />
-          <span className="inline-block mt-3 font-display italic font-normal text-gradient-accent text-4xl sm:text-5xl md:text-6xl">
+          <span className="hero-subtitle">
             The roadmap every repository deserves.
           </span>
         </motion.h1>
