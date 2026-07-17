@@ -255,39 +255,6 @@ html {
   will-change: transform;
 }
 
-/* RepoPilot hero serif subtitle */
-.hero-subtitle {
-  color: #24306b;
-  background:
-    linear-gradient(
-      180deg,
-      #3346a8 0%,
-      #1e285e 100%
-    );
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-
-  text-shadow:
-    0 0 18px rgba(59,72,180,0.18),
-    0 0 45px rgba(30,58,138,0.12);
-
-  animation: subtitleGlow 14s ease-in-out infinite;
-}
-
-
-@keyframes subtitleGlow {
-
-  0%,100% {
-    filter: brightness(0.95);
-  }
-
-  50% {
-    filter: brightness(1.12);
-  }
-
-}
 
 @layer base {
   * {
