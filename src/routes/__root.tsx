@@ -81,9 +81,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "RepoPilot analyzes repository architecture to generate personalized learning paths, dependency maps and interactive guides — so developers understand systems instead of reading files sequentially." },
       { name: "author", content: "RepoPilot" },
       { property: "og:title", content: "RepoPilot — Learn any codebase" },
-      { property: "og:description", content: "Personalized learning journeys, architecture maps and interactive guides for any GitHub repository." },
+      { property: "og:description", content: "RepoPilot analyzes repository architecture to generate personalized learning paths, dependency maps and interactive guides — so developers understand systems instead of reading files sequentially." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "RepoPilot — Learn any codebase" },
+      { name: "twitter:description", content: "RepoPilot analyzes repository architecture to generate personalized learning paths, dependency maps and interactive guides — so developers understand systems instead of reading files sequentially." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ca1c144d-fc05-4a53-bcbd-6b11c461c55f/id-preview-49b966a3--eb9d2074-8034-45dc-aa94-83015b699598.lovable.app-1784271945633.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ca1c144d-fc05-4a53-bcbd-6b11c461c55f/id-preview-49b966a3--eb9d2074-8034-45dc-aa94-83015b699598.lovable.app-1784271945633.png" },
     ],
     links: [
       {
