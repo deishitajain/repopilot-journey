@@ -3,12 +3,17 @@ import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  CheckCircle2,
   Compass,
+  FileCode2,
   GitBranch,
+  GitFork,
   Layers,
-  MapPinned,
-  Sparkles,
+  ListChecks,
   Network,
+  Route as RouteIcon,
+  Search,
+  Sparkles,
   Waypoints,
 } from "lucide-react";
 import { AuroraBackground } from "@/components/aurora-background";
@@ -27,6 +32,9 @@ function LandingPage() {
       <Hero />
       <Features />
       <HowItWorks />
+      <RoadmapPreview />
+      <Stats />
+      <TrustFor />
       <Philosophy />
       <CTA />
       <SiteFooter />
@@ -47,7 +55,7 @@ function Hero() {
   return (
     <section className="relative">
       <AuroraBackground />
-      <div className="relative mx-auto flex max-w-5xl flex-col items-center px-6 pt-24 pb-32 text-center sm:pt-32 sm:pb-40">
+      <div id="top" className="relative mx-auto flex max-w-5xl flex-col items-center px-6 pt-24 pb-32 text-center sm:pt-32 sm:pb-40">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -64,10 +72,10 @@ function Hero() {
           transition={{ duration: 0.7, delay: 0.05, ease: "easeOut" }}
           className="mt-8 max-w-4xl text-balance text-5xl font-semibold leading-[1.02] tracking-tight text-gradient sm:text-6xl md:text-7xl"
         >
-          Learn any codebase.
+          The roadmap
           <br />
           <span className="inline-block mt-3 font-display italic font-normal text-gradient-accent text-4xl sm:text-5xl md:text-6xl">
-            The roadmap every repository should have.
+            every repository deserves.
           </span>
         </motion.h1>
 
@@ -75,11 +83,12 @@ function Hero() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
-          className="mt-8 max-w-[700px] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
+          className="mt-8 max-w-[620px] text-pretty text-[15px] leading-[1.7] text-muted-foreground sm:text-[17px]"
         >
-          RepoPilot analyzes repository architecture and derives personalized
-          learning paths, dependency maps and interactive guides — so
-          developers understand systems instead of reading files sequentially.
+          Stop jumping between dozens of files trying to understand unfamiliar
+          systems. RepoPilot analyzes a repository, identifies what actually
+          matters, and builds a structured learning journey that explains the
+          codebase in the order a developer should learn it.
         </motion.p>
 
         <motion.form
@@ -102,13 +111,17 @@ function Hero() {
               />
             </div>
             <Button type="submit" size="lg" variant="brand" className="h-12">
-              Generate Learning Journey
+              Generate Roadmap
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Supports public GitHub repositories. No account required.
-          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground">
+            <span>Supports public GitHub repositories. No account required.</span>
+            <span className="text-white/20">·</span>
+            <a href="#preview" className="text-foreground/80 transition-colors hover:text-foreground">
+              Explore Demo →
+            </a>
+          </div>
         </motion.form>
 
         {/* Trust row */}
@@ -132,24 +145,24 @@ function Hero() {
 
 const FEATURES = [
   {
-    icon: Layers,
-    title: "Architecture-first learning",
-    body: "Understand systems as a whole instead of jumping randomly between files.",
+    icon: RouteIcon,
+    title: "Guided Learning Journey",
+    body: "Instead of showing hundreds of files, follow a structured path from the project's entry point to its core architecture.",
   },
   {
-    icon: MapPinned,
-    title: "Context-aware learning paths",
-    body: "Reading order derived from the actual structure and dependency graph of the repository.",
+    icon: Search,
+    title: "Repository Intelligence",
+    body: "Automatically identifies the files, folders and systems that matter most before you start reading code.",
   },
   {
-    icon: Waypoints,
-    title: "Interactive learning",
-    body: "Checkpoint questions after every concept, so understanding compounds.",
+    icon: Network,
+    title: "Dependency Maps",
+    body: "Visualize how important modules connect, making unfamiliar architectures easier to understand.",
   },
   {
-    icon: Compass,
-    title: "Framework detection",
-    body: "Recognizes React, Next.js, Node, Django and Spring Boot — and adapts explanations.",
+    icon: ListChecks,
+    title: "Interactive Checkpoints",
+    body: "Test understanding after every learning stage to reinforce architectural knowledge instead of passive reading.",
   },
 ];
 
@@ -194,16 +207,15 @@ function Features() {
 }
 
 const STEPS = [
-  { n: "01", t: "Connect Repository", d: "Point RepoPilot at any public GitHub repository." },
-  { n: "02", t: "Identify System Structure", d: "Detect framework, entry points and layout — separate signal from noise." },
-  { n: "03", t: "Map Architecture", d: "Model dependencies and execution flow into a navigable graph." },
-  { n: "04", t: "Generate Learning Journey", d: "Derive an ordered path grounded in the architecture, not guesswork." },
-  { n: "05", t: "Learn or Export", d: "Read in-app with checkpoints, or export to Markdown, PDF, Notion, Obsidian." },
+  { n: "01", icon: GitBranch, t: "Connect", d: "Paste any public GitHub repository." },
+  { n: "02", icon: Search, t: "Analyze", d: "RepoPilot analyzes the project structure, framework, entry points, dependencies and important files." },
+  { n: "03", icon: RouteIcon, t: "Roadmap", d: "Receive a structured learning roadmap, organized into progressive learning stages." },
+  { n: "04", icon: ListChecks, t: "Learn", d: "Learn the architecture through guided explanations, dependency maps and checkpoints." },
 ];
 
 function HowItWorks() {
   return (
-    <section className="relative mx-auto max-w-6xl px-6 pt-32">
+    <section id="how-it-works" className="relative mx-auto max-w-6xl px-6 pt-32">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
           How it works
@@ -223,7 +235,7 @@ function HowItWorks() {
               "linear-gradient(to right, transparent, oklch(1 0 0 / 0.14), transparent)",
           }}
         />
-        <ol className="grid gap-6 md:grid-cols-5">
+        <ol className="grid gap-6 md:grid-cols-4">
           {STEPS.map((s, i) => (
             <motion.li
               key={s.n}
@@ -234,10 +246,13 @@ function HowItWorks() {
               className="relative"
             >
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-card/60 backdrop-blur-md">
-                <span className="font-mono text-sm text-cyan">{s.n}</span>
+                <s.icon className="h-5 w-5 text-cyan" />
               </div>
-              <h3 className="mt-5 text-[15px] font-medium tracking-tight">{s.t}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                Step {s.n}
+              </p>
+              <h3 className="mt-1.5 text-[15px] font-medium tracking-tight">{s.t}</h3>
+              <p className="mt-1.5 text-[13.5px] leading-[1.7] text-muted-foreground">
                 {s.d}
               </p>
             </motion.li>
@@ -265,18 +280,18 @@ function CTA() {
               not another folder to open.
             </span>
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-lg text-[15px] leading-[1.7] text-muted-foreground">
             Onboard new engineers in hours, not weeks. Turn every repository into
             a guided, architectural walk-through.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" variant="brand">
               <a href="#generate">
-                Generate a journey <ArrowRight className="h-4 w-4" />
+                Generate Roadmap <ArrowRight className="h-4 w-4" />
               </a>
             </Button>
             <Button asChild size="lg" variant="subtle">
-              <a href="#">Read the docs</a>
+              <a href="#preview">Explore Demo</a>
             </Button>
           </div>
         </div>
@@ -294,15 +309,15 @@ const PILLARS = [
 
 function Philosophy() {
   return (
-    <section className="relative mx-auto mt-32 max-w-6xl px-6">
+    <section id="vision" className="relative mx-auto mt-32 max-w-6xl px-6">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-          Philosophy
+          Vision
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
           Understand the system, not the file tree.
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+        <p className="mx-auto mt-5 max-w-lg text-[15px] leading-[1.7] text-muted-foreground">
           RepoPilot identifies architectural entry points, dependency
           relationships, execution flow and foundational abstractions — so
           developers understand how a codebase works instead of reading files
@@ -316,10 +331,197 @@ function Philosophy() {
               <p.icon className="h-4 w-4 text-cyan" />
             </div>
             <h3 className="mt-5 text-[15px] font-medium tracking-tight">{p.title}</h3>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{p.body}</p>
+            <p className="mt-2 text-[13.5px] leading-[1.7] text-muted-foreground">{p.body}</p>
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+const STAGES = [
+  {
+    n: "01",
+    title: "Understanding the Foundation",
+    time: "18 minutes",
+    files: ["README.md", "package.json", "src/main.ts"],
+    learn: ["Project purpose", "Entry point", "Framework", "Build process"],
+    checkpoint: "What initializes the application?",
+  },
+  {
+    n: "02",
+    title: "Core Architecture",
+    time: "25 minutes",
+    files: ["router.ts", "app.ts", "services/", "controllers/"],
+    learn: ["Request flow", "Business logic", "Folder responsibilities"],
+    checkpoint: "Which layer owns business logic?",
+  },
+  {
+    n: "03",
+    title: "Data & Persistence",
+    time: "22 minutes",
+    files: ["db/schema.ts", "repositories/", "migrations/"],
+    learn: ["Schema shape", "Repository pattern", "Migration flow"],
+    checkpoint: "Where does write validation happen?",
+  },
+];
+
+function RoadmapPreview() {
+  return (
+    <section id="preview" className="relative mx-auto mt-32 max-w-6xl px-6">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+          Preview
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+          A structured curriculum, not documentation.
+        </h2>
+        <p className="mx-auto mt-5 max-w-lg text-[15px] leading-[1.7] text-muted-foreground">
+          An example roadmap generated for a typical service-oriented backend.
+        </p>
+      </div>
+
+      <div className="mt-14 overflow-hidden rounded-3xl surface-elevated">
+        <div className="flex items-center justify-between border-b border-white/5 px-6 py-3">
+          <div className="flex items-center gap-2 font-mono text-[12px] text-muted-foreground">
+            <GitBranch className="h-3.5 w-3.5" />
+            example-org / commerce-api
+          </div>
+          <p className="hidden font-mono text-[11px] text-muted-foreground sm:block">
+            roadmap.md
+          </p>
+        </div>
+
+        <ol className="divide-y divide-white/5">
+          {STAGES.map((s, i) => (
+            <motion.li
+              key={s.n}
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: i * 0.05 }}
+              className="grid gap-8 p-8 md:grid-cols-[220px_1fr] md:p-10"
+            >
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Stage {s.n}
+                </p>
+                <h3 className="mt-2 text-[17px] font-medium tracking-tight">
+                  {s.title}
+                </h3>
+                <p className="mt-3 text-[12.5px] text-muted-foreground">
+                  Estimated time
+                </p>
+                <p className="font-mono text-[13px] text-foreground/80">{s.time}</p>
+              </div>
+
+              <div className="grid gap-8 sm:grid-cols-3">
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Files
+                  </p>
+                  <ul className="mt-3 space-y-1.5">
+                    {s.files.map((f) => (
+                      <li
+                        key={f}
+                        className="flex items-center gap-2 font-mono text-[12.5px] text-foreground/85"
+                      >
+                        <FileCode2 className="h-3.5 w-3.5 text-muted-foreground" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Learn
+                  </p>
+                  <ul className="mt-3 space-y-1.5 text-[13px] text-foreground/85">
+                    {s.learn.map((l) => (
+                      <li key={l} className="leading-[1.6]">
+                        <span className="text-muted-foreground">·</span> {l}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Checkpoint
+                  </p>
+                  <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] p-3">
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan" />
+                      <p className="text-[13px] leading-[1.6] text-foreground/85">
+                        {s.checkpoint}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.li>
+          ))}
+        </ol>
+
+        <div className="border-t border-white/5 px-8 py-5 text-center">
+          <p className="font-mono text-[12px] text-muted-foreground">
+            Continue through 7 more stages →
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const METRICS = [
+  { label: "Projects supported", value: "Any public GitHub repository" },
+  { label: "Learning order", value: "Automatically prioritized" },
+  { label: "Framework detection", value: "React · Next.js · Node · Python · Java · Go" },
+  { label: "Output", value: "Structured developer roadmap" },
+];
+
+function Stats() {
+  return (
+    <section className="relative mx-auto mt-32 max-w-6xl px-6">
+      <div className="grid gap-px overflow-hidden rounded-3xl border border-white/5 bg-white/5 sm:grid-cols-2 lg:grid-cols-4">
+        {METRICS.map((m) => (
+          <div key={m.label} className="bg-card px-6 py-7">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {m.label}
+            </p>
+            <p className="mt-3 text-[15px] leading-[1.5] text-foreground">
+              {m.value}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const AUDIENCES = [
+  "New team members",
+  "Contributors",
+  "Engineering interns",
+  "Platform teams",
+  "Developers exploring open source",
+];
+
+function TrustFor() {
+  return (
+    <section className="relative mx-auto mt-24 max-w-4xl px-6 text-center">
+      <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+        Designed for
+      </p>
+      <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+        {AUDIENCES.map((a, i) => (
+          <li key={a} className="flex items-center gap-3">
+            <span className="text-[15px] text-foreground/85">{a}</span>
+            {i < AUDIENCES.length - 1 && (
+              <span className="text-white/15">·</span>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
