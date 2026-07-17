@@ -105,11 +105,10 @@
 
 
 
-  /* Brand - Restrictions applied to remove bright purple, now deep Yale-inspired blues */
-  --violet: #00356B; /* Oxford Blue (Yale) */
-  --violet-soft: #01213F; /* Deep Yale Navy */
+  /* Brand */
+  --violet: #312E81;
+  --violet-soft: #1E1B4B;
   --blue: #172554;
-  /* Preservation of specific Cyan from user request */
   --cyan: #22D3EE;
   
   /* Chart colors */
@@ -144,12 +143,11 @@
     );
 
 
-  /* Restricted to remove bright violet, now uses deep Yale blues */
   --gradient-accent:
     linear-gradient(
       180deg,
-      #00356B 0%, /* Deep Oxford Blue */
-      #01213F 100% /* Deep Yale Navy */
+      #4F46E5 0%,
+      #2563EB 100%
     );
 
 
@@ -162,9 +160,8 @@
 
   --shadow-elevated: 0 1px 0 0 oklch(1 0 0 / 4%) inset,
     0 20px 40px -20px oklch(0.03 0.01 265 / 0.8);
-  /* Restricted glow to match deep scheme */
   --shadow-glow:
-    0 0 0 1px rgba(255,255,255,.015),
+    0 0 0 1px rgba(255,255,255,.03),
     0 18px 42px rgba(7,7,7,.4);
 }
 
