@@ -11,8 +11,7 @@ export function SiteFooter() {
               <span className="text-[15px] font-semibold tracking-tight">RepoPilot</span>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              A calm, architectural way to learn any codebase — built for engineers
-              who want to understand systems, not scroll files.
+              Understanding codebases shouldn't depend on finding the right mentor.
             </p>
           </div>
 
