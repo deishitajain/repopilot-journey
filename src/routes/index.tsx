@@ -67,7 +67,7 @@ function Hero() {
           Learn any codebase.
           <br />
           <span className="inline-block mt-3 font-display italic font-normal text-gradient-accent text-4xl sm:text-5xl md:text-6xl">
-            The roadmap every repository should have.
+            The roadmap every repository deserves.
           </span>
         </motion.h1>
 
@@ -77,8 +77,8 @@ function Hero() {
           transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
           className="mt-8 max-w-[700px] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
         >
-          RepoPilot analyzes repository architecture and derives personalized
-          learning paths, dependency maps and interactive guides — so
+          Analyze repository architecture and derive personalized
+          learning paths, dependency maps and interactive guides - so
           developers understand systems instead of reading files sequentially.
         </motion.p>
 
