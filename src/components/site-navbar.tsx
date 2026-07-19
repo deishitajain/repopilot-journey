@@ -14,10 +14,10 @@ export function SiteNavbar() {
 
         <nav className="hidden items-center gap-1 md:flex">
           {[
-            { href: "#docs", label: "Docs" },
-            { href: "#about", label: "About" },
-            { href: "https://github.com", label: "GitHub" },
-            { href: "#generate", label: "Generate" },
+            { href: "#how-it-works", label: "Docs" },
+            { href: "#principles", label: "About" },
+            { href: "https://github.com/YOUR_USERNAME/YOUR_REPO", label: "GitHub" },
+            { href: "#hero", label: "Generate" },
           ].map((l) => (
             <a
               key={l.label}
