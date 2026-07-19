@@ -74,35 +74,73 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RepoPilot — Learn any codebase" },
-      { name: "description", content: "RepoPilot analyzes repository architecture to generate personalized learning paths, dependency maps and interactive guides — so developers understand systems instead of reading files sequentially." },
-      { name: "author", content: "RepoPilot" },
-      { property: "og:title", content: "RepoPilot — Learn any codebase" },
-      { property: "og:description", content: "RepoPilot analyzes repository architecture to generate personalized learning paths, dependency maps and interactive guides — so developers understand systems instead of reading files sequentially." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "RepoPilot — Learn any codebase" },
-      { name: "twitter:description", content: "RepoPilot analyzes repository architecture to generate personalized learning paths, dependency maps and interactive guides — so developers understand systems instead of reading files sequentially." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ca1c144d-fc05-4a53-bcbd-6b11c461c55f/id-preview-49b966a3--eb9d2074-8034-45dc-aa94-83015b699598.lovable.app-1784271945633.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ca1c144d-fc05-4a53-bcbd-6b11c461c55f/id-preview-49b966a3--eb9d2074-8034-45dc-aa94-83015b699598.lovable.app-1784271945633.png" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap",
-      },
-    ],
-  }),
+  meta: [
+    { charSet: "utf-8" },
+    { name: "viewport", content: "width=device-width, initial-scale=1" },
+
+    { title: "RepoPilot — Learn Any Codebase" },
+
+    {
+      name: "description",
+      content:
+        "Understand unfamiliar codebases through system-level exploration. RepoPilot reconstructs repository architecture into an interactive learning journey so developers spend less time navigating files and more time understanding systems.",
+    },
+
+    { name: "author", content: "RepoPilot" },
+
+    { property: "og:title", content: "RepoPilot — Learn Any Codebase" },
+
+    {
+      property: "og:description",
+      content:
+        "Understand unfamiliar codebases through system-level exploration with RepoPilot.",
+    },
+
+    { property: "og:type", content: "website" },
+
+    { name: "twitter:card", content: "summary_large_image" },
+
+    { name: "twitter:title", content: "RepoPilot — Learn Any Codebase" },
+
+    {
+      name: "twitter:description",
+      content:
+        "Understand unfamiliar codebases through system-level exploration with RepoPilot.",
+    },
+
+    // Add twitter/linkedln addition later.
+  ],
+
+  links: [
+    {
+      rel: "stylesheet",
+      href: appCss,
+    },
+
+    {
+      rel: "icon",
+      href: "/favicon.svg",
+      type: "image/svg+xml",
+    },
+
+    {
+      rel: "preconnect",
+      href: "https://fonts.googleapis.com",
+    },
+
+    {
+      rel: "preconnect",
+      href: "https://fonts.gstatic.com",
+      crossOrigin: "anonymous",
+    },
+
+    {
+      rel: "stylesheet",
+      href:
+        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap",
+    },
+  ],
+}),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
