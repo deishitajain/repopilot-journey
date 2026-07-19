@@ -16,7 +16,7 @@ export function SiteNavbar() {
           {[
             { href: "#how-it-works", label: "Docs" },
             { href: "#principles", label: "About" },
-            { href: "https://github.com/YOUR_USERNAME/YOUR_REPO", label: "GitHub" },
+            { href: "https://github.com/deishitajain/repopilot-journey", label: "GitHub" },
             { href: "#hero", label: "Generate" },
           ].map((l) => (
             <a
