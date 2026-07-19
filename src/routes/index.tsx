@@ -53,7 +53,7 @@ function Hero() {
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-muted-foreground backdrop-blur-md"
         >
-          <Sparkles className="h-3.5 w-3.5 text-violet" />
+          <Sparkles className="h-3.5 w-3.5 text-cyan" />
           Built for exploring unfamiliar codebases.
         </motion.div>
 
@@ -281,9 +281,9 @@ function Principles() {
               style={{ background: "var(--gradient-accent)" }}
             />
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03]">
-                <p.icon className="h-4 w-4 text-violet" />
-              </div>
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan/30 bg-cyan/5">
+              <p.icon className="h-4 w-4 text-cyan" />
+            </div>
               <h3 className="text-[15px] font-medium tracking-tight">{p.title}</h3>
             </div>
             <p className="mt-5 text-[13.5px] leading-relaxed text-muted-foreground">
