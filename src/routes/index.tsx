@@ -6,7 +6,6 @@ import {
   Compass,
   GitBranch,
   Layers,
-  MapPinned,
   Sparkles,
   Network,
   Waypoints,
