@@ -44,7 +44,7 @@ function Hero() {
   };
 
   return (
-    <section className="relative">
+    <section id="hero" className="relative">
       <AuroraBackground />
       <div className="relative mx-auto flex max-w-5xl flex-col items-center px-6 pt-24 pb-32 text-center sm:pt-32 sm:pb-40">
         <motion.div
@@ -54,7 +54,7 @@ function Hero() {
           className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-muted-foreground backdrop-blur-md"
         >
           <Sparkles className="h-3.5 w-3.5 text-violet" />
-          Repository intelligence for any public GitHub repo
+          Built for exploring unfamiliar codebases.
         </motion.div>
 
         <motion.h1
@@ -212,7 +212,7 @@ function CTA() {
               </a>
             </Button>
             <Button asChild size="lg" variant="subtle">
-              <a href="#">Read the docs</a>
+             <a href="#how-it-works">How it works</a>
             </Button>
           </div>
         </div>
@@ -250,13 +250,13 @@ const PRINCIPLES = [
 
 function Principles() {
   return (
-    <section className="relative mx-auto mt-24 max-w-6xl px-6">
+    <section id="principles" className="relative mx-auto mt-24 max-w-6xl px-6">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
           Principles
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Built on four principles.
+          Built on four fundamentals.
         </h2>
         <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
           The rules that decide what RepoPilot shows you, in what order, and why.
