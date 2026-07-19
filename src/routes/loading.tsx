@@ -74,7 +74,7 @@ function LoadingPage() {
           </p>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
             Reading{" "}
-            <span className="font-mono text-[0.85em] text-cyan">
+            <span className="mt-1 block break-all font-mono text-[0.7em] text-cyan sm:mt-1.5 sm:text-[0.75em]">
               {repo?.replace(/^https?:\/\//, "") ?? "github.com/facebook/react"}
             </span>
           </h1>
