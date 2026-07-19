@@ -130,69 +130,6 @@ function Hero() {
   );
 }
 
-const FEATURES = [
-  {
-    icon: Layers,
-    title: "Architecture-first understanding",
-    body: "See how the entire system fits together before diving into individual files.",
-  },
-  {
-    icon: MapPinned,
-    title: "Guided code navigation",
-    body: "Follow a structured path through the repository instead of exploring it at random.",
-  },
-  {
-    icon: Waypoints,
-    title: "Active comprehension",
-    body: "Checkpoint questions reinforce understanding as you move through the codebase.",
-  },
-  {
-    icon: Compass,
-    title: "Intelligent framework recognition",
-    body: "Automatically identifies the project's stack and tailors explanations to its architecture.",
-  },
-];
-
-function Features() {
-  return (
-    <section className="relative mx-auto max-w-6xl px-6 pt-8">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-          Built for engineers
-        </p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          The calm way to onboard onto any codebase.
-        </h2>
-      </div>
-
-      <div className="mt-14 grid gap-4 sm:grid-cols-2">
-        {FEATURES.map((f, i) => (
-          <motion.div
-            key={f.title}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5, delay: i * 0.06, ease: "easeOut" }}
-            whileHover={{ y: -3 }}
-            className="group relative overflow-hidden rounded-2xl surface-elevated p-7"
-          >
-            <div
-              aria-hidden
-              className="absolute inset-x-0 top-0 h-px opacity-70"
-              style={{ background: "var(--gradient-accent)" }}
-            />
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03]">
-              <f.icon className="h-5 w-5 text-violet" />
-            </div>
-            <h3 className="mt-6 text-lg font-medium tracking-tight">{f.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 const STEPS = [
   { n: "01", t: "Connect Repository", d: "Point RepoPilot at any public GitHub repository." },
   { n: "02", t: "Identify System Structure", d: "Detect framework, entry points and layout — separate signal from noise." },
