@@ -140,7 +140,7 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section className="relative mx-auto max-w-6xl px-6 pt-32">
+    <section className="relative mx-auto max-w-6xl px-6 pt-20 sm:pt-24">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
           How it works
