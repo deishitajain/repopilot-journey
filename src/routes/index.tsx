@@ -25,9 +25,9 @@ function LandingPage() {
     <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
       <SiteNavbar />
       <Hero />
-      <Features />
       <HowItWorks />
-      <Philosophy />
+      <Principles />
+      <RoadmapAndLimits />
       <CTA />
       <SiteFooter />
     </div>
