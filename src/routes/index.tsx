@@ -6,7 +6,6 @@ import {
   Compass,
   GitBranch,
   Layers,
-  MapPinned,
   Sparkles,
   Network,
   Waypoints,
@@ -25,9 +24,9 @@ function LandingPage() {
     <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
       <SiteNavbar />
       <Hero />
-      <Features />
       <HowItWorks />
-      <Philosophy />
+      <Principles />
+      <RoadmapAndLimits />
       <CTA />
       <SiteFooter />
     </div>
@@ -130,69 +129,6 @@ function Hero() {
   );
 }
 
-const FEATURES = [
-  {
-    icon: Layers,
-    title: "Architecture-first understanding",
-    body: "See how the entire system fits together before diving into individual files.",
-  },
-  {
-    icon: MapPinned,
-    title: "Guided code navigation",
-    body: "Follow a structured path through the repository instead of exploring it at random.",
-  },
-  {
-    icon: Waypoints,
-    title: "Active comprehension",
-    body: "Checkpoint questions reinforce understanding as you move through the codebase.",
-  },
-  {
-    icon: Compass,
-    title: "Intelligent framework recognition",
-    body: "Automatically identifies the project's stack and tailors explanations to its architecture.",
-  },
-];
-
-function Features() {
-  return (
-    <section className="relative mx-auto max-w-6xl px-6 pt-8">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-          Built for engineers
-        </p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          The calm way to onboard onto any codebase.
-        </h2>
-      </div>
-
-      <div className="mt-14 grid gap-4 sm:grid-cols-2">
-        {FEATURES.map((f, i) => (
-          <motion.div
-            key={f.title}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5, delay: i * 0.06, ease: "easeOut" }}
-            whileHover={{ y: -3 }}
-            className="group relative overflow-hidden rounded-2xl surface-elevated p-7"
-          >
-            <div
-              aria-hidden
-              className="absolute inset-x-0 top-0 h-px opacity-70"
-              style={{ background: "var(--gradient-accent)" }}
-            />
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03]">
-              <f.icon className="h-5 w-5 text-violet" />
-            </div>
-            <h3 className="mt-6 text-lg font-medium tracking-tight">{f.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 const STEPS = [
   { n: "01", t: "Connect Repository", d: "Point RepoPilot at any public GitHub repository." },
   { n: "02", t: "Identify System Structure", d: "Detect framework, entry points and layout — separate signal from noise." },
@@ -203,7 +139,7 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section className="relative mx-auto max-w-6xl px-6 pt-32">
+    <section className="relative mx-auto max-w-6xl px-6 pt-20 sm:pt-24">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
           How it works
@@ -250,7 +186,7 @@ function HowItWorks() {
 
 function CTA() {
   return (
-    <section className="relative mx-auto mt-32 max-w-5xl px-6">
+    <section className="relative mx-auto mt-24 max-w-5xl px-6">
       <div className="relative overflow-hidden rounded-3xl border border-white/10 p-12 text-center sm:p-16">
         <div
           aria-hidden
@@ -259,20 +195,20 @@ function CTA() {
         />
         <div className="relative">
           <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Give your team a map of the system,
+            Explore a repository,
             <br />
             <span className="font-display italic text-gradient-accent">
-              not another folder to open.
+              see it as a system.
             </span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-            Onboard new engineers in hours, not weeks. Turn every repository into
-            a guided, architectural walk-through.
+            Point RepoPilot at any public GitHub repo and get an
+            architectural walk-through in minutes.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" variant="brand">
               <a href="#generate">
-                Generate a journey <ArrowRight className="h-4 w-4" />
+                Explore a repository <ArrowRight className="h-4 w-4" />
               </a>
             </Button>
             <Button asChild size="lg" variant="subtle">
@@ -285,40 +221,140 @@ function CTA() {
   );
 }
 
-const PILLARS = [
-  { icon: Compass, title: "Architectural entry points", body: "The files a system actually starts from — not whatever appears first alphabetically." },
-  { icon: Network, title: "Dependency relationships", body: "How modules import, extend and depend on one another across the tree." },
-  { icon: Waypoints, title: "Execution flow", body: "The path a request, render or job takes as it moves through the system." },
-  { icon: Layers, title: "Foundational abstractions", body: "The core primitives everything else is built on — read these first, understand the rest faster." },
+const PRINCIPLES = [
+  {
+    icon: Compass,
+    title: "Start from entry points",
+    why: "Codebases are graphs, not folders. The file that boots the system tells you more than the one that sorts first alphabetically.",
+    how: "RepoPilot detects framework conventions and package boundaries to surface the real entry points — the roots of the reading order.",
+  },
+  {
+    icon: Network,
+    title: "Follow dependencies, not directories",
+    why: "How modules import and extend one another reveals intent that a directory listing never will.",
+    how: "We parse the import graph across packages and use it to order what to read, and when — so context arrives before the code that needs it.",
+  },
+  {
+    icon: Waypoints,
+    title: "Trace execution flow",
+    why: "A request, render or job cuts through many files. Reading them individually rarely explains what the system does.",
+    how: "RepoPilot follows the call chain end-to-end and presents each step in the sequence it actually runs.",
+  },
+  {
+    icon: Layers,
+    title: "Ground learning in abstractions",
+    why: "Every codebase has a handful of primitives everything else is built on. Miss them and the rest reads like noise.",
+    how: "We identify foundational types and modules first, then layer higher-level features on top with checkpoint questions along the way.",
+  },
 ];
 
-function Philosophy() {
+function Principles() {
   return (
-    <section className="relative mx-auto mt-32 max-w-6xl px-6">
+    <section className="relative mx-auto mt-24 max-w-6xl px-6">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-          Philosophy
+          Principles
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Understand the system, not the file tree.
+          Built on four principles.
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-          RepoPilot identifies architectural entry points, dependency
-          relationships, execution flow and foundational abstractions — so
-          developers understand how a codebase works instead of reading files
-          in the order they happen to appear.
+        <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
+          The rules that decide what RepoPilot shows you, in what order, and why.
         </p>
       </div>
-      <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {PILLARS.map((p) => (
-          <div key={p.title} className="rounded-2xl surface-elevated p-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03]">
-              <p.icon className="h-4 w-4 text-cyan" />
+      <div className="mt-12 grid gap-4 sm:grid-cols-2">
+        {PRINCIPLES.map((p, i) => (
+          <motion.div
+            key={p.title}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.5, delay: i * 0.05 }}
+            className="relative overflow-hidden rounded-2xl surface-elevated p-7"
+          >
+            <div
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-px opacity-70"
+              style={{ background: "var(--gradient-accent)" }}
+            />
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03]">
+                <p.icon className="h-4 w-4 text-violet" />
+              </div>
+              <h3 className="text-[15px] font-medium tracking-tight">{p.title}</h3>
             </div>
-            <h3 className="mt-5 text-[15px] font-medium tracking-tight">{p.title}</h3>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{p.body}</p>
-          </div>
+            <p className="mt-5 text-[13.5px] leading-relaxed text-muted-foreground">
+              {p.why}
+            </p>
+            <div className="mt-4 border-t border-white/5 pt-4">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground/80">
+                In RepoPilot
+              </p>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-foreground/85">
+                {p.how}
+              </p>
+            </div>
+          </motion.div>
         ))}
+      </div>
+    </section>
+  );
+}
+
+const LIMITS = [
+  "Optimized for modern JavaScript and TypeScript repositories.",
+  "Best on projects up to a few hundred thousand lines; larger monorepos are partially supported.",
+  "Public GitHub only — private repositories and self-hosted Git are on the roadmap.",
+];
+
+const ROADMAP = [
+  { when: "Now", what: "JS/TS understanding, architecture graph, learning path, in-app reading, exports." },
+  { when: "Next", what: "Python, Go and Rust; private repositories; team workspaces." },
+  { when: "Later", what: "Large-scale system understanding across services; JVM and .NET; self-hosted Git." },
+];
+
+function RoadmapAndLimits() {
+  return (
+    <section className="relative mx-auto mt-24 max-w-6xl px-6">
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.35fr]">
+        <div className="rounded-2xl surface-elevated p-7">
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+            Where we are
+          </p>
+          <h3 className="mt-3 text-xl font-medium tracking-tight">
+            Current limitations
+          </h3>
+          <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">
+            RepoPilot is early. Here's what it does not do yet, so you can decide
+            whether it fits your codebase today.
+          </p>
+          <ul className="mt-5 space-y-3">
+            {LIMITS.map((l) => (
+              <li key={l} className="flex gap-3 text-[13.5px] leading-relaxed text-foreground/85">
+                <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60" />
+                <span>{l}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-2xl surface-elevated p-7">
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+            Where we're going
+          </p>
+          <h3 className="mt-3 text-xl font-medium tracking-tight">Roadmap</h3>
+          <ol className="mt-5 space-y-4">
+            {ROADMAP.map((r) => (
+              <li key={r.when} className="grid grid-cols-[80px_1fr] items-baseline gap-4">
+                <span className="font-mono text-[12px] uppercase tracking-[0.18em] text-cyan">
+                  {r.when}
+                </span>
+                <span className="text-[13.5px] leading-relaxed text-foreground/85">
+                  {r.what}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
