@@ -244,7 +244,7 @@ function RepoCard() {
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/5 bg-white/5 sm:grid-cols-3 md:grid-cols-6">
+      <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/5 bg-white/5 sm:grid-cols-3 lg:grid-cols-6">
         {stats.map((s) => (
           <div key={s.label} className="bg-card px-5 py-4">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
