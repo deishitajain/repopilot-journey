@@ -53,7 +53,7 @@ function Hero() {
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-muted-foreground backdrop-blur-md"
         >
-          <Sparkles className="h-3.5 w-3.5 text-cyan" />
+          <Sparkles className="h-3.5 w-3.5 text-cyan/80" />
           Built for exploring unfamiliar codebases.
         </motion.div>
 
@@ -290,7 +290,7 @@ function Principles() {
               {p.why}
             </p>
             <div className="mt-4 border-t border-white/5 pt-4">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground/80">
+              <p className="text-[11px] uppercase tracking-[0.18em] font-medium text-cyan/80">
                 In RepoPilot
               </p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-foreground/85">
