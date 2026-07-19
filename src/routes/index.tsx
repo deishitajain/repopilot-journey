@@ -76,9 +76,8 @@ function Hero() {
           transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
           className="mt-8 max-w-[700px] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
         >
-          Analyze repository architecture and derive personalized
-          learning paths, dependency maps and interactive guides - so
-          developers understand systems instead of reading files sequentially.
+          Analyze repository architecture to derive personalized
+          learning paths, dependency maps and interactive guides, instead of just reading files sequentially.
         </motion.p>
 
         <motion.form
