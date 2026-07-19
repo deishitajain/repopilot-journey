@@ -23,7 +23,42 @@ export function DashboardSidebar() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
 
   return (
-    <aside className="hidden w-60 shrink-0 border-r border-white/5 bg-sidebar/60 backdrop-blur-xl md:flex md:flex-col">
+    <>
+      {/* Mobile top nav */}
+      <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/5 bg-sidebar/80 px-4 py-3 backdrop-blur-xl md:hidden">
+        <div className="flex shrink-0 items-center gap-2">
+          <BrandMark className="h-6 w-6" />
+          <span className="text-[15px] font-semibold tracking-tight">RepoPilot</span>
+        </div>
+        <nav
+          aria-label="Sections"
+          className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1"
+          style={{ scrollbarWidth: "none" }}
+        >
+          {NAV.map((item) => {
+            const active = item.exact
+              ? pathname === item.to
+              : pathname.startsWith(item.to);
+            return (
+              <Link
+                key={item.to}
+                to={item.to as "/dashboard"}
+                className={[
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors",
+                  active
+                    ? "bg-white/[0.08] text-foreground"
+                    : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
+                ].join(" ")}
+              >
+                <item.icon className="h-3.5 w-3.5" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <aside className="hidden w-60 shrink-0 border-r border-white/5 bg-sidebar/60 backdrop-blur-xl md:flex md:flex-col">
       <div className="flex h-16 items-center gap-2.5 px-5">
         <BrandMark className="h-6 w-6" />
         <span className="text-[15px] font-semibold tracking-tight">RepoPilot</span>
@@ -68,6 +103,7 @@ export function DashboardSidebar() {
           Start reading mode
         </Link>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }
