@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
-export function DashboardIndexComponent() {
+export default function DashboardIndexComponent() {
   return (
     <div className="space-y-8">
       {/* Hero Header */}
@@ -40,7 +40,7 @@ export function DashboardIndexComponent() {
             <a
               href="https://github.com/facebook/react"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="flex items-center gap-2"
             >
               <span>GitHub Repo</span>
