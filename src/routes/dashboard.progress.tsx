@@ -1,145 +1,169 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
-import { PageHeader } from "./dashboard.index";
+import { Link } from "@tanstack/react-router";
+import {
+  TrendingUp,
+  CheckCircle2,
+  BookOpen,
+  Clock,
+  ArrowRight,
+  Bookmark,
+  Award,
+  BarChart3,
+} from "lucide-react";
 
-export const Route = createFileRoute("/dashboard/progress")({
-  component: ProgressPage,
-});
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const CONCEPTS = [
-  { name: "Component model", mastery: 92 },
-  { name: "Hooks & effects", mastery: 78 },
-  { name: "Reconciliation", mastery: 46 },
-  { name: "Concurrent rendering", mastery: 22 },
-  { name: "Suspense & transitions", mastery: 12 },
-];
-
-const UPCOMING = [
-  "Server components",
-  "The scheduler package",
-  "Hydration errors",
-  "React DevTools integration",
-];
-
-function ProgressPage() {
-  const overall = 34;
+export function DashboardProgressComponent() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-14">
-      <PageHeader
-        eyebrow="Progress"
-        title="Your understanding, at a glance."
-        subtitle="A quiet, honest view — no streaks, no confetti."
-      />
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <ProgressRing value={overall} label="Overall" hint="of learning path" />
-        <StatCard label="Files completed" value="12" hint="of 34" />
-        <StatCard label="Hours studied" value="6.4h" hint="last 14 days" />
-      </div>
-
-      <section className="mt-10 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl surface-elevated p-6">
-          <h3 className="text-sm font-medium tracking-tight">Concept mastery</h3>
-          <ul className="mt-5 space-y-4">
-            {CONCEPTS.map((c, i) => (
-              <li key={c.name}>
-                <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="text-foreground">{c.name}</span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {c.mastery}%
-                  </span>
-                </div>
-                <div className="h-1 overflow-hidden rounded-full bg-white/5">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${c.mastery}%` }}
-                    transition={{ duration: 0.8, delay: i * 0.05, ease: "easeOut" }}
-                    className="h-full rounded-full"
-                    style={{ background: "var(--gradient-accent)" }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="rounded-2xl surface-elevated p-6">
-          <h3 className="text-sm font-medium tracking-tight">Upcoming concepts</h3>
-          <ul className="mt-5 space-y-3">
-            {UPCOMING.map((u) => (
-              <li
-                key={u}
-                className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.02] px-4 py-3 text-sm"
-              >
-                <span>{u}</span>
-                <span className="text-xs text-muted-foreground">queued</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function ProgressRing({
-  value,
-  label,
-  hint,
-}: {
-  value: number;
-  label: string;
-  hint: string;
-}) {
-  const r = 44;
-  const c = 2 * Math.PI * r;
-  const offset = c - (value / 100) * c;
-  return (
-    <div className="rounded-2xl surface-elevated p-6">
-      <div className="flex items-center gap-5">
-        <svg width="110" height="110" viewBox="0 0 110 110" className="shrink-0">
-          <defs>
-            <linearGradient id="pr" x1="0" y1="0" x2="110" y2="110">
-              <stop offset="0%" stopColor="oklch(0.72 0.17 290)" />
-              <stop offset="100%" stopColor="oklch(0.82 0.09 210)" />
-            </linearGradient>
-          </defs>
-          <circle cx="55" cy="55" r={r} stroke="oklch(1 0 0 / 0.08)" strokeWidth="6" fill="none" />
-          <motion.circle
-            cx="55"
-            cy="55"
-            r={r}
-            stroke="url(#pr)"
-            strokeWidth="6"
-            fill="none"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            initial={{ strokeDashoffset: c }}
-            animate={{ strokeDashoffset: offset }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            transform="rotate(-90 55 55)"
-          />
-        </svg>
+    <div className="space-y-6">
+      {/* Header & Metrics Summary */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/40 pb-5">
         <div>
-          <p className="text-3xl font-semibold tracking-tight">{value}%</p>
-          <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
-            {label}
+          <div className="flex items-center gap-2 mb-1">
+            <Badge variant="outline" className="font-mono text-xs">
+              facebook/react
+            </Badge>
+            <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+              64% Mastery
+            </Badge>
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight">Progress & Insights</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">
+            Track your comprehension velocity, saved technical notes, and architectural milestones.
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
         </div>
+
+        <Button size="sm" className="gap-2 text-xs" asChild>
+          <Link to="/dashboard/learning-path">
+            <span>Resume Learning Path</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Button>
       </div>
+
+      {/* Metric Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="bg-card/40 border-border/50">
+          <CardHeader className="pb-2 flex flex-row items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              Overall Codebase Mastery
+            </CardTitle>
+            <TrendingUp className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">64%</div>
+            <Progress value={64} className="h-1.5 mt-2" />
+            <p className="text-[11px] text-muted-foreground mt-2">
+              2 of 3 modules mastered in Core Track
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card/40 border-border/50">
+          <CardHeader className="pb-2 flex flex-row items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              Time Invested
+            </CardTitle>
+            <Clock className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">1h 45m</div>
+            <p className="text-[11px] text-muted-foreground mt-2">
+              Across 4 active learning sessions
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card/40 border-border/50">
+          <CardHeader className="pb-2 flex flex-row items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              Saved Architectural Notes
+            </CardTitle>
+            <Bookmark className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">5 Notes</div>
+            <p className="text-[11px] text-muted-foreground mt-2">
+              Bookmarked from reconciliation modules
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Detail Breakdown Tabs */}
+      <Tabs defaultValue="modules" className="space-y-6">
+        <TabsList className="bg-muted/40 p-1 border border-border/40">
+          <TabsTrigger value="modules" className="text-xs gap-2">
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>Completed Modules</span>
+          </TabsTrigger>
+          <TabsTrigger value="notes" className="text-xs gap-2">
+            <Bookmark className="h-3.5 w-3.5" />
+            <span>Saved Insights</span>
+          </TabsTrigger>
+          <TabsTrigger value="milestones" className="text-xs gap-2">
+            <Award className="h-3.5 w-3.5" />
+            <span>Milestones</span>
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="modules" className="mt-0">
+          <Card className="bg-card/40 border-border/50">
+            <CardHeader>
+              <CardTitle className="text-sm font-semibold">Module Walkthrough Progress</CardTitle>
+              <CardDescription className="text-xs">
+                Detailed view of walkthrough steps completed in this repository.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="divide-y divide-border/30">
+                <div className="py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <div>
+                      <p className="text-xs font-semibold">Core Entry Points & Package Architecture</p>
+                      <p className="text-[11px] text-muted-foreground font-mono">packages/react</p>
+                    </div>
+                  </div>
+                  <Badge variant="secondary" className="text-[10px] font-mono">
+                    Completed
+                  </Badge>
+                </div>
+
+                <div className="py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <BarChart3 className="h-4 w-4 text-primary shrink-0" />
+                    <div>
+                      <p className="text-xs font-semibold">The Fiber Reconciler & Scheduling Engine</p>
+                      <p className="text-[11px] text-muted-foreground font-mono">packages/react-reconciler</p>
+                    </div>
+                  </div>
+                  <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-mono">
+                    In Progress (60%)
+                  </Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="notes" className="mt-0">
+          <Card className="bg-card/40 border-border/50 p-6 text-center text-sm text-muted-foreground">
+            Saved Technical Insights and Bookmarks list view.
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="milestones" className="mt-0">
+          <Card className="bg-card/40 border-border/50 p-6 text-center text-sm text-muted-foreground">
+            Architectural Mastery Milestones view.
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
 
-function StatCard({ label, value, hint }: { label: string; value: string; hint: string }) {
-  return (
-    <div className="rounded-2xl surface-elevated p-6">
-      <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
-    </div>
-  );
-}
+export default DashboardProgressComponent;
