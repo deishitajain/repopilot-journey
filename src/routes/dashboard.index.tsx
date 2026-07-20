@@ -223,5 +223,3 @@ export function DashboardIndexComponent() {
     </div>
   );
 }
-
-export default DashboardIndexComponent;
