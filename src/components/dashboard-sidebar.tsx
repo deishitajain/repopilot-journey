@@ -11,10 +11,10 @@ import {
 import { BrandMark } from "./brand-mark";
 
 const NAV: Array<{ to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }> = [
-  { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/dashboard/learning-path", label: "Learning Path", icon: Compass },
-  { to: "/dashboard/architecture", label: "Architecture", icon: Network },
-  { to: "/dashboard/progress", label: "Progress", icon: TrendingUp },
+  { to: "/dashboard", label: "System overview", icon: LayoutDashboard, exact: true },
+  { to: "/dashboard/learning-path", label: "Learning journey", icon: Compass },
+  { to: "/dashboard/architecture", label: "Architecture map", icon: Network },
+  { to: "/dashboard/progress", label: "Knowledge coverage", icon: TrendingUp },
   { to: "/dashboard/exports", label: "Exports", icon: Download },
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
