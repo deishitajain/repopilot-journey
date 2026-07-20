@@ -1,134 +1,240 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Clock, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  ArrowRight,
+  ChevronRight,
+  Code2,
+  Lightbulb,
+  Clock,
+  Sparkles,
+} from "lucide-react";
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "./dashboard.index";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-const STEPS = [
-  { n: "01", file: "README.md", difficulty: "Foundational", time: "4 min", coverage: 4, done: true, reason: "Project intent, philosophy, and the shape of the codebase at a glance.", why: "Grounds every later file in the project's own vocabulary. Unlocks: project intent, packages layout, contribution model." },
-  { n: "02", file: "packages/react/src/React.js", difficulty: "Foundational", time: "8 min", coverage: 9, done: true, reason: "Entry point that re-exports the public React surface — the mental model starts here.", why: "It's the architectural entry point — the boundary between user code and the reconciler. Unlocks: public API surface." },
-  { n: "03", file: "packages/react-reconciler/src/ReactFiber.js", difficulty: "Intermediate", time: "14 min", coverage: 16, done: false, reason: "The Fiber data structure — the unit of work that everything else operates on.", why: "Every later file operates on Fibers, so this is the foundational abstraction. Unlocks: the reconciler's data model." },
-  { n: "04", file: "packages/react-reconciler/src/ReactFiberWorkLoop.js", difficulty: "Advanced", time: "22 min", coverage: 22, done: false, reason: "How work is scheduled, prioritized and committed to the tree.", why: "Reading this after ReactFiber gives you execution flow on top of the data model. Unlocks: scheduling and the commit phase." },
-  { n: "05", file: "packages/react-reconciler/src/ReactFiberBeginWork.js", difficulty: "Advanced", time: "18 min", coverage: 18, done: false, reason: "The heart of reconciliation — reading after the work loop makes this click.", why: "This is where diffing actually happens — only meaningful once the loop and Fiber shape are clear. Unlocks: reconciliation algorithm." },
-  { n: "06", file: "packages/react-dom/src/client/ReactDOMRoot.js", difficulty: "Intermediate", time: "12 min", coverage: 16, done: false, reason: "The bridge from React trees to the DOM — where updates become pixels.", why: "Shows how the reconciler's output becomes real DOM. Unlocks: the renderer boundary." },
-  { n: "07", file: "packages/react/src/ReactHooks.js", difficulty: "Intermediate", time: "10 min", coverage: 15, done: false, reason: "The public hooks API — thin dispatchers over reconciler state.", why: "Now that reconciler state is understood, hooks read as thin dispatchers. Unlocks: hook internals." },
+interface LearningStep {
+  id: string;
+  title: string;
+  duration: string;
+  status: "completed" | "in-progress" | "locked";
+  description: string;
+  keyTakeaways: string[];
+  modulePath: string;
+}
+
+const steps: LearningStep[] = [
+  {
+    id: "step-1",
+    title: "1. Core Entry Points & Package Architecture",
+    duration: "15 mins",
+    status: "completed",
+    description: "Understand how React splits responsibilities across react, react-dom, and internal reconciler modules.",
+    keyTakeaways: [
+      "Package boundaries between shared primitives and renderer targets",
+      "How top-level exports map to execution contexts",
+    ],
+    modulePath: "packages/react",
+  },
+  {
+    id: "step-2",
+    title: "2. The Fiber Reconciler & Scheduling Engine",
+    duration: "30 mins",
+    status: "in-progress",
+    description: "Deep dive into Fiber node structure, work loops, and priority scheduling mechanics.",
+    keyTakeaways: [
+      "Fiber tree data structures (child, sibling, return links)",
+      "Time slicing and work-loop interruption handling",
+      "Priority lane assignment and batching mechanics",
+    ],
+    modulePath: "packages/react-reconciler",
+  },
+  {
+    id: "step-3",
+    title: "3. Hooks Dispatcher & State Lifetime",
+    duration: "25 mins",
+    status: "locked",
+    description: "Trace how hooks are dispatched during render phases and stored on Fiber nodes.",
+    keyTakeaways: [
+      "Hook linked list layout on individual Fibers",
+      "Mount vs Update dispatcher transitions",
+    ],
+    modulePath: "packages/react/src/ReactHooks.js",
+  },
 ];
 
-const CONCEPT_CHAIN = [
-  "README",
-  "Entry Point",
-  "Fiber Model",
-  "Work Loop",
-  "Reconciliation",
-  "Renderer",
-  "Hooks",
-];
+export function DashboardLearningPathComponent() {
+  const [activeStep, setActiveStep] = useState<string>("step-2");
 
-export const Route = createFileRoute("/dashboard/learning-path")({
-  component: LearningPathPage,
-});
-
-function LearningPathPage() {
-  const coverage = STEPS.filter((s) => s.done).reduce((a, s) => a + s.coverage, 0);
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-14">
-      <PageHeader
-        eyebrow="Learning Path"
-        title="Your reading order"
-        subtitle="Seven curated files, chosen so each one makes the next one obvious."
-      />
-
-      <div className="mb-8 rounded-2xl surface-elevated p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-              Architecture coverage
-            </p>
-            <p className="mt-2 text-2xl font-semibold tracking-tight">
-              {coverage}% <span className="text-sm font-normal text-muted-foreground">of the system understood</span>
-            </p>
+    <div className="space-y-6">
+      {/* Header & Overall Track Overview */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/40 pb-5">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Badge variant="outline" className="font-mono text-xs">
+              Track: Core Architecture
+            </Badge>
+            <Badge className="bg-primary/10 text-primary border-primary/20">
+              Module 2 of 3
+            </Badge>
           </div>
-          <p className="font-mono text-xs text-muted-foreground">
-            {STEPS.filter((s) => s.done).length} / {STEPS.length} stages
+          <h1 className="text-2xl font-bold tracking-tight">Guided Learning Path</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">
+            Step-by-step technical walkthroughs to master the architecture of this codebase.
           </p>
-        </div>
-        <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/5">
-          <div
-            className="h-full rounded-full"
-            style={{ width: `${coverage}%`, background: "var(--gradient-accent)" }}
-          />
         </div>
 
-        <div className="mt-7">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-            Concept dependency graph
-          </p>
-          <ol className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2">
-            {CONCEPT_CHAIN.map((c, i) => {
-              const reached = i < STEPS.filter((s) => s.done).length;
-              return (
-                <li key={c} className="flex items-center gap-1.5">
-                  <span
-                    className={
-                      "rounded-full border px-2.5 py-1 text-[12px] " +
-                      (reached
-                        ? "border-cyan/40 bg-cyan/[0.06] text-foreground"
-                        : "border-white/10 bg-white/[0.02] text-muted-foreground")
-                    }
-                  >
-                    {c}
-                  </span>
-                  {i < CONCEPT_CHAIN.length - 1 && (
-                    <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+        <div className="flex items-center gap-3">
+          <div className="text-right hidden sm:block">
+            <p className="text-xs font-medium">Track Completion</p>
+            <p className="text-xs text-muted-foreground font-mono">2 of 3 Steps (66%)</p>
+          </div>
+          <div className="w-24 hidden sm:block">
+            <Progress value={66} className="h-2" />
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-3">
-        {STEPS.map((s) => (
-          <div
-            key={s.n}
-            className="grid items-center gap-6 rounded-2xl surface-elevated p-6 md:grid-cols-[auto_1fr_auto]"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] font-mono text-sm text-cyan">
-              {s.n}
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate font-mono text-[13px]">{s.file}</p>
-                <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-muted-foreground">
-                  {s.difficulty}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <Clock className="h-3 w-3" /> {s.time}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-muted-foreground">
-                  +{s.coverage}% coverage
-                </span>
-              </div>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                {s.reason}
-              </p>
-              <div className="mt-3 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
-                <p className="text-[10px] uppercase tracking-wider text-cyan/80">
-                  Why this file?
-                </p>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                  {s.why}
-                </p>
-              </div>
-            </div>
-            <Button asChild variant="subtle" size="sm">
-              <Link to="/read">
-                Start learning <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Step Navigation & Status List */}
+        <div className="lg:col-span-1 space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">
+            Curriculum Breakdown
+          </h2>
+
+          <div className="space-y-2">
+            {steps.map((step) => {
+              const isActive = activeStep === step.id;
+
+              return (
+                <div
+                  key={step.id}
+                  onClick={() => setActiveStep(step.id)}
+                  className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-primary/10 border-primary/30 shadow-sm"
+                      : "bg-card/40 border-border/50 hover:bg-card/60"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {step.status === "completed" ? (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                      ) : step.status === "in-progress" ? (
+                        <Sparkles className="h-4 w-4 text-primary shrink-0 animate-pulse" />
+                      ) : (
+                        <Circle className="h-4 w-4 text-muted-foreground shrink-0" />
+                      )}
+                      <h3 className="text-xs font-semibold text-foreground leading-tight">
+                        {step.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-border/30 text-[11px] text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {step.duration}
+                    </span>
+                    <span className="font-mono text-[10px] truncate max-w-[120px]">
+                      {step.modulePath}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        ))}
+        </div>
+
+        {/* Step Detail Walkthrough Content */}
+        <div className="lg:col-span-2 space-y-6">
+          {steps
+            .filter((s) => s.id === activeStep)
+            .map((step) => (
+              <Card key={step.id} className="bg-card/40 border-border/50">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <Badge variant="secondary" className="font-mono text-[10px]">
+                      {step.modulePath}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" />
+                      {step.duration}
+                    </span>
+                  </div>
+                  <CardTitle className="text-lg mt-2">{step.title}</CardTitle>
+                  <CardDescription className="text-xs leading-relaxed mt-1">
+                    {step.description}
+                  </CardDescription>
+                </CardHeader>
+
+                <CardContent className="space-y-6">
+                  {/* Key Insights Box */}
+                  <div className="p-4 rounded-lg bg-accent/20 border border-border/40 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+                      <Lightbulb className="h-4 w-4" />
+                      <span>Key Architectural Objectives</span>
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-muted-foreground pl-6 list-disc">
+                      {step.keyTakeaways.map((takeaway, idx) => (
+                        <li key={idx}>{takeaway}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Deep Walkthrough Accordion */}
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Technical Breakdown
+                    </h4>
+                    <Accordion type="single" collapsible defaultValue="section-1" className="w-full">
+                      <AccordionItem value="section-1" className="border-border/40">
+                        <AccordionTrigger className="text-xs font-medium hover:no-underline">
+                          1. Core Data Structures & Invariants
+                        </AccordionTrigger>
+                        <AccordionContent className="text-xs text-muted-foreground leading-relaxed">
+                          Each Fiber unit corresponds to a component stack frame and holds pointers to child, sibling, and return nodes. This forms a singly-linked list tree structure that allows depth-first traversal with explicit resumption capabilities.
+                        </AccordionContent>
+                      </AccordionItem>
+
+                      <AccordionItem value="section-2" className="border-border/40">
+                        <AccordionTrigger className="text-xs font-medium hover:no-underline">
+                          2. Execution Work Loop Phase
+                        </AccordionTrigger>
+                        <AccordionContent className="text-xs text-muted-foreground leading-relaxed">
+                          The main loop performs work on each Fiber node in two phases: the render phase (interruptible, pure calculations) and the commit phase (synchronous DOM updates and side effects).
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  </div>
+
+                  {/* Bottom Navigation Trigger */}
+                  <div className="pt-4 border-t border-border/40 flex items-center justify-between">
+                    <Button variant="outline" size="sm" className="text-xs gap-1.5" asChild>
+                      <Link to="/dashboard/architecture">
+                        <Code2 className="h-3.5 w-3.5" />
+                        <span>View In Architecture Map</span>
+                      </Link>
+                    </Button>
+
+                    <Button size="sm" className="text-xs gap-1.5">
+                      <span>Complete Step & Continue</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+        </div>
       </div>
     </div>
   );
 }
+
+export default DashboardLearningPathComponent;
