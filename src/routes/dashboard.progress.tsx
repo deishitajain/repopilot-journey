@@ -1,28 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { PageHeader } from "./dashboard.index";
+import { useAnalysis } from "@/lib/analysis-context";
 
 export const Route = createFileRoute("/dashboard/progress")({
   component: ProgressPage,
 });
 
-const CONCEPTS = [
-  { name: "Component model", mastery: 92 },
-  { name: "Hooks & effects", mastery: 78 },
-  { name: "Reconciliation", mastery: 46 },
-  { name: "Concurrent rendering", mastery: 22 },
-  { name: "Suspense & transitions", mastery: 12 },
-];
-
-const UPCOMING = [
-  "Server components",
-  "The scheduler package",
-  "Hydration errors",
-  "React DevTools integration",
-];
-
 function ProgressPage() {
-  const overall = 34;
+  const analysis = useAnalysis();
+  const CONCEPTS = analysis.concepts
+    .filter((c) => typeof c.mastery === "number")
+    .map((c) => ({ name: c.name, mastery: c.mastery ?? 0 }));
+  const UPCOMING = analysis.progress.upcoming;
+  const overall = analysis.progress.overall;
   return (
     <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-14">
       <PageHeader

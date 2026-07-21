@@ -1,4 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { useAnalysisContext } from "@/lib/analysis-context";
 import {
   Compass,
   GitFork,
@@ -73,6 +74,10 @@ const navGroups: NavGroup[] = [
 
 export function DashboardSidebar() {
   const location = useLocation();
+  const { analysis } = useAnalysisContext();
+  const repoSlug = analysis
+    ? `${analysis.repository.owner}/${analysis.repository.name}`
+    : "—";
 
   return (
     <aside className="w-64 shrink-0 border-r border-border/40 bg-background/60 backdrop-blur-xl flex flex-col justify-between">
@@ -152,7 +157,7 @@ export function DashboardSidebar() {
         <div className="rounded-lg bg-accent/30 p-3 border border-border/30">
           <p className="text-xs font-medium text-foreground">Active Repository</p>
           <p className="text-xs text-muted-foreground truncate mt-0.5 font-mono">
-            facebook/react
+            {repoSlug}
           </p>
         </div>
       </div>

@@ -3,17 +3,11 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Clock, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAnalysis } from "@/lib/analysis-context";
 
 export const Route = createFileRoute("/read")({
   component: ReadingMode,
 });
-
-const CONCEPTS = ["Fiber tree", "Work loop", "Commit phase", "Effects"];
-const RELATED = [
-  "packages/react-reconciler/src/ReactFiber.js",
-  "packages/react-reconciler/src/ReactFiberWorkLoop.js",
-  "packages/scheduler/src/Scheduler.js",
-];
 
 const CHOICES = [
   { label: "The Fiber node representing the unit of work in progress", correct: true },
@@ -23,6 +17,9 @@ const CHOICES = [
 ];
 
 function ReadingMode() {
+  const analysis = useAnalysis();
+  const CONCEPTS = analysis.concepts.slice(0, 4).map((c) => c.name);
+  const RELATED = analysis.importantFiles.slice(0, 3).map((f) => f.path);
   const [picked, setPicked] = useState<number | null>(null);
 
   return (
