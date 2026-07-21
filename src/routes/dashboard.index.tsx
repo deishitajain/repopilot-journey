@@ -1,184 +1,227 @@
-import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   GitFork,
-  Layers,
-  Network,
-  Box,
-  Search,
-  Filter,
-  Info,
+  BookOpen,
+  TrendingUp,
   ArrowRight,
   Code2,
+  FileCode2,
+  Cpu,
+  Clock,
+  ExternalLink,
 } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
 
-export function DashboardArchitectureComponent() {
-  const [selectedModule, setSelectedModule] = useState("react-reconciler");
-
+export function DashboardIndexComponent() {
   return (
-    <div className="space-y-6">
-      {/* Header & Filter Controls */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/40 pb-5">
+    <div className="space-y-8">
+      {/* Hero Header */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/40 pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Badge variant="outline" className="font-mono text-xs">
               facebook/react
             </Badge>
-            <Badge className="bg-primary/10 text-primary border-primary/20">
-              Architecture Map
+            <Badge className="bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 border-emerald-500/20">
+              Synced
             </Badge>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">System Architecture</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Interactive structural breakdown of packages, dependencies, and execution flows.
+          <h1 className="text-3xl font-bold tracking-tight">Repository Hub</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            High-level overview and intelligent breakdown of your target codebase.
           </p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <div className="relative w-64">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Filter modules..."
-              className="pl-9 h-9 text-xs bg-background/50 border-border/50"
-            />
-          </div>
-          <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
-            <Filter className="h-3.5 w-3.5" />
-            <span>Filter</span>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" size="sm" asChild>
+            <a
+              href="https://github.com/facebook/react"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2"
+            >
+              <span>GitHub Repo</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </Button>
+          <Button size="sm" asChild>
+            <Link to="/dashboard/architecture">
+              <span>Explore Architecture</span>
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
           </Button>
         </div>
       </div>
 
-      {/* Main Workspace Grid */}
-      <Tabs defaultValue="graph" className="space-y-6">
-        <div className="flex items-center justify-between border-b border-border/30 pb-3">
-          <TabsList className="bg-muted/40 p-1 border border-border/40">
-            <TabsTrigger value="graph" className="text-xs gap-2">
-              <Network className="h-3.5 w-3.5" />
-              <span>Dependency Graph</span>
-            </TabsTrigger>
-            <TabsTrigger value="matrix" className="text-xs gap-2">
-              <Layers className="h-3.5 w-3.5" />
-              <span>Directory Matrix</span>
-            </TabsTrigger>
-            <TabsTrigger value="hierarchy" className="text-xs gap-2">
-              <Box className="h-3.5 w-3.5" />
-              <span>Module Hierarchy</span>
-            </TabsTrigger>
-          </TabsList>
+      {/* Metrics Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              Total Modules
+            </CardTitle>
+            <Code2 className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">142</div>
+            <p className="text-xs text-muted-foreground mt-1">Across 12 core directories</p>
+          </CardContent>
+        </Card>
 
-          <span className="text-xs text-muted-foreground font-mono">
-            Showing 12 Core Packages
-          </span>
-        </div>
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              Core Concepts
+            </CardTitle>
+            <Cpu className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">18</div>
+            <p className="text-xs text-muted-foreground mt-1">Key patterns identified</p>
+          </CardContent>
+        </Card>
 
-        <TabsContent value="graph" className="mt-0 space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Visual Diagram Representation View */}
-            <Card className="lg:col-span-2 bg-card/40 border-border/50 flex flex-col justify-between min-h-[420px]">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <GitFork className="h-4 w-4 text-primary" />
-                    Interactive Package Map
-                  </span>
-                  <Badge variant="secondary" className="text-[10px] font-mono">
-                    Zoom: 100%
-                  </Badge>
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Click on any node to inspect module relationships and boundaries.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1 flex items-center justify-center p-6">
-                <div className="w-full h-full rounded-lg border border-dashed border-border/60 bg-accent/10 flex flex-col items-center justify-center p-8 text-center">
-                  <Network className="h-12 w-12 text-primary/40 mb-3 animate-pulse" />
-                  <p className="text-sm font-medium text-foreground">Package Graph View</p>
-                  <p className="text-xs text-muted-foreground max-w-sm mt-1">
-                    Nodes represent standalone packages (<code className="font-mono">react</code>, <code className="font-mono">react-dom</code>, <code className="font-mono">scheduler</code>) and directional links show dependency resolution.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              Learning Mastery
+            </CardTitle>
+            <TrendingUp className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">64%</div>
+            <Progress value={64} className="h-1.5 mt-2" />
+          </CardContent>
+        </Card>
 
-            {/* Selected Module Detail Panel */}
-            <Card className="bg-card/40 border-border/50 flex flex-col justify-between">
-              <div>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <Badge variant="outline" className="font-mono text-[10px]">
-                      Selected Module
-                    </Badge>
-                    <Info className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <CardTitle className="text-base font-mono mt-2">
-                    {selectedModule}
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Core reconciliation engine & Fiber node architecture.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-xs">
-                  <div className="p-3 rounded-md bg-accent/20 border border-border/30 space-y-2">
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Internal Dependencies:</span>
-                      <span className="font-mono font-medium text-foreground">4 packages</span>
-                    </div>
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Export Count:</span>
-                      <span className="font-mono font-medium text-foreground">32 functions</span>
-                    </div>
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Complexity Score:</span>
-                      <span className="font-mono font-medium text-amber-500">High (A+)</span>
-                    </div>
-                  </div>
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              Last Analysis
+            </CardTitle>
+            <Clock className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">2h ago</div>
+            <p className="text-xs text-muted-foreground mt-1">Auto-indexing active</p>
+          </CardContent>
+        </Card>
+      </div>
 
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1.5">Direct Imports</h4>
-                    <ul className="space-y-1 font-mono text-[11px] text-muted-foreground">
-                      <li className="flex items-center gap-1.5">
-                        <Code2 className="h-3 w-3 text-primary" />
-                        <span>packages/scheduler</span>
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <Code2 className="h-3 w-3 text-primary" />
-                        <span>packages/shared</span>
-                      </li>
-                    </ul>
-                  </div>
-                </CardContent>
+      {/* Primary Feature Workflows */}
+      <div>
+        <h2 className="text-lg font-semibold tracking-tight mb-4">Codebase Intelligence Workflows</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="bg-card/40 hover:bg-card/60 transition-colors border-border/50 flex flex-col justify-between">
+            <CardHeader>
+              <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3">
+                <GitFork className="h-5 w-5" />
               </div>
-
-              <div className="p-6 pt-0">
-                <Button className="w-full gap-2 text-xs" size="sm">
-                  <span>Explore In Learning Path</span>
+              <CardTitle className="text-base">Architecture Map</CardTitle>
+              <CardDescription className="text-xs leading-relaxed">
+                Visualize package dependencies, internal flow diagrams, and system component boundaries.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="ghost" className="w-full justify-between p-0 hover:bg-transparent text-primary text-xs font-semibold" asChild>
+                <Link to="/dashboard/architecture">
+                  <span>Open Architecture Map</span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card/40 hover:bg-card/60 transition-colors border-border/50 flex flex-col justify-between">
+            <CardHeader>
+              <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3">
+                <BookOpen className="h-5 w-5" />
               </div>
-            </Card>
+              <CardTitle className="text-base">Guided Learning Path</CardTitle>
+              <CardDescription className="text-xs leading-relaxed">
+                Step-by-step walkthroughs to understand how major features and components function internally.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="ghost" className="w-full justify-between p-0 hover:bg-transparent text-primary text-xs font-semibold" asChild>
+                <Link to="/dashboard/learning-path">
+                  <span>Continue Learning</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card/40 hover:bg-card/60 transition-colors border-border/50 flex flex-col justify-between">
+            <CardHeader>
+              <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3">
+                <TrendingUp className="h-5 w-5" />
+              </div>
+              <CardTitle className="text-base">Progress & Insights</CardTitle>
+              <CardDescription className="text-xs leading-relaxed">
+                Track your code comprehension velocity, saved notes, and key architectural milestones.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="ghost" className="w-full justify-between p-0 hover:bg-transparent text-primary text-xs font-semibold" asChild>
+                <Link to="/dashboard/progress">
+                  <span>View Full Progress</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Quick Access & Recent Files */}
+      <Card className="bg-card/40 border-border/50">
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <FileCode2 className="h-4 w-4 text-primary" />
+            <span>Key Entry Points</span>
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Frequently referenced modules and architectural hubs in this repository.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="divide-y divide-border/30">
+            <div className="py-3 flex items-center justify-between text-sm">
+              <div className="flex items-center gap-3">
+                <Badge variant="secondary" className="font-mono text-[10px]">
+                  Core
+                </Badge>
+                <span className="font-mono text-xs font-medium">packages/react-reconciler</span>
+              </div>
+              <span className="text-xs text-muted-foreground">Fiber architecture & scheduler</span>
+            </div>
+            <div className="py-3 flex items-center justify-between text-sm">
+              <div className="flex items-center gap-3">
+                <Badge variant="secondary" className="font-mono text-[10px]">
+                  DOM
+                </Badge>
+                <span className="font-mono text-xs font-medium">packages/react-dom</span>
+              </div>
+              <span className="text-xs text-muted-foreground">DOM rendering target & events</span>
+            </div>
+            <div className="py-3 flex items-center justify-between text-sm">
+              <div className="flex items-center gap-3">
+                <Badge variant="secondary" className="font-mono text-[10px]">
+                  Hooks
+                </Badge>
+                <span className="font-mono text-xs font-medium">packages/react/src/ReactHooks.js</span>
+              </div>
+              <span className="text-xs text-muted-foreground">State and lifecycle primitives</span>
+            </div>
           </div>
-        </TabsContent>
-
-        <TabsContent value="matrix" className="mt-0">
-          <Card className="bg-card/40 border-border/50 p-6 text-center text-sm text-muted-foreground">
-            Directory Matrix View available for deep component mapping.
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="hierarchy" className="mt-0">
-          <Card className="bg-card/40 border-border/50 p-6 text-center text-sm text-muted-foreground">
-            Module Hierarchy View available for structural directory inspection.
-          </Card>
-        </TabsContent>
-      </Tabs>
+        </CardContent>
+      </Card>
     </div>
   );
 }
 
-export default DashboardArchitectureComponent;
+export default DashboardIndexComponent;
