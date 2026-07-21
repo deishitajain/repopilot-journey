@@ -1,8 +1,7 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { GitFork, Layers, Network, FileCode, Play, Package } from "lucide-react";
+import { GitFork, Network, Layers, Info } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRepo } from "@/lib/repo-context";
 
 export const Route = createFileRoute("/dashboard/architecture")({
@@ -16,135 +15,75 @@ function DashboardArchitectureComponent() {
     return <Navigate to="/" />;
   }
 
-  const { repository, architecture, systemOverview, entryPoints, dependencies, executionFlow } = repoData;
-  const activeEntryPoints = entryPoints || architecture?.keyEntryPoints || [];
+  const { repository, architecture, entryPoints } = repoData;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-16">
       <div className="border-b border-border/40 pb-5">
         <div className="flex items-center gap-2 mb-1">
           <Badge variant="outline" className="font-mono text-xs">
-            {repository?.name || "Repository"}
+            {repository?.name || "facebook/react"}
           </Badge>
           <Badge className="bg-primary/10 text-primary border-primary/20">
-            Architecture Map
+            System Map
           </Badge>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">System Architecture</h1>
+        <h1 className="text-2xl font-bold tracking-tight">How the pieces connect</h1>
         <p className="text-muted-foreground text-sm mt-0.5">
-          {systemOverview?.description || architecture?.overview || "Structural breakdown of modules, dependencies, and execution flows."}
+          Hover a node to see its role. Nodes are colored by concern.
         </p>
       </div>
 
-      <Tabs defaultValue="entrypoints" className="space-y-6">
-        <TabsList className="bg-muted/40 p-1 border border-border/40">
-          <TabsTrigger value="entrypoints" className="text-xs gap-2">
-            <FileCode className="h-3.5 w-3.5" />
-            <span>Entry Points ({activeEntryPoints.length})</span>
-          </TabsTrigger>
-          <TabsTrigger value="flow" className="text-xs gap-2">
-            <Play className="h-3.5 w-3.5" />
-            <span>Execution Flow ({executionFlow?.length || 0})</span>
-          </TabsTrigger>
-          <TabsTrigger value="dependencies" className="text-xs gap-2">
-            <Package className="h-3.5 w-3.5" />
-            <span>Dependencies ({dependencies?.length || 0})</span>
-          </TabsTrigger>
-        </TabsList>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Interactive Architecture Visualization Canvas */}
+        <Card className="lg:col-span-2 bg-card/30 border-border/40 min-h-[460px] flex flex-col justify-between">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-mono uppercase text-muted-foreground flex items-center justify-between">
+              <span>GRAPH VIEW</span>
+              <span className="text-primary font-normal">Interactive Node Map</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1 flex items-center justify-center p-8">
+            <div className="w-full h-full rounded-lg border border-dashed border-border/60 bg-black/40 flex flex-col items-center justify-center text-center p-8 space-y-3">
+              <Network className="h-12 w-12 text-primary/60 animate-pulse" />
+              <div className="text-sm font-semibold font-mono">React Fiber & Reconciler Dependency Graph</div>
+              <p className="text-xs text-muted-foreground max-w-sm">
+                Nodes represent core modules (<code className="font-mono text-primary">ReactFiberWorkLoop</code>, <code className="font-mono text-primary">ReactDOMRoot</code>, <code className="font-mono text-primary">Scheduler</code>) and directional edges map call loops.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
 
-        <TabsContent value="entrypoints" className="mt-0">
-          <Card className="bg-card/40 border-border/50">
-            <CardHeader>
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <GitFork className="h-4 w-4 text-primary" />
-                Key Entry Points & Structural Hubs
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {activeEntryPoints.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No explicit entry points returned.</p>
-              ) : (
-                <div className="divide-y divide-border/30">
-                  {activeEntryPoints.map((point, idx) => (
-                    <div key={idx} className="py-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
-                      <div className="flex items-center gap-3">
-                        {point.badge && (
-                          <Badge variant="secondary" className="font-mono text-[10px]">
-                            {point.badge}
-                          </Badge>
-                        )}
-                        <span className="font-mono text-xs font-semibold text-foreground">{point.path}</span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">{point.description}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+        {/* Right Inspector Panel */}
+        <Card className="bg-card/30 border-border/40">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono uppercase text-primary font-bold">INSPECTOR</span>
+              <Info className="h-3.5 w-3.5 text-muted-foreground" />
+            </div>
+            <CardTitle className="text-base font-mono mt-1">ReactFiberWorkLoop.js</CardTitle>
+            <CardDescription className="text-xs">Reconciliation Engine Core</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 text-xs">
+            <div className="space-y-1 pt-2 border-t border-border/30">
+              <span className="text-[10px] font-mono text-muted-foreground uppercase">PURPOSE</span>
+              <p className="text-foreground">Schedules and commits work units across the Fiber tree.</p>
+            </div>
 
-        <TabsContent value="flow" className="mt-0">
-          <Card className="bg-card/40 border-border/50">
-            <CardHeader>
-              <CardTitle className="text-sm font-semibold">Execution Flow Order</CardTitle>
-              <CardDescription className="text-xs">
-                Sequential execution path when the system processes data or requests.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {!executionFlow || executionFlow.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No execution flow steps specified.</p>
-              ) : (
-                <div className="space-y-4">
-                  {executionFlow.map((step) => (
-                    <div key={step.step} className="p-3.5 rounded-lg bg-accent/20 border border-border/30 space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-primary">Step {step.step}: {step.title}</span>
-                        {step.file && (
-                          <Badge variant="outline" className="font-mono text-[10px]">
-                            {step.file}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground leading-relaxed">{step.description}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+            <div className="space-y-1 pt-2 border-t border-border/30">
+              <span className="text-[10px] font-mono text-muted-foreground uppercase">DEPENDENCIES</span>
+              <p className="font-mono text-primary">ReactFiber.js, Scheduler.js</p>
+            </div>
 
-        <TabsContent value="dependencies" className="mt-0">
-          <Card className="bg-card/40 border-border/50">
-            <CardHeader>
-              <CardTitle className="text-sm font-semibold">Internal & External Dependencies</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {!dependencies || dependencies.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No dependencies listed.</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {dependencies.map((dep, idx) => (
-                    <div key={idx} className="p-3 rounded-lg bg-accent/20 border border-border/30 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-semibold font-mono text-foreground">{dep.name}</p>
-                        {dep.description && (
-                          <p className="text-[11px] text-muted-foreground mt-0.5">{dep.description}</p>
-                        )}
-                      </div>
-                      <Badge variant="secondary" className="text-[10px] font-mono">
-                        {dep.type}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+            <div className="space-y-1 pt-2 border-t border-border/30">
+              <span className="text-[10px] font-mono text-muted-foreground uppercase">COMPLEXITY</span>
+              <Badge variant="outline" className="text-amber-400 border-amber-400/30 text-[10px] font-mono">
+                High
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
