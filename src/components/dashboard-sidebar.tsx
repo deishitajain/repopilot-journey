@@ -1,17 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import {
-  Compass,
-  GitFork,
-  BookOpen,
-  TrendingUp,
-  Download,
-  Settings,
-  ChevronRight,
-  Sparkles,
-} from "lucide-react";
-
+import { Compass, GitFork, BookOpen, TrendingUp, Download, Settings, ChevronRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { useRepo } from "@/lib/repo-context";
 
 interface NavGroup {
   label?: string;
@@ -73,6 +64,9 @@ const navGroups: NavGroup[] = [
 
 export function DashboardSidebar() {
   const location = useLocation();
+  const { repoData, rawUrl } = useRepo();
+
+  const repoDisplayName = repoData?.repository?.name || rawUrl || "Target Repository";
 
   return (
     <aside className="w-64 shrink-0 border-r border-border/40 bg-background/60 backdrop-blur-xl flex flex-col justify-between">
@@ -82,9 +76,7 @@ export function DashboardSidebar() {
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold tracking-tight text-foreground">
-              RepoPilot
-            </h2>
+            <h2 className="text-sm font-semibold tracking-tight text-foreground">RepoPilot</h2>
             <p className="text-xs text-muted-foreground">Dev Workspace</p>
           </div>
         </div>
@@ -119,25 +111,18 @@ export function DashboardSidebar() {
                         <item.icon
                           className={cn(
                             "h-4 w-4 transition-colors",
-                            isActive
-                              ? "text-primary"
-                              : "text-muted-foreground group-hover:text-foreground"
+                            isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
                           )}
                         />
                         <span>{item.title}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         {item.badge && (
-                          <Badge
-                            variant="secondary"
-                            className="text-[10px] px-1.5 py-0 h-4 border-border/40 font-normal"
-                          >
+                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 border-border/40 font-normal">
                             {item.badge}
                           </Badge>
                         )}
-                        {isActive && (
-                          <ChevronRight className="h-3.5 w-3.5 text-primary" />
-                        )}
+                        {isActive && <ChevronRight className="h-3.5 w-3.5 text-primary" />}
                       </div>
                     </Link>
                   );
@@ -152,7 +137,7 @@ export function DashboardSidebar() {
         <div className="rounded-lg bg-accent/30 p-3 border border-border/30">
           <p className="text-xs font-medium text-foreground">Active Repository</p>
           <p className="text-xs text-muted-foreground truncate mt-0.5 font-mono">
-            facebook/react
+            {repoDisplayName}
           </p>
         </div>
       </div>
