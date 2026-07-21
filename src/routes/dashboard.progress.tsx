@@ -1,87 +1,145 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { TrendingUp, Clock, BookOpen, CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { useRepo } from "@/lib/repo-context";
+import { createFileRoute } from "@tanstack/react-router";
+import { motion } from "framer-motion";
+import { PageHeader } from "./dashboard.index";
 
 export const Route = createFileRoute("/dashboard/progress")({
-  component: DashboardProgressComponent,
+  component: ProgressPage,
 });
 
-function DashboardProgressComponent() {
-  const { repoData } = useRepo();
+const CONCEPTS = [
+  { name: "Component model", mastery: 92 },
+  { name: "Hooks & effects", mastery: 78 },
+  { name: "Reconciliation", mastery: 46 },
+  { name: "Concurrent rendering", mastery: 22 },
+  { name: "Suspense & transitions", mastery: 12 },
+];
 
-  if (!repoData) {
-    return <Navigate to="/" />;
-  }
+const UPCOMING = [
+  "Server components",
+  "The scheduler package",
+  "Hydration errors",
+  "React DevTools integration",
+];
 
+function ProgressPage() {
+  const overall = 34;
   return (
-    <div className="space-y-6 pb-16">
-      <div className="border-b border-border/40 pb-5">
-        <h1 className="text-2xl font-bold tracking-tight">Your understanding, at a glance</h1>
-        <p className="text-muted-foreground text-sm mt-0.5">
-          A quiet, honest view—no streaks, no confetti.
-        </p>
+    <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-14">
+      <PageHeader
+        eyebrow="Progress"
+        title="Your understanding, at a glance."
+        subtitle="A quiet, honest view — no streaks, no confetti."
+      />
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <ProgressRing value={overall} label="Overall" hint="of learning path" />
+        <StatCard label="Files completed" value="12" hint="of 34" />
+        <StatCard label="Hours studied" value="6.4h" hint="last 14 days" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-card/30 border-border/40">
-          <CardHeader className="pb-1">
-            <CardTitle className="text-3xl font-bold font-mono text-primary">34%</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xs font-semibold uppercase font-mono text-muted-foreground">OVERALL</div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">of learning path completed</p>
-          </CardContent>
-        </Card>
+      <section className="mt-10 grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl surface-elevated p-6">
+          <h3 className="text-sm font-medium tracking-tight">Concept mastery</h3>
+          <ul className="mt-5 space-y-4">
+            {CONCEPTS.map((c, i) => (
+              <li key={c.name}>
+                <div className="mb-1.5 flex items-center justify-between text-sm">
+                  <span className="text-foreground">{c.name}</span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {c.mastery}%
+                  </span>
+                </div>
+                <div className="h-1 overflow-hidden rounded-full bg-white/5">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${c.mastery}%` }}
+                    transition={{ duration: 0.8, delay: i * 0.05, ease: "easeOut" }}
+                    className="h-full rounded-full"
+                    style={{ background: "var(--gradient-accent)" }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <Card className="bg-card/30 border-border/40">
-          <CardHeader className="pb-1">
-            <CardTitle className="text-3xl font-bold font-mono text-foreground">12 / 34</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xs font-semibold uppercase font-mono text-muted-foreground">FILES COMPLETED</div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">across core modules</p>
-          </CardContent>
-        </Card>
+        <div className="rounded-2xl surface-elevated p-6">
+          <h3 className="text-sm font-medium tracking-tight">Upcoming concepts</h3>
+          <ul className="mt-5 space-y-3">
+            {UPCOMING.map((u) => (
+              <li
+                key={u}
+                className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.02] px-4 py-3 text-sm"
+              >
+                <span>{u}</span>
+                <span className="text-xs text-muted-foreground">queued</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </div>
+  );
+}
 
-        <Card className="bg-card/30 border-border/40">
-          <CardHeader className="pb-1">
-            <CardTitle className="text-3xl font-bold font-mono text-foreground">6.4h</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xs font-semibold uppercase font-mono text-muted-foreground">HOURS STUDIED</div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">last 14 days</p>
-          </CardContent>
-        </Card>
+function ProgressRing({
+  value,
+  label,
+  hint,
+}: {
+  value: number;
+  label: string;
+  hint: string;
+}) {
+  const r = 44;
+  const c = 2 * Math.PI * r;
+  const offset = c - (value / 100) * c;
+  return (
+    <div className="rounded-2xl surface-elevated p-6">
+      <div className="flex items-center gap-5">
+        <svg width="110" height="110" viewBox="0 0 110 110" className="shrink-0">
+          <defs>
+            <linearGradient id="pr" x1="0" y1="0" x2="110" y2="110">
+              <stop offset="0%" stopColor="oklch(0.72 0.17 290)" />
+              <stop offset="100%" stopColor="oklch(0.82 0.09 210)" />
+            </linearGradient>
+          </defs>
+          <circle cx="55" cy="55" r={r} stroke="oklch(1 0 0 / 0.08)" strokeWidth="6" fill="none" />
+          <motion.circle
+            cx="55"
+            cy="55"
+            r={r}
+            stroke="url(#pr)"
+            strokeWidth="6"
+            fill="none"
+            strokeLinecap="round"
+            strokeDasharray={c}
+            initial={{ strokeDashoffset: c }}
+            animate={{ strokeDashoffset: offset }}
+            transition={{ duration: 1, ease: "easeOut" }}
+            transform="rotate(-90 55 55)"
+          />
+        </svg>
+        <div>
+          <p className="text-3xl font-semibold tracking-tight">{value}%</p>
+          <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
+            {label}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+        </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Concept Mastery Grid */}
-      <Card className="bg-card/30 border-border/40">
-        <CardHeader>
-          <CardTitle className="text-sm font-semibold font-mono">Concept mastery</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="p-3 rounded-lg bg-accent/20 border border-border/30 flex justify-between items-center">
-              <span>Component model</span>
-              <span className="font-mono font-bold text-emerald-400">92%</span>
-            </div>
-            <div className="p-3 rounded-lg bg-accent/20 border border-border/30 flex justify-between items-center">
-              <span>Hooks & effects</span>
-              <span className="font-mono font-bold text-emerald-400">70%</span>
-            </div>
-            <div className="p-3 rounded-lg bg-accent/20 border border-border/30 flex justify-between items-center">
-              <span>Reconciliation</span>
-              <span className="font-mono font-bold text-amber-400">40%</span>
-            </div>
-            <div className="p-3 rounded-lg bg-accent/20 border border-border/30 flex justify-between items-center">
-              <span>Concurrent rendering</span>
-              <span className="font-mono font-bold text-amber-400">22%</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+function StatCard({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <div className="rounded-2xl surface-elevated p-6">
+      <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
   );
 }
