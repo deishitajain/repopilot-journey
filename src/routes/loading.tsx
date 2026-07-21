@@ -1,10 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { AuroraBackground } from "@/components/aurora-background";
 import { BrandMark } from "@/components/brand-mark";
+import { useAnalysisContext } from "@/lib/analysis-context";
 
 const searchSchema = z.object({
   repo: z.string().optional(),
@@ -25,38 +26,67 @@ const CHECKS = [
   "Preparing checkpoints",
 ];
 
-const INTEL_TARGETS = {
-  total: 8412,
-  ignored: 6104,
-  relevant: 384,
-  selected: 34,
-  stages: 7,
-};
-
 function LoadingPage() {
   const { repo } = Route.useSearch();
   const navigate = useNavigate();
+  const { fetchAnalysis, analysis, loading, error } = useAnalysisContext();
   const [step, setStep] = useState(0);
+  const started = useRef(false);
+  const done = useRef(false);
 
+  // Kick off the (soon-to-be-webhook) analysis fetch exactly once.
   useEffect(() => {
-    if (step >= CHECKS.length) {
-      const t = setTimeout(() => navigate({ to: "/dashboard" }), 700);
-      return () => clearTimeout(t);
+    if (started.current) return;
+    started.current = true;
+    void fetchAnalysis(repo ?? "https://github.com/facebook/react");
+  }, [fetchAnalysis, repo]);
+
+  // Animate the checklist while the fetch is in flight. When the analysis
+  // resolves, walk the checklist to completion and then navigate.
+  useEffect(() => {
+    if (done.current) return;
+    const resolved = !loading && analysis !== null;
+    const target = resolved ? CHECKS.length : Math.max(0, CHECKS.length - 1);
+    if (step >= target) {
+      if (resolved && step >= CHECKS.length) {
+        done.current = true;
+        const t = setTimeout(() => navigate({ to: "/dashboard" }), 500);
+        return () => clearTimeout(t);
+      }
+      return;
     }
-    const t = setTimeout(() => setStep((s) => s + 1), 900);
+    const t = setTimeout(() => setStep((s) => s + 1), 700);
     return () => clearTimeout(t);
-  }, [step, navigate]);
+  }, [step, loading, analysis, navigate]);
 
   const pct = Math.min(100, Math.round((step / CHECKS.length) * 100));
   const remainingSec = Math.max(1, Math.ceil((CHECKS.length - step) * 0.9));
   const progress = Math.min(1, step / CHECKS.length);
-  const intel = {
-    total: Math.round(INTEL_TARGETS.total * Math.min(1, progress * 1.6)),
-    ignored: step >= 2 ? Math.round(INTEL_TARGETS.ignored * Math.min(1, (progress - 0.2) * 1.6)) : 0,
-    relevant: step >= 3 ? Math.round(INTEL_TARGETS.relevant * Math.min(1, (progress - 0.35) * 1.8)) : 0,
-    selected: step >= 5 ? Math.round(INTEL_TARGETS.selected * Math.min(1, (progress - 0.6) * 2.5)) : 0,
-    stages: step >= 6 ? INTEL_TARGETS.stages : 0,
+  const targets = analysis?.loadingIntel ?? {
+    total: 0,
+    ignored: 0,
+    relevant: 0,
+    selected: 0,
+    stages: 0,
   };
+  const intel = {
+    total: Math.round(targets.total * Math.min(1, progress * 1.6)),
+    ignored: step >= 2 ? Math.round(targets.ignored * Math.min(1, (progress - 0.2) * 1.6)) : 0,
+    relevant: step >= 3 ? Math.round(targets.relevant * Math.min(1, (progress - 0.35) * 1.8)) : 0,
+    selected: step >= 5 ? Math.round(targets.selected * Math.min(1, (progress - 0.6) * 2.5)) : 0,
+    stages: step >= 6 ? targets.stages : 0,
+  };
+
+  if (error) {
+    return (
+      <div className="relative min-h-screen bg-background text-foreground">
+        <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-6 text-center">
+          <p className="text-xs uppercase tracking-[0.22em] text-destructive">Analysis failed</p>
+          <p className="mt-3 text-sm text-muted-foreground">{error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">

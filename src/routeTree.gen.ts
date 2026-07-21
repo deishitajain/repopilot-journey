@@ -16,9 +16,15 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
+import { Route as DashboardReadmeRouteImport } from './routes/dashboard.readme'
 import { Route as DashboardProgressRouteImport } from './routes/dashboard.progress'
 import { Route as DashboardLearningPathRouteImport } from './routes/dashboard.learning-path'
+import { Route as DashboardInterviewRouteImport } from './routes/dashboard.interview'
+import { Route as DashboardFingerprintRouteImport } from './routes/dashboard.fingerprint'
+import { Route as DashboardFilesRouteImport } from './routes/dashboard.files'
 import { Route as DashboardExportsRouteImport } from './routes/dashboard.exports'
+import { Route as DashboardExecutionFlowRouteImport } from './routes/dashboard.execution-flow'
+import { Route as DashboardConceptsRouteImport } from './routes/dashboard.concepts'
 import { Route as DashboardArchitectureRouteImport } from './routes/dashboard.architecture'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -56,6 +62,11 @@ const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardReadmeRoute = DashboardReadmeRouteImport.update({
+  id: '/readme',
+  path: '/readme',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardProgressRoute = DashboardProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
@@ -66,9 +77,34 @@ const DashboardLearningPathRoute = DashboardLearningPathRouteImport.update({
   path: '/learning-path',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardInterviewRoute = DashboardInterviewRouteImport.update({
+  id: '/interview',
+  path: '/interview',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardFingerprintRoute = DashboardFingerprintRouteImport.update({
+  id: '/fingerprint',
+  path: '/fingerprint',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardFilesRoute = DashboardFilesRouteImport.update({
+  id: '/files',
+  path: '/files',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardExportsRoute = DashboardExportsRouteImport.update({
   id: '/exports',
   path: '/exports',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardExecutionFlowRoute = DashboardExecutionFlowRouteImport.update({
+  id: '/execution-flow',
+  path: '/execution-flow',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardConceptsRoute = DashboardConceptsRouteImport.update({
+  id: '/concepts',
+  path: '/concepts',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardArchitectureRoute = DashboardArchitectureRouteImport.update({
@@ -84,9 +120,15 @@ export interface FileRoutesByFullPath {
   '/read': typeof ReadRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
+  '/dashboard/concepts': typeof DashboardConceptsRoute
+  '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
   '/dashboard/exports': typeof DashboardExportsRoute
+  '/dashboard/files': typeof DashboardFilesRoute
+  '/dashboard/fingerprint': typeof DashboardFingerprintRoute
+  '/dashboard/interview': typeof DashboardInterviewRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
   '/dashboard/progress': typeof DashboardProgressRoute
+  '/dashboard/readme': typeof DashboardReadmeRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
@@ -96,9 +138,15 @@ export interface FileRoutesByTo {
   '/read': typeof ReadRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
+  '/dashboard/concepts': typeof DashboardConceptsRoute
+  '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
   '/dashboard/exports': typeof DashboardExportsRoute
+  '/dashboard/files': typeof DashboardFilesRoute
+  '/dashboard/fingerprint': typeof DashboardFingerprintRoute
+  '/dashboard/interview': typeof DashboardInterviewRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
   '/dashboard/progress': typeof DashboardProgressRoute
+  '/dashboard/readme': typeof DashboardReadmeRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard': typeof DashboardIndexRoute
 }
@@ -110,9 +158,15 @@ export interface FileRoutesById {
   '/read': typeof ReadRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
+  '/dashboard/concepts': typeof DashboardConceptsRoute
+  '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
   '/dashboard/exports': typeof DashboardExportsRoute
+  '/dashboard/files': typeof DashboardFilesRoute
+  '/dashboard/fingerprint': typeof DashboardFingerprintRoute
+  '/dashboard/interview': typeof DashboardInterviewRoute
   '/dashboard/learning-path': typeof DashboardLearningPathRoute
   '/dashboard/progress': typeof DashboardProgressRoute
+  '/dashboard/readme': typeof DashboardReadmeRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
@@ -125,9 +179,15 @@ export interface FileRouteTypes {
     | '/read'
     | '/sitemap.xml'
     | '/dashboard/architecture'
+    | '/dashboard/concepts'
+    | '/dashboard/execution-flow'
     | '/dashboard/exports'
+    | '/dashboard/files'
+    | '/dashboard/fingerprint'
+    | '/dashboard/interview'
     | '/dashboard/learning-path'
     | '/dashboard/progress'
+    | '/dashboard/readme'
     | '/dashboard/settings'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
@@ -137,9 +197,15 @@ export interface FileRouteTypes {
     | '/read'
     | '/sitemap.xml'
     | '/dashboard/architecture'
+    | '/dashboard/concepts'
+    | '/dashboard/execution-flow'
     | '/dashboard/exports'
+    | '/dashboard/files'
+    | '/dashboard/fingerprint'
+    | '/dashboard/interview'
     | '/dashboard/learning-path'
     | '/dashboard/progress'
+    | '/dashboard/readme'
     | '/dashboard/settings'
     | '/dashboard'
   id:
@@ -150,9 +216,15 @@ export interface FileRouteTypes {
     | '/read'
     | '/sitemap.xml'
     | '/dashboard/architecture'
+    | '/dashboard/concepts'
+    | '/dashboard/execution-flow'
     | '/dashboard/exports'
+    | '/dashboard/files'
+    | '/dashboard/fingerprint'
+    | '/dashboard/interview'
     | '/dashboard/learning-path'
     | '/dashboard/progress'
+    | '/dashboard/readme'
     | '/dashboard/settings'
     | '/dashboard/'
   fileRoutesById: FileRoutesById
@@ -216,6 +288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/readme': {
+      id: '/dashboard/readme'
+      path: '/readme'
+      fullPath: '/dashboard/readme'
+      preLoaderRoute: typeof DashboardReadmeRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/progress': {
       id: '/dashboard/progress'
       path: '/progress'
@@ -230,11 +309,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLearningPathRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/interview': {
+      id: '/dashboard/interview'
+      path: '/interview'
+      fullPath: '/dashboard/interview'
+      preLoaderRoute: typeof DashboardInterviewRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/fingerprint': {
+      id: '/dashboard/fingerprint'
+      path: '/fingerprint'
+      fullPath: '/dashboard/fingerprint'
+      preLoaderRoute: typeof DashboardFingerprintRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/files': {
+      id: '/dashboard/files'
+      path: '/files'
+      fullPath: '/dashboard/files'
+      preLoaderRoute: typeof DashboardFilesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/exports': {
       id: '/dashboard/exports'
       path: '/exports'
       fullPath: '/dashboard/exports'
       preLoaderRoute: typeof DashboardExportsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/execution-flow': {
+      id: '/dashboard/execution-flow'
+      path: '/execution-flow'
+      fullPath: '/dashboard/execution-flow'
+      preLoaderRoute: typeof DashboardExecutionFlowRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/concepts': {
+      id: '/dashboard/concepts'
+      path: '/concepts'
+      fullPath: '/dashboard/concepts'
+      preLoaderRoute: typeof DashboardConceptsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/architecture': {
@@ -249,18 +363,30 @@ declare module '@tanstack/react-router' {
 
 interface DashboardRouteChildren {
   DashboardArchitectureRoute: typeof DashboardArchitectureRoute
+  DashboardConceptsRoute: typeof DashboardConceptsRoute
+  DashboardExecutionFlowRoute: typeof DashboardExecutionFlowRoute
   DashboardExportsRoute: typeof DashboardExportsRoute
+  DashboardFilesRoute: typeof DashboardFilesRoute
+  DashboardFingerprintRoute: typeof DashboardFingerprintRoute
+  DashboardInterviewRoute: typeof DashboardInterviewRoute
   DashboardLearningPathRoute: typeof DashboardLearningPathRoute
   DashboardProgressRoute: typeof DashboardProgressRoute
+  DashboardReadmeRoute: typeof DashboardReadmeRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardArchitectureRoute: DashboardArchitectureRoute,
+  DashboardConceptsRoute: DashboardConceptsRoute,
+  DashboardExecutionFlowRoute: DashboardExecutionFlowRoute,
   DashboardExportsRoute: DashboardExportsRoute,
+  DashboardFilesRoute: DashboardFilesRoute,
+  DashboardFingerprintRoute: DashboardFingerprintRoute,
+  DashboardInterviewRoute: DashboardInterviewRoute,
   DashboardLearningPathRoute: DashboardLearningPathRoute,
   DashboardProgressRoute: DashboardProgressRoute,
+  DashboardReadmeRoute: DashboardReadmeRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
