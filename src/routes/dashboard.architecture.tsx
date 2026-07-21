@@ -9,10 +9,12 @@ import {
   Position,
   BackgroundVariant,
 } from "@xyflow/react";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { PageHeader } from "./dashboard.index";
+import { useAnalysis } from "@/lib/analysis-context";
+import type { ArchGraphNodeKind } from "@/lib/types";
 
-type NodeKind = "readme" | "config" | "core" | "utils" | "api" | "component";
+type NodeKind = ArchGraphNodeKind;
 
 const KIND_COLORS: Record<NodeKind, { dot: string; ring: string; label: string }> = {
   readme: { dot: "oklch(0.82 0.09 210)", ring: "oklch(0.82 0.09 210 / 0.4)", label: "README" },
@@ -57,40 +59,41 @@ function FileNode({ data }: { data: NodeMeta }) {
 
 const nodeTypes = { file: FileNode };
 
-const NODES: Node<NodeMeta>[] = [
-  { id: "readme", type: "file", position: { x: 0, y: 0 }, data: { label: "README.md", kind: "readme", purpose: "Project overview and philosophy.", dependencies: [], usedBy: ["package.json"], complexity: "Low" } },
-  { id: "pkg", type: "file", position: { x: 260, y: -80 }, data: { label: "package.json", kind: "config", purpose: "Workspace and dependencies.", dependencies: ["README.md"], usedBy: ["React.js", "Reconciler"], complexity: "Low" } },
-  { id: "react", type: "file", position: { x: 540, y: 0 }, data: { label: "React.js", kind: "core", purpose: "Public React surface.", dependencies: ["ReactHooks.js"], usedBy: ["ReactDOM"], complexity: "Medium" } },
-  { id: "hooks", type: "file", position: { x: 540, y: 140 }, data: { label: "ReactHooks.js", kind: "core", purpose: "Public hooks API.", dependencies: ["Reconciler"], usedBy: ["React.js"], complexity: "Medium" } },
-  { id: "reconciler", type: "file", position: { x: 820, y: -60 }, data: { label: "ReactFiberWorkLoop.js", kind: "core", purpose: "Schedules and commits work.", dependencies: ["ReactFiber.js"], usedBy: ["ReactDOM"], complexity: "High" } },
-  { id: "fiber", type: "file", position: { x: 820, y: 140 }, data: { label: "ReactFiber.js", kind: "core", purpose: "Fiber data structure.", dependencies: [], usedBy: ["WorkLoop", "BeginWork"], complexity: "High" } },
-  { id: "dom", type: "file", position: { x: 1120, y: 40 }, data: { label: "ReactDOMRoot.js", kind: "api", purpose: "Mounts a React tree into the DOM.", dependencies: ["Reconciler"], usedBy: ["Applications"], complexity: "Medium" } },
-  { id: "scheduler", type: "file", position: { x: 820, y: -220 }, data: { label: "scheduler/", kind: "utils", purpose: "Priority-based task scheduling.", dependencies: [], usedBy: ["WorkLoop"], complexity: "Medium" } },
-  { id: "shared", type: "file", position: { x: 260, y: 140 }, data: { label: "shared/", kind: "utils", purpose: "Shared feature flags and constants.", dependencies: [], usedBy: ["React.js", "Reconciler"], complexity: "Low" } },
-];
-
-const EDGES: Edge[] = [
-  { id: "e1", source: "readme", target: "pkg" },
-  { id: "e2", source: "pkg", target: "react" },
-  { id: "e3", source: "react", target: "hooks" },
-  { id: "e4", source: "hooks", target: "reconciler" },
-  { id: "e5", source: "reconciler", target: "fiber" },
-  { id: "e6", source: "reconciler", target: "dom" },
-  { id: "e7", source: "scheduler", target: "reconciler" },
-  { id: "e8", source: "shared", target: "react" },
-  { id: "e9", source: "shared", target: "reconciler" },
-].map((e) => ({
-  ...e,
-  animated: false,
-  style: { stroke: "oklch(1 0 0 / 0.18)", strokeWidth: 1 },
-}));
-
 export const Route = createFileRoute("/dashboard/architecture")({
   component: ArchitecturePage,
 });
 
 function ArchitecturePage() {
-  const [selected, setSelected] = useState<NodeMeta | null>(NODES[4].data);
+  const analysis = useAnalysis();
+  const NODES = useMemo<Node<NodeMeta>[]>(
+    () =>
+      analysis.architectureGraph.nodes.map((n) => ({
+        id: n.id,
+        type: "file",
+        position: n.position,
+        data: {
+          label: n.label,
+          kind: n.kind,
+          purpose: n.purpose,
+          dependencies: n.dependencies,
+          usedBy: n.usedBy,
+          complexity: n.complexity,
+        },
+      })),
+    [analysis],
+  );
+  const EDGES = useMemo<Edge[]>(
+    () =>
+      analysis.architectureGraph.edges.map((e) => ({
+        id: e.id,
+        source: e.source,
+        target: e.target,
+        animated: false,
+        style: { stroke: "oklch(1 0 0 / 0.18)", strokeWidth: 1 },
+      })),
+    [analysis],
+  );
+  const [selected, setSelected] = useState<NodeMeta | null>(NODES[0]?.data ?? null);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-10 md:px-10 md:py-14">
