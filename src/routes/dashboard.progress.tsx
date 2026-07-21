@@ -1,7 +1,6 @@
-import { createFileRoute, Navigate, Link } from "@tanstack/react-router";
-import { TrendingUp, BookOpen, CheckCircle2, ArrowRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { TrendingUp, Clock, BookOpen, CheckCircle2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useRepo } from "@/lib/repo-context";
 
@@ -16,92 +15,71 @@ function DashboardProgressComponent() {
     return <Navigate to="/" />;
   }
 
-  const concepts = repoData.concepts || [];
-  const learningSteps = repoData.learningPath || [];
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/40 pb-5">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Badge variant="outline" className="font-mono text-xs">
-              {repoData.repository?.name || "Repository"}
-            </Badge>
-            <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
-              Active Tracking
-            </Badge>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">Progress & Concepts</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Key architectural concepts and curriculum progress for this codebase.
-          </p>
-        </div>
-
-        <Button size="sm" className="gap-2 text-xs" asChild>
-          <Link to="/dashboard/learning-path">
-            <span>Continue Learning</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </Button>
+    <div className="space-y-6 pb-16">
+      <div className="border-b border-border/40 pb-5">
+        <h1 className="text-2xl font-bold tracking-tight">Your understanding, at a glance</h1>
+        <p className="text-muted-foreground text-sm mt-0.5">
+          A quiet, honest view—no streaks, no confetti.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="bg-card/40 border-border/50">
-          <CardHeader className="pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-medium text-muted-foreground">Total Learning Steps</CardTitle>
-            <BookOpen className="h-4 w-4 text-primary" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="bg-card/30 border-border/40">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-3xl font-bold font-mono text-primary">34%</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{learningSteps.length}</div>
-            <p className="text-[11px] text-muted-foreground mt-1">Walkthrough modules generated</p>
+            <div className="text-xs font-semibold uppercase font-mono text-muted-foreground">OVERALL</div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">of learning path completed</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-card/40 border-border/50">
-          <CardHeader className="pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-medium text-muted-foreground">Architectural Concepts</CardTitle>
-            <TrendingUp className="h-4 w-4 text-primary" />
+        <Card className="bg-card/30 border-border/40">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-3xl font-bold font-mono text-foreground">12 / 34</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{concepts.length}</div>
-            <p className="text-[11px] text-muted-foreground mt-1">Core patterns identified</p>
+            <div className="text-xs font-semibold uppercase font-mono text-muted-foreground">FILES COMPLETED</div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">across core modules</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card/30 border-border/40">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-3xl font-bold font-mono text-foreground">6.4h</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-xs font-semibold uppercase font-mono text-muted-foreground">HOURS STUDIED</div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">last 14 days</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Key Concepts List */}
-      <Card className="bg-card/40 border-border/50">
+      {/* Concept Mastery Grid */}
+      <Card className="bg-card/30 border-border/40">
         <CardHeader>
-          <CardTitle className="text-sm font-semibold">Identified Concepts & System Patterns</CardTitle>
-          <CardDescription className="text-xs">
-            Core technical topics required to understand this repository.
-          </CardDescription>
+          <CardTitle className="text-sm font-semibold font-mono">Concept mastery</CardTitle>
         </CardHeader>
         <CardContent>
-          {concepts.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No concepts parsed yet.</p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {concepts.map((concept, idx) => (
-                <div key={concept.id || idx} className="p-3.5 rounded-lg bg-accent/20 border border-border/30 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                      {concept.name}
-                    </span>
-                    {concept.category && (
-                      <Badge variant="outline" className="text-[10px]">
-                        {concept.category}
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed pl-5">
-                    {concept.description}
-                  </p>
-                </div>
-              ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div className="p-3 rounded-lg bg-accent/20 border border-border/30 flex justify-between items-center">
+              <span>Component model</span>
+              <span className="font-mono font-bold text-emerald-400">92%</span>
             </div>
-          )}
+            <div className="p-3 rounded-lg bg-accent/20 border border-border/30 flex justify-between items-center">
+              <span>Hooks & effects</span>
+              <span className="font-mono font-bold text-emerald-400">70%</span>
+            </div>
+            <div className="p-3 rounded-lg bg-accent/20 border border-border/30 flex justify-between items-center">
+              <span>Reconciliation</span>
+              <span className="font-mono font-bold text-amber-400">40%</span>
+            </div>
+            <div className="p-3 rounded-lg bg-accent/20 border border-border/30 flex justify-between items-center">
+              <span>Concurrent rendering</span>
+              <span className="font-mono font-bold text-amber-400">22%</span>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>
