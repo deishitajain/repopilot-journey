@@ -30,7 +30,24 @@ export async function loadAnalysis(
   repoUrl: string,
 ): Promise<RepoPilotAnalysis> {
   void repoUrl;
-  return emptyAnalysis;
+  const response = await fetch(
+    import.meta.env.VITE_N8N_WEBHOOK_URL!,
+    {
+        method: "POST",
+        headers: {
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+            repo: repoUrl
+        })
+    }
+);
+
+if(!response.ok){
+    throw new Error("Analysis failed");
+}
+
+return await response.json();
 }
 
 interface AnalysisState {
