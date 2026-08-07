@@ -36,9 +36,8 @@ function LoadingPage() {
 
   // Kick off the (soon-to-be-webhook) analysis fetch exactly once.
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || !repo) return;
     started.current = true;
-    if (!repo) return;
     void fetchAnalysis(repo);
   }, [fetchAnalysis, repo]);
 
@@ -78,12 +77,16 @@ function LoadingPage() {
     stages: step >= 6 ? targets.stages : 0,
   };
 
-  if (error) {
+  if (!repo || error) {
     return (
       <div className="relative min-h-screen bg-background text-foreground">
         <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-6 text-center">
-          <p className="text-xs uppercase tracking-[0.22em] text-destructive">Analysis failed</p>
-          <p className="mt-3 text-sm text-muted-foreground">{error}</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-destructive">
+            {repo ? "Analysis failed" : "No repository provided"}
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {repo ? error : "Paste a GitHub repository to begin."}
+          </p>
         </div>
       </div>
     );
