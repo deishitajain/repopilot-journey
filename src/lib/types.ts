@@ -7,15 +7,15 @@ export interface Repository {
   owner: string;
   name: string;
   branch: string;
-  stars?: string;
-  primaryLanguage?: string;
-  alsoPresent?: string[];
-  framework?: string;
-  type?: string;
-  size?: string;
-  complexityScore?: number;
-  healthScore?: number;
-  estimatedLearningTime?: string;
+  stars: string | null;
+  primaryLanguage: string | null;
+  alsoPresent: string[];
+  framework: string | null;
+  type: string | null;
+  size: string | null;
+  complexityScore: number | null;
+  healthScore: number | null;
+  estimatedLearningTime: string | null;
 }
 
 export interface Purpose {
@@ -76,12 +76,41 @@ export interface LearningStep {
   readAfter: string | null;
   commonMistakes: string[];
   keyTakeaways: string[];
+  /** Full lesson content for reading mode. Null until the backend supplies it. */
+  lesson: Lesson | null;
+}
+
+export interface LessonSection {
+  heading: string;
+  body: string;
+  code: string | null;
+}
+
+export interface LessonChoice {
+  label: string;
+  correct: boolean;
+}
+
+export interface LessonCheckpoint {
+  question: string;
+  choices: LessonChoice[];
+}
+
+export interface Lesson {
+  title: string;
+  intro: string;
+  sections: LessonSection[];
+  callout: string | null;
+  checkpoint: LessonCheckpoint | null;
+  concepts: string[];
+  relatedFiles: string[];
+  dependencies: string[];
 }
 
 export interface Concept {
   name: string;
   detail: string;
-  mastery?: number;
+  mastery: number | null;
 }
 
 export interface ImportantFile {
@@ -109,12 +138,12 @@ export interface KnowledgeCoverageRow {
 export interface FingerprintField {
   label: string;
   value: string;
-  mono?: boolean;
+  mono: boolean;
 }
 
 export interface RepositoryFingerprint {
   fields: FingerprintField[];
-  sourceNote?: string;
+  sourceNote: string | null;
 }
 
 export interface READMEComparison {
