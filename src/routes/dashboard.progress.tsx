@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { PageHeader } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
+import { EmptyState } from "@/components/empty-state";
 
 export const Route = createFileRoute("/dashboard/progress")({
   component: ProgressPage,
@@ -12,6 +13,7 @@ function ProgressPage() {
   const CONCEPTS = analysis.concepts
     .filter((c) => typeof c.mastery === "number")
     .map((c) => ({ name: c.name, mastery: c.mastery ?? 0 }));
+  const p = analysis.progress;
   const UPCOMING = analysis.progress.upcoming;
   const overall = analysis.progress.overall;
   return (
@@ -24,13 +26,26 @@ function ProgressPage() {
 
       <div className="grid gap-4 md:grid-cols-3">
         <ProgressRing value={overall} label="Overall" hint="of learning path" />
-        <StatCard label="Files completed" value="12" hint="of 34" />
-        <StatCard label="Hours studied" value="6.4h" hint="last 14 days" />
+        <StatCard
+          label="Files completed"
+          value={String(p.filesCompleted)}
+          hint={p.totalFiles > 0 ? `of ${p.totalFiles}` : "no files yet"}
+        />
+        <StatCard
+          label="Hours studied"
+          value={p.hoursStudied || "—"}
+          hint="last 14 days"
+        />
       </div>
 
       <section className="mt-10 grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl surface-elevated p-6">
           <h3 className="text-sm font-medium tracking-tight">Concept mastery</h3>
+          {CONCEPTS.length === 0 && (
+            <div className="mt-5">
+              <EmptyState hint="Concept mastery will appear after analysis." />
+            </div>
+          )}
           <ul className="mt-5 space-y-4">
             {CONCEPTS.map((c, i) => (
               <li key={c.name}>
@@ -56,6 +71,11 @@ function ProgressPage() {
 
         <div className="rounded-2xl surface-elevated p-6">
           <h3 className="text-sm font-medium tracking-tight">Upcoming concepts</h3>
+          {UPCOMING.length === 0 && (
+            <div className="mt-5">
+              <EmptyState hint="Upcoming concepts will appear after analysis." />
+            </div>
+          )}
           <ul className="mt-5 space-y-3">
             {UPCOMING.map((u) => (
               <li

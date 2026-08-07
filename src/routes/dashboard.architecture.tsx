@@ -12,6 +12,7 @@ import {
 import { useMemo, useState, type ReactNode } from "react";
 import { PageHeader } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
+import { EmptyState } from "@/components/empty-state";
 import type { ArchGraphNodeKind } from "@/lib/types";
 
 type NodeKind = ArchGraphNodeKind;
@@ -105,6 +106,14 @@ function ArchitecturePage() {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="relative h-[560px] overflow-hidden rounded-2xl border border-white/10 bg-card/50 backdrop-blur-md">
+          {NODES.length === 0 ? (
+            <div className="flex h-full items-center justify-center p-8">
+              <EmptyState
+                title="Architecture will appear here."
+                hint="Paste a GitHub repository to begin."
+              />
+            </div>
+          ) : (
           <ReactFlow
             nodes={NODES}
             edges={EDGES}
@@ -128,6 +137,7 @@ function ArchitecturePage() {
               className="!rounded-lg !border-white/10 !bg-card/80 !text-foreground"
             />
           </ReactFlow>
+          )}
         </div>
 
         <aside className="rounded-2xl surface-elevated p-6">

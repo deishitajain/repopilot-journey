@@ -39,7 +39,8 @@ function Hero() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const repo = url.trim() || "https://github.com/facebook/react";
+    const repo = url.trim();
+    if (!repo) return;
     navigate({ to: "/loading", search: { repo } });
   };
 
@@ -95,7 +96,7 @@ function Hero() {
                 type="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://github.com/facebook/react"
+                placeholder="https://github.com/owner/repository"
                 className="h-12 w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
               />
             </div>

@@ -7,37 +7,30 @@ import {
   type ReactNode,
 } from "react";
 import type { RepoPilotAnalysis } from "./types";
-import { mockAnalysis } from "./mockAnalysis";
+import { emptyAnalysis } from "./emptyAnalysis";
 
 // =====================================================================
-// loadAnalysis — the ONLY function to change when wiring the n8n webhook.
+// loadAnalysis — THE ONLY INTEGRATION POINT of this application.
 //
-// After the webhook is provisioned, replace the body of this function with:
+// TODO: Replace this implementation with the n8n webhook.
 //
-//   const res = await fetch(import.meta.env.VITE_N8N_WEBHOOK_URL!, {
+//   const response = await fetch(N8N_WEBHOOK_URL, {
 //     method: "POST",
 //     headers: { "Content-Type": "application/json" },
 //     body: JSON.stringify({ repo: repoUrl }),
 //   });
-//   if (!res.ok) throw new Error(`Analysis failed (${res.status})`);
-//   return (await res.json()) as RepoPilotAnalysis;
+//   if (!response.ok) throw new Error(`Analysis failed (${response.status})`);
+//   return (await response.json()) as RepoPilotAnalysis;
 //
-// No component code needs to change.
+// The frontend does not care where the JSON comes from (n8n, Gemini,
+// OpenAI, anything) — it only renders RepoPilotAnalysis.
+// No other file needs to be modified.
 // =====================================================================
 export async function loadAnalysis(
   repoUrl: string,
 ): Promise<RepoPilotAnalysis> {
-  // Placeholder: return the mock analysis with the requested repo URL wired in
-  // so the UI reflects what the user typed on the landing page.
   void repoUrl;
-  await new Promise((r) => setTimeout(r, 800));
-  return {
-    ...mockAnalysis,
-    repository: {
-      ...mockAnalysis.repository,
-      url: repoUrl || mockAnalysis.repository.url,
-    },
-  };
+  return emptyAnalysis;
 }
 
 interface AnalysisState {
@@ -48,24 +41,26 @@ interface AnalysisState {
 }
 
 interface AnalysisContextValue extends AnalysisState {
+  /** True once a real analysis document has been received. */
+  hasAnalysis: boolean;
   fetchAnalysis: (repoUrl: string) => Promise<void>;
   reset: () => void;
 }
 
 const AnalysisContext = createContext<AnalysisContextValue | null>(null);
 
+const initialState: AnalysisState = {
+  repoUrl: null,
+  loading: false,
+  error: null,
+  analysis: null,
+};
+
 export function AnalysisProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AnalysisState>({
-    repoUrl: null,
-    loading: false,
-    error: null,
-    // Seeded with mock so dashboard routes remain viewable on direct navigation.
-    // The loading page overwrites this with a fresh fetch when a repo is submitted.
-    analysis: mockAnalysis,
-  });
+  const [state, setState] = useState<AnalysisState>(initialState);
 
   const fetchAnalysis = useCallback(async (repoUrl: string) => {
-    setState((s) => ({ ...s, loading: true, error: null, repoUrl }));
+    setState({ repoUrl, loading: true, error: null, analysis: null });
     try {
       const analysis = await loadAnalysis(repoUrl);
       setState({ repoUrl, loading: false, error: null, analysis });
@@ -73,17 +68,21 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       setState((s) => ({
         ...s,
         loading: false,
+        analysis: null,
         error: e instanceof Error ? e.message : "Failed to load analysis",
       }));
     }
   }, []);
 
-  const reset = useCallback(() => {
-    setState({ repoUrl: null, loading: false, error: null, analysis: mockAnalysis });
-  }, []);
+  const reset = useCallback(() => setState(initialState), []);
 
   const value = useMemo(
-    () => ({ ...state, fetchAnalysis, reset }),
+    () => ({
+      ...state,
+      hasAnalysis: state.analysis !== null,
+      fetchAnalysis,
+      reset,
+    }),
     [state, fetchAnalysis, reset],
   );
 
@@ -94,15 +93,16 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
 
 export function useAnalysisContext(): AnalysisContextValue {
   const ctx = useContext(AnalysisContext);
-  if (!ctx) throw new Error("useAnalysisContext must be used inside <AnalysisProvider>");
+  if (!ctx)
+    throw new Error("useAnalysisContext must be used inside <AnalysisProvider>");
   return ctx;
 }
 
-// Convenience hook: returns the current analysis (never null in normal flow,
-// because the provider seeds with mock data). Throws only if the provider is
-// missing.
+/**
+ * The analysis document every page renders from. Falls back to the empty
+ * analysis so components never need repository-specific fallback strings.
+ */
 export function useAnalysis(): RepoPilotAnalysis {
   const { analysis } = useAnalysisContext();
-  if (!analysis) throw new Error("Analysis is not available yet");
-  return analysis;
+  return analysis ?? emptyAnalysis;
 }
