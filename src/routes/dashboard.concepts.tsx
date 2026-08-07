@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { PageHeader, DashboardSection as Section } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
+import { EmptyState } from "@/components/empty-state";
 
 export const Route = createFileRoute("/dashboard/concepts")({
   component: ConceptsPage,
@@ -18,6 +19,9 @@ function ConceptsPage() {
       />
       <div className="grid gap-6">
         <Section eyebrow="Concept chain" title="Dependency between ideas">
+          {analysis.conceptChain.length === 0 && (
+            <EmptyState hint="The concept chain will appear here after analysis." />
+          )}
           <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
             {analysis.conceptChain.map((c, i) => (
               <li key={c} className="flex items-center gap-1.5">
@@ -33,6 +37,9 @@ function ConceptsPage() {
         </Section>
 
         <Section eyebrow="Glossary" title="Terms & abstractions">
+          {analysis.concepts.length === 0 && (
+            <EmptyState hint="Core abstractions will appear here after analysis." />
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {analysis.concepts.map((c) => (
               <div key={c.name} className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
@@ -44,6 +51,9 @@ function ConceptsPage() {
         </Section>
 
         <Section eyebrow="Definitions" title="Glossary">
+          {analysis.glossary.length === 0 && (
+            <EmptyState hint="Glossary terms will appear here after analysis." />
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {analysis.glossary.map((g) => (
               <div key={g.term} className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
