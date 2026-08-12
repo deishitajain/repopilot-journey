@@ -22,6 +22,9 @@ export function SiteNavbar() {
             <a
               key={l.label}
               href={l.href}
+              {...(l.href.startsWith("http")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
               className="rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
             >
               {l.label}
@@ -32,6 +35,8 @@ export function SiteNavbar() {
         <div className="flex items-center gap-2">
           <a
             href="https://github.com"
+            target="_blank"
+            rel="noopener noreferrer"
             className="hidden rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground sm:inline-flex"
             aria-label="GitHub"
           >

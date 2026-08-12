@@ -68,18 +68,26 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
     return null;
   }
 
+  // Only inject values that cannot break out of a CSS declaration. Chart config
+  // may originate from remote/analysis data, so treat it as untrusted.
+  const isSafeCssValue = (value: unknown): value is string =>
+    typeof value === "string" && value.length <= 64 && /^[A-Za-z0-9#%().,\-_/ ]+$/.test(value);
+  const safeId = /^[A-Za-z0-9_-]+$/.test(id) ? id : "chart";
+  const safeKey = (key: string) => /^[A-Za-z0-9_-]+$/.test(key);
+
   return (
     <style
       dangerouslySetInnerHTML={{
         __html: Object.entries(THEMES)
           .map(
             ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
+${prefix} [data-chart=${safeId}] {
 ${colorConfig
   .map(([key, itemConfig]) => {
     const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
-    return color ? `  --color-${key}: ${color};` : null;
+    return safeKey(key) && isSafeCssValue(color) ? `  --color-${key}: ${color};` : null;
   })
+  .filter(Boolean)
   .join("\n")}
 }
 `,

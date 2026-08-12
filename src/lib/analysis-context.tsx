@@ -8,36 +8,67 @@ import {
 } from "react";
 import type { RepoPilotAnalysis } from "./types";
 import { mockAnalysis } from "./mockAnalysis";
+import { parseRepoUrl } from "./repo-url";
 
 // =====================================================================
 // loadAnalysis — the ONLY function to change when wiring the n8n webhook.
 //
 // After the webhook is provisioned, replace the body of this function with:
 //
-//   const res = await fetch(import.meta.env.VITE_N8N_WEBHOOK_URL!, {
-//     method: "POST",
-//     headers: { "Content-Type": "application/json" },
-//     body: JSON.stringify({ repo: repoUrl }),
-//   });
-//   if (!res.ok) throw new Error(`Analysis failed (${res.status})`);
-//   return (await res.json()) as RepoPilotAnalysis;
+//   const controller = new AbortController();
+//   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+//   try {
+//     const res = await fetch(import.meta.env.VITE_N8N_WEBHOOK_URL!, {
+//       method: "POST",
+//       // Never send cookies/credentials to a third-party workflow endpoint.
+//       credentials: "omit",
+//       referrerPolicy: "no-referrer",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({ repo: url }), // `url` is the validated URL below
+//       signal: controller.signal,
+//     });
+//     if (!res.ok) throw new Error("Analysis failed"); // do not leak upstream details
+//     return assertAnalysisShape(await res.json());
+//   } finally {
+//     clearTimeout(timeout);
+//   }
 //
 // No component code needs to change.
 // =====================================================================
+export const REQUEST_TIMEOUT_MS = 60_000;
+
+/**
+ * Runtime guard for untrusted analysis payloads. The frontend renders this data
+ * directly, so a malformed/hostile response must be rejected rather than
+ * spreading `undefined` reads through the UI.
+ */
+export function assertAnalysisShape(value: unknown): RepoPilotAnalysis {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Malformed analysis response");
+  }
+  const candidate = value as Partial<RepoPilotAnalysis>;
+  if (!candidate.repository || typeof candidate.repository !== "object") {
+    throw new Error("Malformed analysis response");
+  }
+  return candidate as RepoPilotAnalysis;
+}
+
 export async function loadAnalysis(
   repoUrl: string,
 ): Promise<RepoPilotAnalysis> {
-  // Placeholder: return the mock analysis with the requested repo URL wired in
-  // so the UI reflects what the user typed on the landing page.
-  void repoUrl;
+  // Validate before anything else: this value is user-controlled and will be
+  // forwarded to the analysis webhook (SSRF / injection hardening).
+  const parsed = parseRepoUrl(repoUrl);
+  if (!parsed.ok) throw new Error(parsed.error);
+  const { url } = parsed;
   await new Promise((r) => setTimeout(r, 800));
-  return {
+  return assertAnalysisShape({
     ...mockAnalysis,
     repository: {
       ...mockAnalysis.repository,
-      url: repoUrl || mockAnalysis.repository.url,
+      url,
     },
-  };
+  });
 }
 
 interface AnalysisState {
@@ -70,10 +101,12 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       const analysis = await loadAnalysis(repoUrl);
       setState({ repoUrl, loading: false, error: null, analysis });
     } catch (e) {
+      // Surface only safe, human-readable messages — never raw error internals.
+      const message = e instanceof Error && e.message.length < 160 ? e.message : "Failed to load analysis";
       setState((s) => ({
         ...s,
         loading: false,
-        error: e instanceof Error ? e.message : "Failed to load analysis",
+        error: message,
       }));
     }
   }, []);
