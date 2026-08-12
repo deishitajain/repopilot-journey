@@ -4,7 +4,6 @@ import { Check, ChevronRight, Globe, Layers, Server, Workflow, Zap } from "lucid
 import type { LucideIcon } from "lucide-react";
 import { PageHeader, DashboardSection as Section } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
-import { EmptyState } from "@/components/empty-state";
 import type { FlowIcon } from "@/lib/types";
 
 const ICONS: Record<FlowIcon, LucideIcon> = {
@@ -32,9 +31,6 @@ function ExecutionFlowPage() {
       />
       <div className="grid gap-6">
         <Section eyebrow="Sequence" title="Step by step">
-          {analysis.executionFlow.length === 0 && (
-            <EmptyState hint="The execution flow will appear here after analysis." />
-          )}
           <ol className="grid gap-2">
             {analysis.executionFlow.map((f, i) => {
               const isOpen = open === i;

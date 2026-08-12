@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { PageHeader, DashboardSection as Section } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
-import { EmptyState } from "@/components/empty-state";
 
 export const Route = createFileRoute("/dashboard/interview")({
   component: InterviewPage,
@@ -19,9 +18,6 @@ function InterviewPage() {
       />
       <div className="grid gap-6">
         <Section eyebrow="Skills unlocked" title="After the current learning path">
-          {analysis.skillsUnlocked.length === 0 && (
-            <EmptyState hint="Skills unlocked will appear here after analysis." />
-          )}
           <ul className="grid gap-2 sm:grid-cols-2">
             {analysis.skillsUnlocked.map((s) => (
               <li key={s} className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-[13px] text-foreground/90">
@@ -34,9 +30,6 @@ function InterviewPage() {
           </ul>
         </Section>
         <Section eyebrow="Questions" title="Practice prompts">
-          {analysis.interviewQuestions.length === 0 && (
-            <EmptyState hint="Practice questions will appear here after analysis." />
-          )}
           <div className="grid gap-3">
             {analysis.interviewQuestions.map((q) => (
               <details key={q.q} className="rounded-xl border border-white/5 bg-white/[0.02] p-4">

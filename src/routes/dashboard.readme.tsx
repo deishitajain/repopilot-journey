@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Compass, FileText, X } from "lucide-react";
 import { PageHeader, DashboardSection as Section } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
-import { EmptyState } from "@/components/empty-state";
 
 export const Route = createFileRoute("/dashboard/readme")({
   component: ReadmeComparisonPage,
@@ -18,9 +17,6 @@ function ReadmeComparisonPage() {
         subtitle="A README tells you what a project is. RepoPilot tells you how it works."
       />
       <Section eyebrow="Comparison" title="README vs RepoPilot">
-        {rc.readme.length === 0 && rc.repopilot.length === 0 && (
-          <EmptyState hint="The README comparison will appear here after analysis." />
-        )}
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-2xl border border-white/5 bg-white/[0.02] p-5">
             <div className="flex items-center gap-2">

@@ -3,7 +3,6 @@ import { ArrowUpRight, Clock, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
-import { EmptyState } from "@/components/empty-state";
 
 export const Route = createFileRoute("/dashboard/learning-path")({
   component: LearningPathPage,
@@ -19,7 +18,7 @@ function LearningPathPage() {
       <PageHeader
         eyebrow="Learning Path"
         title="Your reading order"
-        subtitle="Curated files, ordered so each one makes the next one obvious."
+        subtitle="Seven curated files, chosen so each one makes the next one obvious."
       />
 
       <div className="mb-8 rounded-2xl surface-elevated p-6">
@@ -72,9 +71,6 @@ function LearningPathPage() {
         </div>
       </div>
 
-      {STEPS.length === 0 && (
-        <EmptyState hint="Your learning journey will appear here after analysis." />
-      )}
       <div className="grid gap-3">
         {STEPS.map((s) => (
           <div

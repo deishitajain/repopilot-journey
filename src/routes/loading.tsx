@@ -36,9 +36,9 @@ function LoadingPage() {
 
   // Kick off the (soon-to-be-webhook) analysis fetch exactly once.
   useEffect(() => {
-    if (started.current || !repo) return;
+    if (started.current) return;
     started.current = true;
-    void fetchAnalysis(repo);
+    void fetchAnalysis(repo ?? "https://github.com/facebook/react");
   }, [fetchAnalysis, repo]);
 
   // Animate the checklist while the fetch is in flight. When the analysis
@@ -77,16 +77,12 @@ function LoadingPage() {
     stages: step >= 6 ? targets.stages : 0,
   };
 
-  if (!repo || error) {
+  if (error) {
     return (
       <div className="relative min-h-screen bg-background text-foreground">
         <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-6 text-center">
-          <p className="text-xs uppercase tracking-[0.22em] text-destructive">
-            {repo ? "Analysis failed" : "No repository provided"}
-          </p>
-          <p className="mt-3 text-sm text-muted-foreground">
-            {repo ? error : "Paste a GitHub repository to begin."}
-          </p>
+          <p className="text-xs uppercase tracking-[0.22em] text-destructive">Analysis failed</p>
+          <p className="mt-3 text-sm text-muted-foreground">{error}</p>
         </div>
       </div>
     );
@@ -109,7 +105,7 @@ function LoadingPage() {
           <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
             Reading{" "}
             <span className="mt-1 block break-all font-mono text-[0.7em] text-cyan sm:mt-1.5 sm:text-[0.75em]">
-              {repo?.replace(/^https?:\/\//, "") ?? "—"}
+              {repo?.replace(/^https?:\/\//, "") ?? "github.com/facebook/react"}
             </span>
           </h1>
           <p className="mt-3 max-w-lg text-sm text-muted-foreground">

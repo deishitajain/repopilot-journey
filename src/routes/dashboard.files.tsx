@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EyeOff, FileCode } from "lucide-react";
 import { PageHeader, DashboardSection as Section } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
-import { EmptyState } from "@/components/empty-state";
 
 export const Route = createFileRoute("/dashboard/files")({
   component: FilesPage,
@@ -19,9 +18,6 @@ function FilesPage() {
       />
       <div className="grid gap-6">
         <Section eyebrow="Entry points" title="Where execution begins — and why">
-          {analysis.entryPoints.length === 0 && (
-            <EmptyState hint="Entry points will appear here after analysis." />
-          )}
           <div className="grid gap-2">
             {analysis.entryPoints.map((e) => (
               <div
@@ -36,9 +32,6 @@ function FilesPage() {
         </Section>
 
         <Section eyebrow="Important files" title="Ranked by architectural weight">
-          {analysis.importantFiles.length === 0 && (
-            <EmptyState hint="Important files will appear here after analysis." />
-          )}
           <div className="grid gap-2">
             {analysis.importantFiles.map((f) => (
               <div key={f.path} className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
@@ -57,9 +50,6 @@ function FilesPage() {
         </Section>
 
         <Section eyebrow="Ignore for now" title="Paths that will only slow you down">
-          {analysis.ignoreForNow.length === 0 && (
-            <EmptyState hint="Paths to skip will appear here after analysis." />
-          )}
           <div className="grid gap-2">
             {analysis.ignoreForNow.map((i) => (
               <div

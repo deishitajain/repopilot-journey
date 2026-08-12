@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Compass, Layers, Network, PlayCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAnalysis } from "@/lib/analysis-context";
-import { EmptyState } from "@/components/empty-state";
 import type { RepoPilotAnalysis } from "@/lib/types";
 
 export const Route = createFileRoute("/dashboard/")({
@@ -11,8 +10,7 @@ export const Route = createFileRoute("/dashboard/")({
 
 function OverviewPage() {
   const analysis = useAnalysis();
-  const { owner, name } = analysis.repository;
-  const title = owner && name ? `${owner} / ${name}` : "No repository analysed yet";
+  const title = `${analysis.repository.owner} / ${analysis.repository.name}`;
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10 md:px-10 md:py-14">
@@ -42,13 +40,9 @@ function RepositorySummary({ analysis }: { analysis: RepoPilotAnalysis }) {
       eyebrow="Repository summary"
       title="What this system exists to do"
     >
-      {analysis.purpose.summary ? (
-        <p className="max-w-3xl text-[15px] leading-relaxed text-foreground/85">
-          {analysis.purpose.summary}
-        </p>
-      ) : (
-        <EmptyState hint="A system summary will appear here after analysis." />
-      )}
+      <p className="max-w-3xl text-[15px] leading-relaxed text-foreground/85">
+        {analysis.purpose.summary}
+      </p>
       <ul className="mt-5 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
         {analysis.purpose.bullets.map((b) => (
           <li key={b} className="flex items-start gap-2">
@@ -73,12 +67,6 @@ function QuickMetrics({ analysis }: { analysis: RepoPilotAnalysis }) {
   ];
   return (
     <Section eyebrow="Quick metrics" title="At a glance">
-      {items.every((i) => i.value === "—") ? (
-        <EmptyState
-          title="Repository metrics will appear after analysis."
-          hint="Paste a GitHub repository to begin."
-        />
-      ) : (
       <div className="grid gap-y-4 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((i) => (
           <div key={i.label}>
@@ -87,7 +75,6 @@ function QuickMetrics({ analysis }: { analysis: RepoPilotAnalysis }) {
           </div>
         ))}
       </div>
-      )}
       <div className="mt-6 flex flex-wrap gap-2">
         <Button asChild variant="subtle" size="sm">
           <Link to="/dashboard/fingerprint">
@@ -106,12 +93,9 @@ function StartHereCard({ analysis }: { analysis: RepoPilotAnalysis }) {
   return (
     <Section
       eyebrow="Start here"
-      title={minutes > 0 ? `If you have ${minutes} minutes` : "Your first 30 minutes"}
+      title={`If you have ${minutes} minutes`}
       hint="The shortest path to a useful mental model"
     >
-      {steps.length === 0 && (
-        <EmptyState hint="A shortest-path reading plan will appear here after analysis." />
-      )}
       <ol className="grid gap-2">
         {steps.map((step, i) => (
           <li
@@ -148,7 +132,7 @@ function ContinueLearning({ analysis }: { analysis: RepoPilotAnalysis }) {
   const upcoming = analysis.learningJourney
     .filter((s) => !s.done && s.n !== next?.n)
     .slice(0, 2);
-
+  if (!next) return null;
   return (
     <Section
       eyebrow="Continue learning"
@@ -162,9 +146,6 @@ function ContinueLearning({ analysis }: { analysis: RepoPilotAnalysis }) {
         </Link>
       }
     >
-      {!next ? (
-        <EmptyState hint="Your learning journey will appear here after analysis." />
-      ) : (
       <div className="grid items-center gap-6 rounded-2xl border border-cyan/15 bg-cyan/[0.03] p-5 md:grid-cols-[auto_1fr_auto]">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan/30 bg-cyan/[0.05] font-mono text-sm text-cyan">
           {next.n}
@@ -188,9 +169,7 @@ function ContinueLearning({ analysis }: { analysis: RepoPilotAnalysis }) {
         </Button>
       </div>
 
-      )}
-
-      {next && upcoming.length > 0 && (
+      {upcoming.length > 0 && (
         <div className="mt-4 grid gap-2">
           {upcoming.map((s) => (
             <div
@@ -224,9 +203,6 @@ function ArchitecturePreview({ analysis }: { analysis: RepoPilotAnalysis }) {
         </Link>
       }
     >
-      {analysis.architecture.length === 0 && (
-        <EmptyState hint="Architecture will appear here after analysis." />
-      )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {analysis.architecture.slice(0, 6).map((a) => (
           <div

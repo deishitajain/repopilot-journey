@@ -4,7 +4,6 @@ import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
-import { EmptyState } from "@/components/empty-state";
 
 const ICONS: Record<string, LucideIcon> = {
   markdown: FileText,
@@ -28,9 +27,6 @@ function ExportsPage() {
         title="Take your journey with you."
         subtitle="Every learning path is portable — send it to the tool your team already lives in."
       />
-      {EXPORTS.length === 0 && (
-        <EmptyState hint="Export formats will appear here once a repository has been analysed." />
-      )}
       <div className="grid gap-4 sm:grid-cols-2">
         {EXPORTS.map((e) => (
           <div key={e.name} className="group rounded-2xl surface-elevated p-6 transition-transform hover:-translate-y-0.5">

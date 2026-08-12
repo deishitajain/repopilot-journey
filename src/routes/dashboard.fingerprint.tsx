@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { GitBranch, Radio } from "lucide-react";
 import { PageHeader, DashboardSection as Section } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
-import { EmptyState } from "@/components/empty-state";
 
 export const Route = createFileRoute("/dashboard/fingerprint")({
   component: FingerprintPage,
@@ -23,13 +22,10 @@ function FingerprintPage() {
         title="At a glance"
         right={
           <div className="hidden items-center gap-2 text-[11px] text-muted-foreground sm:flex">
-            <GitBranch className="h-3.5 w-3.5" /> {analysis.repository.branch || "—"}
+            <GitBranch className="h-3.5 w-3.5" /> {analysis.repository.branch}
           </div>
         }
       >
-        {fp.fields.length === 0 && (
-          <EmptyState title="Repository metrics will appear after analysis." hint="Paste a GitHub repository to begin." />
-        )}
         <div className="grid gap-y-4 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {fp.fields.map((f) => (
             <div key={f.label}>
