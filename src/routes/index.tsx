@@ -14,6 +14,7 @@ import { AuroraBackground } from "@/components/aurora-background";
 import { SiteNavbar } from "@/components/site-navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
+import { parseRepoUrl, DEFAULT_REPO_URL } from "@/lib/repo-url";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
@@ -36,11 +37,33 @@ function LandingPage() {
 function Hero() {
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const lastSubmit = useRef(0);
+  const SUBMIT_COOLDOWN_MS = 2000;
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const repo = url.trim() || "https://github.com/facebook/react";
-    navigate({ to: "/loading", search: { repo } });
+    // Client-side throttle: prevents accidental/scripted request floods.
+    const now = Date.now();
+    if (now - lastSubmit.current < SUBMIT_COOLDOWN_MS) {
+      setError("Please wait a moment before trying again.");
+      return;
+    }
+    const input = url.trim();
+    if (!input) {
+      lastSubmit.current = now;
+      setError(null);
+      navigate({ to: "/loading", search: { repo: DEFAULT_REPO_URL } });
+      return;
+    }
+    const parsed = parseRepoUrl(input);
+    if (!parsed.ok) {
+      setError(parsed.error);
+      return;
+    }
+    lastSubmit.current = now;
+    setError(null);
+    navigate({ to: "/loading", search: { repo: parsed.url } });
   };
 
   return (
@@ -94,7 +117,16 @@ function Hero() {
               <input
                 type="url"
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  if (error) setError(null);
+                }}
+                maxLength={300}
+                spellCheck={false}
+                autoComplete="off"
+                inputMode="url"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "repo-url-error" : undefined}
                 placeholder="https://github.com/facebook/react"
                 className="h-12 w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
               />
@@ -104,6 +136,11 @@ function Hero() {
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
+          {error && (
+            <p id="repo-url-error" role="alert" className="mt-3 text-xs text-destructive">
+              {error}
+            </p>
+          )}
           <p className="mt-3 text-xs text-muted-foreground">
             Supports public GitHub repositories. No account required.
           </p>
