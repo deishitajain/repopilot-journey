@@ -31,6 +31,9 @@ export function SiteFooter() {
               <a
                 key={label}
                 href={href}
+                {...(href.startsWith("http")
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
                 className="text-muted-foreground transition-colors hover:text-foreground"
               >
                 {label}
