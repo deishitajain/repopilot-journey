@@ -5,7 +5,7 @@ export function Header({ children }: { children?: ReactNode }) {
   return (
     <header className="top wrap">
       <Link to="/" className="logo">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
           <path d="M10 3v26M10 16h7a5 5 0 0 1 5 5v8" />
           <circle cx="10" cy="16" r="4.5" />
         </svg>
