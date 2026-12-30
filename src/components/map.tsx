@@ -42,7 +42,7 @@ export function Map() {
   return (
     <div className="map">
       <div className="map-scroll" tabIndex={0} role="group" aria-label="Map of files">
-        <svg viewBox={box.join(" ")} style={{ minWidth: box[2]! * 0.8, maxWidth: box[2]! * 1.15 }}>
+        <svg viewBox={box.join(" ")} style={{ minWidth: box[2]! * 0.76, maxWidth: box[2]! * 1.15 }}>
           {edges.map((e) => (
             <path key={e.id} d={path(e.source, e.target)} className={lit(e) ? "lit" : undefined} />
           ))}
