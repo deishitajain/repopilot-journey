@@ -9,12 +9,20 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@babel/parser": "^8.1.9",
     "@fontsource-variable/overpass": "^5.2.0",
     "@fontsource-variable/overpass-mono": "^5.2.0",
+    "@lezer/common": "^1.5.7",
+    "@lezer/cpp": "^1.1.6",
+    "@lezer/go": "^1.0.3",
+    "@lezer/java": "^1.2.4",
+    "@lezer/php": "^1.0.6",
+    "@lezer/python": "^1.1.22",
+    "@lezer/rust": "^1.0.3",
     "@tanstack/react-router": "^1.170.16",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
@@ -35,6 +43,7 @@
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "^8.0.16"
+    "vite": "^8.0.16",
+    "vitest": "^5.1.2"
   }
 }

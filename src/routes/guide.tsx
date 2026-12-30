@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Checks } from "@/components/checks";
+import { Lookup } from "@/components/lookup";
 import { Map } from "@/components/map";
 import { NeedsGuide } from "@/components/needs-guide";
 import { Footer, Header } from "@/components/page";
@@ -37,6 +38,7 @@ const SECTIONS = [
   ["works", "How it works"],
   ["actions", "What happens when"],
   ["route", "The route"],
+  ["lookup", "Look up"],
   ["map", "Map"],
   ["folders", "Folders"],
   ["names", "Names"],
@@ -55,6 +57,7 @@ function Guide() {
       (id !== "enter" || a.entry) &&
       (id !== "works" || a.works.length) &&
       (id !== "actions" || a.traces.length) &&
+      (id !== "lookup" || a.names.length) &&
       (id !== "explain" || a.interview.length),
   );
   return (
@@ -159,6 +162,14 @@ function Guide() {
           </section>
         )}
         <RouteSection />
+        {a.names.length > 0 && (
+          <section id="lookup" className="shade">
+            <div className="wrap">
+              <h2>Look up a name</h2>
+              <Lookup />
+            </div>
+          </section>
+        )}
         <section id="map" className="wrap">
           <h2>Map</h2>
           <p className="intro">
@@ -176,7 +187,7 @@ function Guide() {
                 <li key={m.path}>
                   <code>{m.path}</code>
                   <p>
-                    {m.role}, {m.files} {m.files === 1 ? "file" : "files"}. {m.detail}
+                    <Say>{`${m.role}, ${m.files} ${m.files === 1 ? "file" : "files"}. ${m.detail}`}</Say>
                   </p>
                 </li>
               ))}

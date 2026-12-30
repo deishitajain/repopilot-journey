@@ -20,7 +20,7 @@ import {
 import { ANALYSIS_VERSION } from "./types";
 import type { RepoMeta, TreeFile } from "./github";
 import { languagesOf, teacher } from "./ideas";
-import { fewFiles, howItWorks, insideOf, pieceRoute, traces } from "./inside";
+import { fewFiles, howItWorks, insideOf, namesOf, pieceRoute, roleInWords, traces } from "./inside";
 import { readParts } from "./parts";
 import { checkChoice, checkOrder } from "./check";
 import { readJson } from "./json";
@@ -80,9 +80,17 @@ const IGNORE: [RegExp, string][] = [
     /\.min\.(js|css)$|\.d\.ts$|(\.|_)(generated|gen|pb)\.[a-z0-9.]+$|_pb2(_grpc)?\.py$/,
     "Produced by a tool, not written by hand.",
   ],
+  [
+    /(^|\/)(serviceWorker|registerServiceWorker|reportWebVitals|setupTests)\.[jt]sx?$/,
+    "Came with the project template. Most projects never touch it.",
+  ],
   [/(^|\/)(locales?|i18n|translations?)\//i, "Translated text."],
 ];
-export const ignoreReason = (path: string) => IGNORE.find(([pattern]) => pattern.test(path))?.[1];
+export const ignoreReason = (path: string) => {
+  // Java folders are package names, so `org/example/samples` doesn't mean samples.
+  const plain = path.replace(/^(.*?\bsrc\/main\/(?:java|kotlin|scala)\/).*\//, "$1");
+  return IGNORE.find(([pattern]) => pattern.test(plain))?.[1];
+};
 
 // The first version of RepoPilot scored files by name. The same idea decides
 // what to read when there are no imports left to follow.
@@ -95,7 +103,7 @@ const NAME_SCORES: [RegExp, number][] = [
   [/(^|\/)(utils?|helpers?|constants?|types?)(\/|\.)/i, 2],
   [/(^|\/)(scripts?|tools?|bin|ci|config)\//i, -14],
   [/(\.config\.|rc\.)[a-z]+$|(^|\/)(setup|gulpfile|gruntfile|build)\.[a-z]+$/i, -30],
-  [/\.(html|css|sql|sh)$/i, -20],
+  [/\.(html|css|sql|sh)$/i, -40],
 ];
 export function rank(path: string): number {
   let score = 30 - path.split("/").length * 4;
@@ -156,11 +164,11 @@ export function findEntries(
 
   const rules: [RegExp, string][] = [
     [
-      /^((apps?|packages)\/[^/]+\/)?(src\/)?(main|index)\.(tsx|jsx|ts|js|mjs|vue)$/,
+      /^((apps?|packages)\/[^/]+\/|(frontend|client|web|ui)\/)?(src\/)?(main|index)\.(tsx|jsx|ts|js|mjs|vue)$/,
       "The usual starting file for this kind of project.",
     ],
     [
-      /^((apps?|packages)\/[^/]+\/)?(src\/)?(server|app|cli|start)\.(tsx|jsx|ts|js|mjs)$/,
+      /^((apps?|packages)\/[^/]+\/|(backend|server|api)\/)?(src\/)?(server|app|cli|start|index)\.(tsx|jsx|ts|js|mjs)$/,
       "Named as the file that starts the application.",
     ],
     [
@@ -186,7 +194,11 @@ export function findEntries(
       "Defines what other code receives when it imports this package.",
     ],
     [/^(cmd\/[^/]+\/)?main\.go$/, "Holds the main function, where a Go program starts."],
-    [/^((crates|src|packages)\/[^/]+\/)?(src\/)?(main|lib)\.rs$/, "The root of a Rust crate."],
+    [
+      /^((crates|src|packages)\/[^/]+\/)?(src\/)?main\.rs$/,
+      "Holds the main function, where a Rust program starts.",
+    ],
+    [/^((crates|src|packages)\/[^/]+\/)?(src\/)?lib\.rs$/, "The root of a Rust library."],
     [/(Application|Main|App)\.(java|kt|scala)$/, "Named as the class that starts the application."],
   ];
   for (const [pattern, why] of rules)
@@ -273,7 +285,7 @@ const list = (items: string[], max = 3) => {
 };
 /** A short name that is still clear when many files are called index. */
 export const shortName = (path: string) =>
-  /^(index|mod|main|app|lib|__init__|page|layout|route|types|utils)\.[a-z]+$/i.test(
+  /^(index|mod|main|app|lib|__init__|page|layout|route|routes|types|utils|views|models|urls|forms|errors|schema|service|controller|handler)\.[a-z]+$/i.test(
     baseName(path),
   ) && path.includes("/")
     ? path
@@ -341,12 +353,45 @@ export function analyze(input: Input): RepoPilotAnalysis {
     }
   }
 
+  const program = readParts(new Map([...info.values()].map((f) => [f.path, f.text])));
+  const holds = (path: string) => [...program.parts.values()].filter((p) => p.file === path);
+  const work = new Map(
+    [...info.keys()].map((path) => [
+      path,
+      holds(path).reduce((n, p) => n + (p.kind === "class" ? 0 : p.steps.length), 0),
+    ]),
+  );
+  const answers = new Map<string, number>();
+  for (const a of program.addresses) {
+    const file = program.parts.get(a.runs)!.file;
+    answers.set(file, (answers.get(file) ?? 0) + 1);
+  }
+
   const isEntry = (p: string) => distance.get(p) === 0;
   // Each part of a file's score, in words, so the guide can show its working.
   const evidenceFor = (f: FileInfo): Evidence[] => {
     const steps = distance.get(f.path);
     return [
-      { label: `Used by ${plural(f.usedBy.length, "file")}`, points: f.usedBy.length * 7 },
+      {
+        label: `Used by ${plural(f.usedBy.length, "file")}`,
+        points: Math.min(f.usedBy.length, 8) * 5,
+      },
+      {
+        label: `${plural(work.get(f.path)!, "step")} of work inside`,
+        points: Math.min(work.get(f.path)!, 60) / 3,
+      },
+      {
+        label: `Answers ${answers.get(f.path)} of the site's addresses`,
+        points: answers.has(f.path) ? 12 + Math.min(answers.get(f.path)!, 8) : 0,
+      },
+      {
+        label: "Little happens inside",
+        points: work.get(f.path)! < 2 && !holds(f.path).some((p) => p.table) ? -12 : 0,
+      },
+      {
+        label: "Describes what is stored",
+        points: holds(f.path).some((p) => p.table) ? 12 : 0,
+      },
       {
         label: `Brings together ${plural(f.imports.length, "file")}`,
         points: Math.min(f.imports.length, 8) * 2,
@@ -385,9 +430,9 @@ export function analyze(input: Input): RepoPilotAnalysis {
   // A README with only a title teaches nothing.
   const readmeWords = readme ? (contents.get(readme) ?? "").split(/\s+/).filter(Boolean).length : 0;
   // The way in has to lead somewhere, so what it uses most comes too.
-  const firstUse = byWeight.find(
-    (f) => start?.imports.includes(f.path) && languageOf(f.path) !== "style",
-  );
+  const firstUse = byWeight
+    .slice(0, 16)
+    .find((f) => start?.imports.includes(f.path) && languageOf(f.path) !== "style");
   if (firstUse) chosen.add(firstUse.path);
   for (const file of byWeight) {
     if (chosen.size >= JOURNEY) break;
@@ -418,7 +463,6 @@ export function analyze(input: Input): RepoPilotAnalysis {
   }
 
   /* Inside the files. */
-  const program = readParts(new Map([...info.values()].map((f) => [f.path, f.text])));
   const small = fewFiles(program, contents);
   const teach = teacher();
   const onPage = small && [...program.parts.values()].some((p) => p.kind === "page");
@@ -430,6 +474,8 @@ export function analyze(input: Input): RepoPilotAnalysis {
 
   const describe = (f: FileInfo): string => {
     if (f.about) return f.about;
+    const role = roleInWords(f.path, program);
+    if (role) return role;
     const parts: string[] = [];
     if (f.exports.length) parts.push(`Defines ${list(f.exports)}.`);
     if (f.imports.length) parts.push(`Brings together ${list(f.imports.map(shortName))}.`);
@@ -702,7 +748,7 @@ export function analyze(input: Input): RepoPilotAnalysis {
       .filter((t, i, all) => all.findIndex((o) => o.definition === t.definition) === i)
       .slice(0, 6),
   ];
-  const flows = traces(program);
+  const flows = traces(program, start?.path);
   const spread = pieces
     ? [...program.parts.values()]
         .filter((p) => p.kind === "function" && p.usedBy.length > 1)
@@ -834,6 +880,7 @@ export function analyze(input: Input): RepoPilotAnalysis {
       .slice(0, 10)
       .map(([path, { why }]) => ({ path, why })),
     dependencies,
+    names: namesOf(program),
     concepts,
     glossary,
     interview,
@@ -977,7 +1024,14 @@ function readmeIntro(text: string, name: string, anything: boolean): string | un
       .replace(/[*_`]+/g, "")
       .replace(/\s+/g, " ")
       .trim();
-    if (clean.split(" ").length >= 8 && /[.!?:]$/.test(clean)) paragraphs.push(clean);
+    if (
+      clean.split(" ").length >= 8 &&
+      /[.!?:]$/.test(clean) &&
+      !/\blicen[cs]ed?\b|^(click|see|run|install|to|first|make sure|clone|open|please|note)\b/i.test(
+        clean,
+      )
+    )
+      paragraphs.push(clean);
   }
   const plainName = name.toLowerCase().replace(/[-_.]/g, " ");
   const opens = (p: string) =>

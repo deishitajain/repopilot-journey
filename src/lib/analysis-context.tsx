@@ -12,8 +12,7 @@ import type { Stage } from "./github";
 import { ANALYSIS_VERSION } from "./types";
 import type { FileCounts, RepoPilotAnalysis } from "./types";
 
-// The latest guide and all progress stay in this browser. Nothing is sent to
-// a server.
+// The latest guide and all progress stay in this browser.
 const GUIDE = "repopilot:guide";
 const PROGRESS = "repopilot:progress:";
 

@@ -1,9 +1,10 @@
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath, URL } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [tanstackRouter({ target: "react" }), react()],
+  test: { include: ["tests/**/*.test.ts"] },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 });

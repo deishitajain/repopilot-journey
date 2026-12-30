@@ -31,6 +31,7 @@ const EXTENSIONS: Record<string, [Language, string]> = {
   cc: ["other", "C++"],
   cpp: ["other", "C++"],
   hpp: ["other", "C++"],
+  ino: ["other", "C++"],
   ex: ["other", "Elixir"],
   exs: ["other", "Elixir"],
   lua: ["other", "Lua"],
@@ -238,7 +239,12 @@ function tidyComment(raw: string): string | undefined {
     if (/^[-=*_#~]{3,}$/.test(t)) continue;
     paragraph.push(t.replace(/^@(fileoverview|description)\s*/, ""));
   }
-  const text = paragraph.join(" ").replace(/\s+/g, " ").trim();
+  const text = paragraph
+    .join(" ")
+    .replace(/\{@\w+\s+([^}]*)\}/g, "$1")
+    .replace(/<\/?[a-z]+\d?\b[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (text.split(" ").length < 4 || /[{};]\s*$/.test(text)) return undefined;
   return text.length > 320 ? `${text.slice(0, 317).replace(/\s+\S*$/, "")}…` : text;
 }

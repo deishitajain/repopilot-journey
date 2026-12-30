@@ -4,7 +4,9 @@
 
 import { parse, type ParserPlugin } from "@babel/parser";
 import { baseName, importsOf, languageOf, openingComment, resolveImport } from "./languages";
-import { mark, test as inWords, unmark } from "./words";
+import { complaint, phrase, type Call } from "./phrases";
+import { mark, purpose, test as inWords, unmark } from "./words";
+import { classSteps } from "./tell";
 import { clip, emptyPart, touch, under, type Part, type Program, type Region } from "./parts";
 
 // Babel's node types are a large union. The code below checks `type` before it
@@ -79,11 +81,14 @@ export function readScripts(files: [string, string][], program: Program) {
   const perFile = new Map<string, Map<string, Part>>();
   for (const u of units) perFile.set(u.file, new Map([...(perFile.get(u.file) ?? []), ...u.own]));
 
-  const scopes = units.map((u) => {
+  /** Where `userService` in `userService.login()` comes from. */
+  const modules = units.map(() => new Map<string, string>());
+  const scopes = units.map((u, i) => {
     const scope = new Map([...(u.shared ? globals : []), ...u.own]);
     for (const ref of importsOf(u.file, u.text))
       for (const target of resolveImport(u.file, ref, project))
         for (const name of ref.names) {
+          modules[i]!.set(name, target);
           const there = perFile.get(target);
           // A default import can be renamed, so fall back to the main piece of the file.
           const part =
@@ -109,7 +114,7 @@ export function readScripts(files: [string, string][], program: Program) {
 
   units.forEach((u, i) => {
     for (const [part, node] of u.nodes)
-      new Reader(u, scopes[i]!, program, storing).read(part, node);
+      new Reader(u, scopes[i]!, program, storing, modules[i]!).read(part, node);
   });
   linkPage(units, scopes, globals, program);
   for (const part of program.parts.values())
@@ -197,18 +202,50 @@ function collect({ file, text, shared }: Script, program: Program): Unit | undef
       if (part) part.params = s.params.flatMap(namesIn);
     } else if (s.type === "ClassDeclaration") {
       const name = s.id?.name ?? baseName(file).replace(/\.\w+$/, "");
-      make(name, "class", outer, s);
-      if (s.loc.end.line - s.loc.start.line > 60)
-        for (const m of s.body.body)
-          if (
-            /Method$/.test(m.type) &&
-            m.body &&
-            m.loc.end.line - m.loc.start.line > 6 &&
-            m.key.name
-          ) {
-            const part = make(`${name}.${m.key.name}`, "function", m, m);
-            if (part) part.params = m.params.flatMap(namesIn);
-          }
+      const whole = make(name, "class", outer, s);
+      if (whole) {
+        whole.fields = [
+          ...new Set<string>(
+            s.body.body.flatMap((m: Node) =>
+              m.type === "ClassProperty" && !functionIn(m.value) && m.key.name
+                ? [m.key.name]
+                : m.kind === "constructor"
+                  ? m.body.body
+                      .map((x: Node) => x.expression?.left)
+                      .filter((l: Node) => l?.object?.type === "ThisExpression")
+                      .map((l: Node) => l.property.name)
+                  : [],
+            ),
+          ),
+        ];
+        whole.steps = describe(
+          name,
+          whole.fields,
+          [],
+          s.superClass?.name ?? s.superClass?.property?.name,
+        );
+      }
+      for (const m of s.body.body)
+        if (
+          /Method$/.test(m.type) &&
+          m.body &&
+          m.loc.end.line - m.loc.start.line > 1 &&
+          m.key.name
+        ) {
+          const part = make(`${name}.${m.key.name}`, "function", m, m);
+          if (part) part.params = m.params.flatMap(namesIn);
+        }
+    } else if (
+      s.type === "TSInterfaceDeclaration" ||
+      (s.type === "TSTypeAliasDeclaration" && s.typeAnnotation.type === "TSTypeLiteral")
+    ) {
+      const members = s.body?.body ?? s.typeAnnotation.members;
+      const fields = members.map((m: Node) => m.key?.name).filter(Boolean);
+      const part = fields.length > 1 && make(s.id.name, "class", outer, undefined);
+      if (part) {
+        part.fields = fields;
+        part.steps = describe(s.id.name, fields, []);
+      }
     } else if (s.type === "VariableDeclaration") {
       const one = s.declarations.length === 1 ? s.declarations[0] : undefined;
       const fn = one && functionIn(one.init);
@@ -216,6 +253,20 @@ function collect({ file, text, shared }: Script, program: Program): Unit | undef
         const part = make(one.id.name, kindOf(one.id.name, fn), outer, fn);
         if (part) part.params = fn.params.flatMap(namesIn);
       } else if (s.kind === "const" && one?.id.type === "Identifier") {
+        const schema =
+          /^(New|Call)Expression$/.test(one.init?.type) &&
+          (one.init.callee.property?.name ?? one.init.callee.name) === "Schema"
+            ? objectKeys(one.init.arguments[0])
+            : [];
+        if (schema.length) {
+          const part = make(one.id.name, "class", outer, undefined);
+          if (part) {
+            part.fields = schema;
+            part.table = true;
+            part.steps = describe(one.id.name, schema, ["table"]);
+          }
+          continue;
+        }
         const shape = shapeOf(one.init);
         const part = make(one.id.name, "data", outer, one.init);
         if (part) part.shape = shape;
@@ -236,7 +287,22 @@ function collect({ file, text, shared }: Script, program: Program): Unit | undef
     } else if (
       /^(ExpressionStatement|IfStatement|ForStatement|ForOfStatement|TryStatement)$/.test(s.type)
     ) {
-      if (!(s.expression?.type === "StringLiteral")) start.push(s);
+      const route = routeIn(s.expression);
+      if (route) {
+        // `app.get("/users", (req, res) => …)` is the code behind one address.
+        const label = `${route.method.toUpperCase()} ${route.path}`;
+        const part = make(label, "function", outer, route.fn);
+        if (part) {
+          part.params = route.fn.params.flatMap(namesIn);
+          unit.own.delete(label);
+          program.addresses.push({ file, method: route.method, path: route.path, runs: part.id });
+        }
+      } else if (
+        s.expression?.type !== "StringLiteral" &&
+        // A list of what other files may use does nothing by itself.
+        s.expression?.left?.property?.name !== "exports"
+      )
+        start.push(s);
     }
   }
   if (state.length) {
@@ -310,6 +376,30 @@ const functionIn = (init: Node): Node => {
       .find(Boolean);
   if (/^TS(As|Satisfies)Expression$/.test(init.type)) return functionIn(init.expression);
   return undefined;
+};
+const describe = (name: string, fields: string[], notes: string[], base?: string) =>
+  classSteps({
+    name,
+    kind: "class",
+    from: 0,
+    to: 0,
+    bases: base ? [base] : [],
+    notes,
+    params: [],
+    fields: fields.map((f) => ({ name: f })),
+    body: [],
+  });
+/** An address answered by a function written on the spot. */
+const routeIn = (e: Node): { method: string; path: string; fn: Node } | undefined => {
+  if (e?.type !== "CallExpression" || e.arguments.length < 2) return undefined;
+  const method = e.callee.property?.name;
+  const path = e.arguments[0];
+  if (!/^(get|post|put|delete|patch)$/.test(method ?? "") || path.type !== "StringLiteral")
+    return undefined;
+  const fn = functionIn(e.arguments.at(-1));
+  return fn && (path.value === "" || /^[/*]/.test(path.value))
+    ? { method, path: path.value, fn }
+    : undefined;
 };
 const isRequire = (init: Node) => init?.type === "CallExpression" && init.callee.name === "require";
 
@@ -393,6 +483,7 @@ class Reader {
     private scope: Map<string, Part>,
     private program: Program,
     private storing: Set<string>,
+    private modules: Map<string, string>,
   ) {}
 
   read(part: Part, node: Node) {
@@ -425,6 +516,12 @@ class Reader {
           return;
         const target = known(n.name);
         if (target) uses.add(target.id);
+      }
+      if (n.type === "MemberExpression" && this.modules.has(n.object.name)) {
+        const there = this.program.parts.get(
+          `${this.modules.get(n.object.name)}#${n.property.name}`,
+        );
+        if (there) uses.add(there.id);
       }
       if (n.type === "MemberExpression" && n.object.type === "ThisExpression") {
         const method = this.program.parts.get(
@@ -461,13 +558,7 @@ class Reader {
     });
     part.uses = [...uses];
     if (part.kind === "data") return;
-    if (part.kind === "class") {
-      const methods = node.body.body
-        .filter((m: Node) => /Method$/.test(m.type) && m.key.name && m.kind !== "constructor")
-        .map((m: Node) => `\`${m.key.name}\``);
-      if (methods.length) part.steps = [`Offers ${sentence(methods, 8)}.`];
-      return;
-    }
+    if (part.kind === "class") return;
     const block =
       node.type === "BlockStatement"
         ? node.body
@@ -492,11 +583,19 @@ class Reader {
       this.part.changes.push(target.kind === "state" ? `${target.id}.${name}` : target.id);
   }
 
-  private code(n: Node, max = 64) {
+  private code(n: Node, max = 64): string {
+    if (n.type === "AwaitExpression") return this.code(n.argument, max);
     return `\`${clip(
       this.unit.text.slice(n.start, n.end).replace(/\s+/g, " ").replace(/`/g, "'").trim(),
       max,
     )}\``;
+  }
+  /** A value in words where there are words for it. */
+  private plain(n: Node) {
+    if (n.type === "StringLiteral" && !n.value) return "empty text";
+    if (n.type === "ArrayExpression" && !n.elements.length) return "an empty list";
+    if (n.type === "NullLiteral") return "nothing";
+    return this.code(n, 48);
   }
   /** The text of a literal, or of a constant that holds one. */
   private constant(n: Node): string | undefined {
@@ -519,6 +618,32 @@ class Reader {
       : "an address worked out as it runs";
   }
 
+  /** A call as the book of phrases wants it. */
+  private asCall(n: Node): Call {
+    const text = this.unit.text.slice(n.start, n.end);
+    const made = n.type === "NewExpression";
+    const callee = this.unit.text.slice(n.callee.start, n.callee.end).replace(/\s+/g, "");
+    return {
+      path: made ? `new ${callee}` : callee,
+      args: n.arguments.map((a: Node) => this.unit.text.slice(a.start, a.end)),
+      text,
+    };
+  }
+  /** What a well-known call does. The project's own functions come first. */
+  private known(n: Node): string | undefined {
+    if (!/^(CallExpression|OptionalCallExpression|NewExpression)$/.test(n?.type)) return undefined;
+    const name = n.callee.name;
+    if (name && this.scope.get(name)?.kind === "function" && !this.local.has(name))
+      return undefined;
+    return phrase(this.asCall(n), "js");
+  }
+  /** Long arguments hide the point, so they are folded away. */
+  private short(n: Node) {
+    const text = this.unit.text.slice(n.start, n.end).replace(/\s+/g, " ");
+    if (text.length < 50 || n.type !== "CallExpression") return this.code(n, 60);
+    return `\`${clip(this.asCall(n).path, 46)}(…)\``;
+  }
+
   private place(id: string) {
     const region = this.program.regions.find((r) => r.elements.includes(id));
     if (!region) return `\`${id}\``;
@@ -531,19 +656,21 @@ class Reader {
     if (depth > DEPTH) return [];
     const out: string[] = [];
     let worked: string[] = [];
+    let alone: string | undefined;
     let first: Node;
     let last: Node;
     const flush = () => {
-      if (worked.length) out.push(...at([`Works out ${sentence(worked, 6)}.`], first, last));
+      if (worked.length)
+        out.push(...at([alone ?? `Works out ${sentence(worked, 6)}.`], first, last));
       worked = [];
     };
     for (const s of block) {
       if (s.type === "VariableDeclaration") {
         for (const d of s.declarations) {
           const said = this.lookup(d);
-          if (typeof said === "string") {
+          if (typeof said !== "boolean") {
             flush();
-            out.push(...at([said], s));
+            out.push(...at(typeof said === "string" ? [said] : said, s));
           } else if (said) {
             const names = namesIn(d.id).map((x) => `\`${x}\``);
             const helper = this.helper(d.init);
@@ -553,6 +680,7 @@ class Reader {
             } else {
               if (!worked.length) first = s;
               last = s;
+              alone = worked.length || names.length > 1 ? undefined : this.made(names[0]!, d.init);
               worked.push(...names);
             }
           }
@@ -564,7 +692,37 @@ class Reader {
       out.push(...at(said, s));
     }
     flush();
-    return out.filter((s, i) => unmark(s) !== unmark(out[i - 1] ?? ""));
+    return offers(out.filter((s, i) => unmark(s) !== unmark(out[i - 1] ?? "")));
+  }
+
+  /** How a value comes about, for a line that has room for only one. */
+  private made(name: string, n: Node): string | undefined {
+    if (n?.type === "AwaitExpression") return this.made(name, n.argument);
+    if (functionIn(n) === n) return `Makes a small function, ${name}.`;
+    if (n.type === "ObjectExpression") {
+      const keys = objectKeys(n).map((k) => `\`${k}\``);
+      return keys.length
+        ? `Puts together ${name}, which holds ${sentence(keys, 6)}.`
+        : `Starts ${name} empty.`;
+    }
+    if (n.type === "ArrayExpression")
+      return n.elements.length
+        ? `Makes a list, ${name}, with ${n.elements.length === 1 ? "one thing" : `${n.elements.length} things`} in it.`
+        : `Starts ${name} as an empty list.`;
+    if (n.type === "LogicalExpression" && n.operator !== "&&") {
+      const options: string[] = [];
+      const take = (x: Node) => {
+        if (x.type === "LogicalExpression" && x.operator === n.operator) {
+          take(x.left);
+          take(x.right);
+        } else options.push(this.code(x.type === "LogicalExpression" ? (x.right ?? x) : x, 44));
+      };
+      take(n);
+      if (options.length === 2)
+        return `Sets ${name} to ${options[0]}, or to ${options[1]} if that is empty.`;
+      return `Sets ${name} to the first of these that isn’t empty: ${sentence(options, 5)}.`;
+    }
+    return n.end - n.start < 90 ? `Works out ${name} as ${this.code(n, 90)}.` : undefined;
   }
 
   /** The first function of the project's own that a value is worked out with. */
@@ -584,7 +742,7 @@ class Reader {
   }
 
   /** A sentence for a variable worth its own step, true for one worth naming, or false to leave it out. */
-  private lookup(d: Node): string | boolean {
+  private lookup(d: Node): string | string[] | boolean {
     const init = d.init?.type === "AwaitExpression" ? d.init.argument : d.init;
     if (!init || elementIn(init) || this.held.has(d.id.name)) return false;
     const name = namesIn(d.id).map((x) => `\`${x}\``);
@@ -595,12 +753,36 @@ class Reader {
     if (web) {
       let host = "";
       walk(init, (n) => (host ||= n.type === "CallExpression" ? (this.address(n) ?? "") : ""));
-      return `Asks \`${host}\` for data.`;
+      return `Asks ${named(host)} for data.`;
     }
+    // `const { email, password } = req.body`
+    const sent =
+      /^(?:req|request|ctx\.request)\.(body|params|query|cookies|headers|user|file|files)(?:\.(\w+))?$/.exec(
+        this.unit.text.slice(init.start, init.end),
+      );
+    if (sent) return `Reads ${sentence(name, 6)} from ${SENT[sent[1]!]}.`;
+    if (init.type === "Identifier" && d.id.type === "ObjectPattern")
+      return `Takes ${sentence(name, 8)} out of \`${init.name}\`.`;
+    if (functionIn(init) === init) {
+      const inner = this.steps(
+        init.body.type === "BlockStatement"
+          ? init.body.body
+          : [{ type: "ExpressionStatement", expression: init.body, loc: init.body.loc }],
+        2,
+      );
+      if (inner.length) return under(`Has a helper of its own, ${name[0]}`, inner);
+    }
+    const said = this.known(init);
+    if (said && !/^(Answers|Stops)/.test(said))
+      return said.includes(name[0]!) ? `${said}.` : `${said}, as ${sentence(name, 5)}.`;
+    if (init.type === "NewExpression" && init.callee.name)
+      return `Makes a new \`${init.callee.name}\`, as ${name[0]}.`;
     if (init.type === "CallExpression") {
       const called = init.callee.name;
       if (/^use(State|Reducer)$/.test(called ?? init.callee.property?.name ?? ""))
-        return `Remembers ${name[0]}, starting as ${init.arguments[0] ? this.code(init.arguments[0], 40) : "nothing"}.`;
+        return functionIn(init.arguments[0]) === init.arguments[0] && init.arguments[0]
+          ? `Remembers ${name[0]}. Its first value is worked out once, at the start.`
+          : `Remembers ${name[0]}, starting as ${init.arguments[0] ? this.plain(init.arguments[0]) : "nothing"}.`;
       if (/^use[A-Z]/.test(called ?? "")) return `Gets ${sentence(name, 4)} from \`${called}\`.`;
       const method = init.callee.property?.name;
       const source = init.callee.object;
@@ -614,8 +796,14 @@ class Reader {
       if (source && test && method === "find")
         return `Looks up ${name[0]} in ${this.code(source, 36)}, where ${this.code(test, 80)}.`;
       if (called && this.scope.has(called) && !this.local.has(called))
-        return `Gets ${sentence(name, 4)} from ${this.code(init, 56)}.`;
+        return `Gets ${sentence(name, 4)} from ${this.short(init)}.`;
+      if (method && source) {
+        const does = purpose(method);
+        if (does) return `${does.slice(0, -1)} with ${this.short(init)}, as ${sentence(name, 4)}.`;
+      }
     }
+    if (init.type === "MemberExpression" || init.type === "OptionalMemberExpression")
+      return `Takes ${sentence(name, 6)} from ${this.code(init, 56)}.`;
     // Sums are often the heart of a program, so they are shown in full.
     if (isSum(init) || (init.type === "ConditionalExpression" && init.end - init.start < 90))
       return `Works out ${name[0]} as ${this.code(init, 110)}.`;
@@ -631,6 +819,8 @@ class Reader {
         let jsx = false;
         walk(s.argument, (n) => (jsx ||= n.type === "JSXElement"));
         if (jsx) return [this.shown(s.argument)];
+        const answer = this.answer(s.argument, depth);
+        if (answer) return answer;
         if (depth) return [`Gives back ${this.code(s.argument, 50)}.`];
         const keys = objectKeys(s.argument);
         return [
@@ -652,7 +842,11 @@ class Reader {
         if (ends)
           steps.push(
             ...at(
-              [last.argument ? `Gives back ${this.code(last.argument, 60)}.` : "Stops there."],
+              last.argument
+                ? (this.answer(last.argument, depth) ?? [
+                    `Gives back ${this.code(last.argument, 60)}.`,
+                  ])
+                : ["Stops there."],
               last,
             ),
           );
@@ -697,7 +891,9 @@ class Reader {
         ];
       }
       case "ThrowStatement":
-        return [`Stops with an error: ${this.code(s.argument, 60)}.`];
+        return [
+          `Stops with the error ${complaint(this.unit.text.slice(s.argument.start, s.argument.end))}.`,
+        ];
       case "SwitchStatement":
         return [
           `Chooses what to do from ${this.code(s.discriminant, 40)}: ${sentence(
@@ -714,6 +910,25 @@ class Reader {
       default:
         return [];
     }
+  }
+
+  /** What a function gives back, when that is more than a value. */
+  private answer(n: Node, depth: number): string[] | undefined {
+    if (n.type === "AwaitExpression") return this.answer(n.argument, depth);
+    if (n.type === "JSXElement") return [this.shown(n)];
+    if (functionIn(n) === n) return []; // The clean-up that an effect leaves behind.
+    if (n.type === "NullLiteral") return ["Gives back nothing."];
+    if (n.type === "BooleanLiteral") return [`Answers ${n.value ? "yes" : "no"}.`];
+    const said = this.known(n);
+    if (said)
+      return [
+        /^(Answers|Sends|Moves|Lets|Shows|Passes|Reports)/.test(said)
+          ? `${said}.`
+          : `${said} and gives it back.`,
+      ];
+    if (n.type === "CallExpression" && n.callee.name && this.scope.has(n.callee.name))
+      return [`Gives back the result of ${this.short(n)}.`];
+    return undefined;
   }
 
   private expression(e: Node, depth: number): string[] {
@@ -764,6 +979,15 @@ class Reader {
         right.callee.name === "setTimeout"
       )
         return this.later(right, depth);
+      const shared = /^(?:module\.)?exports(?:\.(\w+))?$/.exec(
+        this.unit.text.slice(left.start, left.end),
+      );
+      if (shared && e.operator === "=")
+        return right.type === "AssignmentExpression" || !shared[1]
+          ? []
+          : [`Offers \`${shared[1]}\` to other files.`];
+      const said = this.known(right.type === "AwaitExpression" ? right.argument : right);
+      if (said && e.operator === "=") return [`${said}, as ${this.code(left, 40)}.`];
       if (e.operator === "=") return [`Sets ${this.code(left, 40)} to ${this.code(right, 56)}.`];
       return [
         e.operator === "+="
@@ -797,9 +1021,16 @@ class Reader {
         `Copies ${e.arguments[0] ? this.code(e.arguments[0], 40) : "text"} to the clipboard.`,
       ];
     if (name === "scrollTo") return ["Scrolls the page."];
+    // Express passes a function to `listen` that only prints a line, so what it does comes first.
+    if (!this.setters.has(name)) {
+      const said = this.known(e);
+      if (said) return [`${said}.`];
+    }
     if (this.setters.has(name))
       return [
-        `Changes \`${this.setters.get(name)}\` to ${e.arguments[0] ? this.code(e.arguments[0], 50) : "nothing"}.`,
+        /Function/.test(e.arguments[0]?.type)
+          ? `Updates \`${this.setters.get(name)}\`.`
+          : `Changes \`${this.setters.get(name)}\` to ${e.arguments[0] ? this.plain(e.arguments[0]) : "nothing"}.`,
       ];
     if (this.scope.has(e.callee.name) && !this.local.has(e.callee.name))
       return [`Runs ${this.code(e, 60)}.`];
@@ -823,7 +1054,7 @@ class Reader {
       ];
     }
     const url = e.type === "CallExpression" && this.address(e);
-    if (url) return [`Asks \`${url}\` for data.`];
+    if (url) return [`Asks ${named(url)} for data.`];
     if (name === "addEventListener") {
       const id = this.elementOf(e.callee.object);
       const handler = e.arguments[1];
@@ -880,7 +1111,9 @@ class Reader {
       const root = rootOf(e.callee.object);
       if (root)
         return [
-          `${/^(push|unshift|add|set)$/.test(name) ? "Adds to" : /^(pop|shift|splice|delete|clear)$/.test(name) ? "Removes from" : "Rearranges"} \`${root}\`.`,
+          /^(push|unshift|add)$/.test(name) && e.arguments[0]
+            ? `Adds ${this.code(e.arguments[0], 50)} to \`${root}\`.`
+            : `${/^(push|unshift|add|set)$/.test(name) ? "Adds to" : /^(pop|shift|splice|delete|clear)$/.test(name) ? "Removes from" : "Rearranges"} \`${root}\`.`,
         ];
     }
     if (
@@ -910,24 +1143,65 @@ class Reader {
     return elementIn(n) ?? (n?.type === "Identifier" ? this.held.get(n.name) : undefined);
   }
 
+  /** What a piece of a screen looks like, from its markup. */
   private shown(n: Node) {
+    const parts: string[] = [];
+    const inputs: string[] = [];
+    const pages: string[] = [];
     const seen: string[] = [];
+    const attribute = (x: Node, name: string) => {
+      const value = x.attributes.find((a: Node) => a.name?.name === name)?.value;
+      return value?.value ?? value?.expression?.value;
+    };
+    const inner = (x: Node) =>
+      words(this.unit.text.slice(x.start, x.end).replace(/\{[^{}]*\}/g, " "));
     walk(n, (x) => {
-      if (
-        x.type === "JSXOpeningElement" &&
-        /^[A-Z]/.test(x.name.name ?? "") &&
-        !seen.includes(x.name.name)
+      if (x.type !== "JSXElement") return;
+      const open = x.openingElement;
+      const name = open.name.name ?? open.name.property?.name ?? "";
+      if (name === "Route") {
+        const path = attribute(open, "path");
+        const element = /<([A-Z]\w*)/.exec(
+          this.unit.text.slice(open.start + 6, x.end).replace(/<\/?Route\b/g, ""),
+        )?.[1];
+        if (path && element) pages.push(`\`${element}\` at \`${path}\``);
+      } else if (/^h[1-3]$/.test(name)) {
+        const text = inner(x);
+        if (text && text.length < 60) parts.push(`the heading “${text}”`);
+      } else if (/^(input|textarea|select)$/i.test(name)) {
+        const label =
+          attribute(open, "placeholder") ?? attribute(open, "name") ?? attribute(open, "id");
+        if (label && attribute(open, "type") !== "submit") inputs.push(`“${clip(label, 30)}”`);
+      } else if (/^button$/i.test(name)) {
+        const text = inner(x);
+        if (/[a-z]{2}/i.test(text) && text.length < 40) parts.push(`the button “${text}”`);
+      } else if (
+        /^[A-Z]/.test(name) &&
+        !/^(Router|BrowserRouter|Routes|Switch|Fragment|Suspense|StrictMode|Link|NavLink|\w*Provider|\w*Icon|(Fa|Md|Bi|Io|Ai|Hi|Bs|Fi|Ri)[A-Z]\w*)$/.test(
+          name,
+        )
       )
-        seen.push(x.name.name);
+        seen.push(`\`${name}\``);
     });
-    return seen.length
-      ? `Shows ${sentence(
-          seen.map((s) => `\`${s}\``),
-          6,
-        )}.`
-      : "Shows its own markup.";
+    if (pages.length) return `Picks the screen by the address: ${sentence(pages, 8)}.`;
+    if (inputs.length) parts.push(`boxes for ${sentence(inputs, 5)}`);
+    const all = [...parts, ...seen];
+    return all.length ? `Shows ${sentence(all, 7)}.` : "Draws a small piece of the page.";
   }
 }
+
+/** An address that is only known while the code runs is described, not quoted. */
+const named = (address: string) => (/^an address /.test(address) ? address : `\`${address}\``);
+const SENT: Record<string, string> = {
+  body: "what the visitor sent",
+  params: "the web address",
+  query: "the part of the address after the `?`",
+  cookies: "the visitor's cookies",
+  headers: "the notes that came with the request",
+  user: "the signed-in visitor",
+  file: "the file that was sent",
+  files: "the files that were sent",
+};
 
 export const sentence = (items: string[], max: number) => {
   const all = [...new Set(items)];
@@ -1046,6 +1320,8 @@ const words = (html: string) =>
 const flat = (elements: Element[]): Element[] => elements.flatMap((e) => [e, ...flat(e.children)]);
 
 function readPage(file: string, html: string, program: Program) {
+  // A template is filled in by a server. It isn't a page that opens by itself.
+  if (/\{%|<%|\sth:\w+=/.test(html)) return;
   const line = (at: number) => html.slice(0, at).split("\n").length;
   const top = elementsOf(html);
   const body = flat(top).find((e) => e.tag === "body");
@@ -1168,7 +1444,13 @@ function linkPage(
     // An icon has no words of its own, so the function's name has to do.
     label ||= readable(target?.name ?? "");
     if (!target || program.actions.some((a) => a.label === label && a.runs === target.id)) return;
-    program.actions.push({ label, where, runs: target.id, call: clip(code.trim(), 60) });
+    const said = code.trim().replace(/^(?:async\s*)?\(?[\w\s,]*\)?\s*=>\s*(?!\{)/, "");
+    program.actions.push({
+      label,
+      where,
+      runs: target.id,
+      call: /^(async|function|\()/.test(said) ? `${target.name}()` : clip(said, 60),
+    });
   };
   // The header repeats what the screens offer, so it comes after them.
   const regions = [...program.regions].sort((a, b) => Number(a.aside) - Number(b.aside));
@@ -1223,8 +1505,13 @@ function linkPage(
             n.attributes.find((a: Node) => a.name?.name === "aria-label")?.value?.value ||
             inner.replace(/^[…\s]+|[…\s]+$/g, "");
           const code = unit.text.slice(on.value.expression.start, on.value.expression.end);
-          if (label)
-            add(clip(label, 44), part.name, /^[\w$]+$/.test(code) ? `${code}()` : code, scope);
+          if (label || code)
+            add(
+              /[a-z]{2}/i.test(label) ? clip(label, 44) : "",
+              part.name,
+              /^[\w$]+$/.test(code) ? `${code}()` : code,
+              scope,
+            );
         }
       });
   });
@@ -1237,3 +1524,17 @@ const heldElement = (text: string, name?: string) =>
     : undefined;
 const regionOf = (program: Program, id?: string) =>
   program.regions.find((r) => id && r.elements.includes(id))?.label;
+
+/** Several lines of `exports.x = x` say one thing. */
+function offers(steps: string[]) {
+  const pattern = /^Offers (`\w+`) to other files\.$/;
+  const names = steps.map((s) => pattern.exec(unmark(s))?.[1]);
+  const from = names.findIndex(Boolean);
+  const all = names.filter((n) => n !== undefined);
+  if (all.length < 2) return steps;
+  const line = steps[from]!.replace(
+    unmark(steps[from]!),
+    `Offers ${sentence(all, 8)} to other files.`,
+  );
+  return steps.flatMap((s, i) => (i === from ? [line] : names[i] ? [] : [s]));
+}

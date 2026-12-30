@@ -2,7 +2,7 @@
 // `analyze.ts` builds it from a real repository and every page reads from it.
 
 /** Goes up when the shape or the rules change, so that saved guides are made again. */
-export const ANALYSIS_VERSION = 3;
+export const ANALYSIS_VERSION = 4;
 
 export interface Repository {
   url: string;
@@ -137,6 +137,14 @@ export interface Term {
   definition: string;
 }
 
+/** A named piece of the project, to look up. */
+export interface Named {
+  name: string;
+  path: string;
+  line: number;
+  says: string;
+}
+
 export interface ModuleSummary {
   path: string;
   role: string;
@@ -196,6 +204,8 @@ export interface RepoPilotAnalysis {
   importantFiles: { path: string; purpose: string }[];
   ignored: { path: string; why: string }[];
   dependencies: { role: string; items: string[] }[];
+  /** Every named piece of the files that were read, in one line each. */
+  names: Named[];
   concepts: Term[];
   glossary: Term[];
   interview: { q: string; a: string }[];

@@ -71,6 +71,13 @@ function say(raw: string): string | undefined {
   ] as const) {
     const parts = split(text, operator);
     if (parts.length < 2) continue;
+    // `!name || !email || !password`
+    const empty = parts.map((p) => /^(?:!|not )\s*([\w$.]+)$/.exec(p)?.[1]);
+    if (word === " or " && empty.every(Boolean) && parts.length < 8)
+      return `${empty
+        .map((n) => code(n!))
+        .join(", ")
+        .replace(/, ([^,]*)$/, " or $1")} is empty`;
     if (parts.length > 3) return undefined;
     const said = parts.map(say);
     // "a and b or c" could be read two ways, so leave mixtures as code.
@@ -88,7 +95,8 @@ const COMPARE: Record<string, string> = {
   ">=": "is at least",
 };
 
-function atom(text: string): string | undefined {
+function atom(raw: string): string | undefined {
+  const text = raw.replace(/^(!?)\s*\(?await ([^()]+\(.*?\))\)?$/, "$1$2");
   let m: RegExpExecArray | null;
   if ((m = /^typeof ([\w$.]+) (!|=)==? ["'](\w+)["']$/.exec(text)))
     return `${code(m[1]!)} is ${m[2] === "!" ? "not " : ""}${m[3] === "undefined" ? "missing" : `a ${m[3]}`}`;
@@ -96,6 +104,12 @@ function atom(text: string): string | undefined {
     return `${code(m[2]!)} is ${m[1] ? "not " : ""}a list`;
   if ((m = /^(!|not )?(?:Number\.)?isNaN\(([\w$.]+)\)$/.exec(text)))
     return `${code(m[2]!)} is ${m[1] ? "" : "not "}a number`;
+  if (
+    (m = /^(!|not )?(?:bcrypt(?:js)?\.compare(?:Sync)?|password_verify|check_password_hash)\(/.exec(
+      text,
+    ))
+  )
+    return `the password is ${m[1] ? "wrong" : "right"}`;
   if ((m = /^isinstance\(([\w.]+), ([\w.]+)\)$/.exec(text)))
     return `${code(m[1]!)} is a ${code(m[2]!)}`;
   if (
@@ -133,7 +147,9 @@ function atom(text: string): string | undefined {
     if (op === "in" || op === "not in")
       return `${l} is ${op === "in" ? "" : "not "}in ${code(right)}`;
     if (COMPARE[op]) return `${l} ${COMPARE[op]} ${thing(right)}`;
-    return `${l} is ${/^!|not/.test(op) ? "not " : ""}${thing(right)}`;
+    const other = thing(right);
+    if (other === "nothing") return `${l} ${/^!|not/.test(op) ? "exists" : "is missing"}`;
+    return `${l} is ${/^!|not/.test(op) ? "not " : ""}${other}`;
   }
   const not = /^(!|not )\s*/.exec(text);
   const rest = unwrap(not ? text.slice(not[0].length) : text);
@@ -198,6 +214,8 @@ const VERBS: [RegExp, string][] = [
 
 /** `loadLiveRates` says what it does: "Loads the live rates." Undefined when the name doesn't start with a verb. */
 export function purpose(name: string): string | undefined {
+  // The code behind an address is called after it, such as `GET /users`.
+  if (/[\s/]/.test(name)) return undefined;
   const words = name
     .slice(name.lastIndexOf(".") + 1)
     .replace(/^_+|_+$/g, "")
@@ -208,11 +226,15 @@ export function purpose(name: string): string | undefined {
     .map((w) => (/^[A-Z][a-z]/.test(w) || w.length === 1 ? w.toLowerCase() : w));
   const [verb, ...rest] = words;
   if (!verb || !rest.length) return undefined;
+  if (/^(get|fetch|load|read)$/.test(verb) && /^(me|current user)$/i.test(rest.join(" ")))
+    return "Gets whoever is signed in.";
   if (verb === "go" && rest[0] === "to") return `Goes to the ${rest.slice(1).join(" ")}.`;
   const said = VERBS.find(([pattern]) => pattern.test(verb.toLowerCase()))?.[1];
   if (!said) return undefined;
   const article = /^(the|a|an|all|by|to|from|in|on|with|for|is|if|as|and|new)$/.test(rest[0]!)
     ? ""
     : "the ";
+  if (/^Connects/.test(said) && !/^(to|with)$/.test(rest[0]!))
+    return `Connects to the ${rest.join(" ").replace(/^(db|database)$/i, "database")}.`;
   return `${said} ${article}${rest.join(" ")}.`;
 }

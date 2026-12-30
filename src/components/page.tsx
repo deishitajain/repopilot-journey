@@ -23,7 +23,7 @@ export function Footer() {
         <p>
           Made by <a href="https://github.com/deishitajain">Deishita Jain</a>.
         </p>
-        <p>Repositories are read in your browser. Nothing is sent to a server of ours.</p>
+        <p>Repositories are read and explained in your browser.</p>
       </div>
     </footer>
   );

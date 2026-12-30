@@ -2,14 +2,16 @@
 // happens after each action, and, when nearly all the code sits in a few files,
 // a route through the pieces instead of the files.
 
+import { wordsFor } from "./addresses";
 import { checkChoice, checkOrder } from "./check";
 import { readable, sentence } from "./javascript";
 import { baseName, languageOf } from "./languages";
-import { clip, type Part, type Program } from "./parts";
+import { clip, inShort, type Part, type Program } from "./parts";
 import { nest } from "./steps";
 import type { teacher } from "./ideas";
 import { purpose, unmark } from "./words";
 import type {
+  Named,
   Evidence,
   Explained,
   LearningStep,
@@ -20,7 +22,8 @@ import type {
 } from "./types";
 
 const PIECES = 11;
-const TRACES = 14;
+const TRACES = 20;
+const NAMES = 700;
 const LONGEST = 160;
 
 const runs = (p: Part) => ["function", "component", "start", "section", "class"].includes(p.kind);
@@ -86,6 +89,22 @@ export function howItWorks(program: Program): string[] {
       `Its information is written into the code. The largest set is ${code(data.name)}: ${plural(data.shape!.entries, "entry").replace("entrys", "entries")}, each with ${sentence(data.shape!.fields.map(code), 5)}.`,
     );
 
+  if (program.addresses.length > 1)
+    out.push(
+      `It is a server that answers ${plural(program.addresses.length, "web address").replace(/addresss$/, "addresses")}, such as ${sentence(
+        program.addresses.slice(0, 4).map((a) => code(a.path)),
+        4,
+      )}.`,
+    );
+  const tables = parts.filter((p) => p.table);
+  if (tables.length)
+    out.push(
+      `It keeps its information in a database, in ${plural(tables.length, "table")}: ${sentence(
+        tables.map((t) => code(tableName(t))),
+        7,
+      )}.`,
+    );
+
   const state = parts
     .filter((p) => p.kind === "state")
     .sort((a, b) => b.usedBy.length - a.usedBy.length)[0];
@@ -140,18 +159,27 @@ export function howItWorks(program: Program): string[] {
 
 /* ── What happens when ──────────────────────────────────────────────── */
 
-export function traces(program: Program): Trace[] {
+export function traces(program: Program, entry?: string): Trace[] {
   const out: Trace[] = [];
   const seen = new Set<string>();
-  const start = [...program.parts.values()].find(
-    (p) =>
-      p.kind === "start" &&
-      p.steps.length &&
-      (languageOf(p.file) === "html" || program.regions.length),
+  const starts = [...program.parts.values()].filter(
+    (p) => p.kind === "start" && p.steps.length > (program.regions.length ? 0 : 2),
   );
+  // Every file runs its loose lines when it is loaded, but only some of them set a program going.
+  const goes = starts.filter((p) =>
+    p.name === "startup"
+      ? /\.listen\(|__main__|createServer|\b(app|server|uvicorn|asyncio)\.run\(|\.mainloop\(/.test(
+          p.text,
+        )
+      : starts.length < 4,
+  );
+  const start =
+    starts.find((p) => languageOf(p.file) === "html") ??
+    starts.find((p) => p.file === entry) ??
+    (program.regions.length ? undefined : goes[0]);
   if (start)
     out.push({
-      label: "The page opens",
+      label: languageOf(start.file) === "html" ? "The page opens" : "The program starts",
       where: baseName(start.file),
       steps: follow(start, program),
     });
@@ -165,7 +193,11 @@ export function traces(program: Program): Trace[] {
       label: a.label,
       where: a.where,
       steps: [
-        { text: `Runs ${code(a.call)}.`, runs: part.id, steps: follow(part, program, a.call) },
+        {
+          text: / \//.test(a.call) ? "Runs the code written for it." : `Runs ${code(a.call)}.`,
+          runs: part.id,
+          steps: follow(part, program, a.call),
+        },
       ],
     });
   }
@@ -235,7 +267,9 @@ function follow(part: Part, program: Program, call = "", path: string[] = []): T
         .find(
           (p) =>
             p.kind === "function" &&
-            new RegExp(`\`(?:[^\`]*[^\\w.])?${p.name.replace(/[$.]/g, "\\$&")}\\(`).test(step.text),
+            new RegExp(
+              `\`(?:[^\`]*\\W)?${p.name.split(".").pop()!.replace(/\$/g, "\\$&")}\\(`,
+            ).test(step.text),
         );
       if (!next || been.length > 3 || been.includes(next.id) || step.steps.length) continue;
       step.runs = next.id;
@@ -251,22 +285,173 @@ function follow(part: Part, program: Program, call = "", path: string[] = []): T
 
 /* ── Explaining one piece ───────────────────────────────────────────── */
 
+/** The methods of a class, each opening to its own steps. */
+function methodsOf(p: Part, program: Program): TraceStep[] {
+  if (p.kind !== "class") return [];
+  return (
+    [...program.parts.values()]
+      .filter((m) => m.file === p.file && m.name.startsWith(`${p.name}.`) && m.steps.length)
+      // Reading or setting one fact, or printing itself, needs no explaining.
+      .filter(
+        (m) =>
+          !/\.(__repr__|__str__|toString|hashCode|equals|String)$/.test(m.name) &&
+          !(
+            /\.(get|set|is)[A-Z]\w*$/.test(m.name) &&
+            m.steps.length === 1 &&
+            lines(m) < 6 &&
+            !m.about
+          ),
+      )
+      .slice(0, 16)
+      .map((m) => {
+        const short = m.name.slice(p.name.length + 1);
+        const setup = /^(__init__|constructor)$/.test(short) || short === p.name;
+        const does = setup ? "runs when a new one is made." : inShort(m);
+        return {
+          text: `${code(short)}${does ? `: ${does}` : ""}`,
+          runs: m.id,
+          steps: nest(m.steps.slice(0, 16), program.files.get(m.file)),
+        };
+      })
+  );
+}
+const stepsOf = (p: Part, program: Program, max = 99): TraceStep[] => [
+  ...nest(p.steps.slice(0, max), program.files.get(p.file)),
+  ...methodsOf(p, program),
+];
+
 export const explained = (p: Part, program: Program): Explained => ({
   name: p.name,
   kind: KINDS[p.kind],
   from: p.from,
   to: p.to,
   about: p.about,
-  purpose: p.kind === "function" ? purpose(p.name) : undefined,
-  steps: nest(p.steps.slice(0, 14), program.files.get(p.file)),
+  purpose: whenUsed(p, program) ?? (p.kind === "function" ? purpose(p.name) : undefined),
+  steps: stepsOf(p, program, 16),
 });
+
+const tableName = (p: Part) => {
+  const name = p.name.replace(/(?<=\w)_?Schema$/, "");
+  return name[0]!.toUpperCase() + name.slice(1);
+};
+const joined = (parts: string[], most: number) =>
+  parts.length > most
+    ? `${parts.slice(0, most).join(", ")}, and ${parts.length - most} more`
+    : parts.join(", ").replace(/, ([^,]*)$/, " and $1");
+
+/** What a file is for, judged from the pieces in it. */
+export function roleInWords(file: string, program: Program): string | undefined {
+  const all = [...program.parts.values()].filter((p) => p.file === file);
+  const parts = all.filter((p) => !p.name.includes("."));
+  const out: string[] = [];
+
+  const answered = program.addresses.filter((a) => program.parts.get(a.runs)?.file === file);
+  const paths = [...new Set(answered.map((a) => code(a.path)))];
+  if (paths.length)
+    out.push(
+      `Decides what happens when someone uses the address ${joined(paths, 4).replace(/ and (?=`[^`]*`$)/, " or ")}.`,
+    );
+
+  const tables = parts.filter((p) => p.table);
+  if (tables.length === 1)
+    out.push(
+      `Describes what the database keeps about each ${code(tableName(tables[0]!))}${tables[0]!.fields?.length ? `: ${joined(tables[0]!.fields.map(code), 8)}` : ""}.`,
+    );
+  else if (tables.length)
+    out.push(
+      `Describes what the database keeps: ${joined(
+        tables.map((t) => code(tableName(t))),
+        7,
+      )}.`,
+    );
+  if (out.length) return out.join(" ");
+
+  const views = parts.filter((p) => p.kind === "component");
+  if (views.length === 1) {
+    const shown = views[0]!.steps
+      .map(unmark)
+      .filter((s) => /^(Shows|Draws|Picks)\b(?! a small piece)/.test(s))
+      .at(-1);
+    if (shown) return shown;
+  } else if (views.length)
+    return `Draws parts of the page: ${joined(
+      views.map((v) => code(v.name)),
+      6,
+    )}.`;
+
+  const start = parts.find((p) => p.kind === "start");
+  if (
+    start &&
+    (parts.filter((p) => /function|class/.test(p.kind)).length < 3 || start.name !== "startup")
+  ) {
+    const first = start.steps
+      .map(unmark)
+      .filter((s) => !/^\t|:$/.test(s))
+      .slice(0, 2);
+    if (first.length) return `This runs first. ${first.join(" ")}`;
+  }
+
+  const classes = parts.filter((p) => p.kind === "class");
+  if (classes.length === 1) {
+    const said = classes[0]!.about && inShort(classes[0]!);
+    if (said) return said[0]!.toUpperCase() + said.slice(1);
+  }
+  const does = parts
+    .filter((p) => p.kind === "function")
+    .map((p) => purpose(p.name))
+    .filter((s): s is string => !!s)
+    .map((s) => s.replace(/\.$/, ""));
+  if (does.length > 1 || (does.length && parts.length < 3)) {
+    const text = joined(
+      [...new Set(does)].map((s, i) => (i ? s[0]!.toLowerCase() + s.slice(1) : s)),
+      3,
+    );
+    return `${text}.`;
+  }
+  const functions = parts.filter((p) => p.kind === "function");
+  if (functions.length === 1 && functions[0]!.about) {
+    const said = inShort(functions[0]!);
+    if (said) return said[0]!.toUpperCase() + said.slice(1);
+  }
+  return undefined;
+}
+
+/** The visit that sets a piece of code going, if there is one. */
+function whenUsed(p: Part, program: Program) {
+  const a = program.addresses.find((x) => x.runs === p.id);
+  if (!a) return undefined;
+  const words = wordsFor(a.method, a.path);
+  return `Runs when ${words[0]!.toLowerCase()}${words.slice(1)}.`;
+}
+
+/** Every piece with a name of its own and what can be said about it in a line. */
+export function namesOf(program: Program): Named[] {
+  return [...program.parts.values()]
+    .filter((p) => /^(data|function|component|class)$/.test(p.kind))
+    .map((p) => {
+      const step = p.steps.map(unmark).find((s) => !/^\t|^(If|Otherwise)\b/.test(s));
+      const more = p.shape ? `${p.shape.entries} entries of information.` : "";
+      const says = inShort(p) ?? (step ? step.replace(/:$/, ".") : more);
+      return {
+        name: p.name,
+        path: p.file,
+        line: p.from,
+        says: clip(says[0] ? says[0].toUpperCase() + says.slice(1) : "", 160),
+        weight: p.usedBy.length,
+      };
+    })
+    .filter((n) => n.says)
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, NAMES)
+    .map(({ weight: _, ...n }) => n);
+}
 
 /** The pieces of one file that say most about it. */
 export function insideOf(file: string, program: Program): Explained[] {
   return [...program.parts.values()]
     .filter(
       (p) =>
-        p.file === file && (p.about || p.steps.length) && lines(p) > 3 && !p.name.includes("."),
+        p.file === file && (p.about || p.steps.length) && lines(p) > 2 && !p.name.includes("."),
     )
     .sort(
       (a, b) =>
@@ -400,9 +585,11 @@ export function pieceRoute(
   );
   // A class and its methods would say the same thing twice.
   const chosen = working
-    .filter(
-      (p) => p.kind !== "class" || !working.some((q) => q.name.startsWith(`${p.name}.`)) || p.about,
-    )
+    .filter((p) => {
+      const owner = p.name.includes(".") && program.parts.get(`${p.file}#${p.name.split(".")[0]}`);
+      // Short methods are explained with their class. Long ones get a stop of their own.
+      return !owner || lines(p) > 24;
+    })
     .sort((a, b) => weigh(b) - weigh(a))
     .slice(0, Math.max(3, Math.min(slots, PIECES) - opening.length));
 
@@ -533,16 +720,14 @@ export function pieceRoute(
       why: why(p, i),
       about: p.about,
       purpose: p.kind === "function" ? purpose(p.name) : undefined,
-      steps: nest(
+      steps:
         p.kind === "page"
-          ? pageSteps(p, program)
+          ? nest(pageSteps(p, program))
           : p.kind === "state"
-            ? stateSteps(p)
+            ? nest(stateSteps(p))
             : p.kind === "data"
-              ? readers(p, program)
-              : p.steps,
-        program.files.get(p.file),
-      ),
+              ? nest(readers(p, program), program.files.get(p.file))
+              : stepsOf(p, program),
       ideas: mix.teach(
         p.file,
         p.kind === "page" ? (program.files.get(p.file) ?? []) : p.text.split("\n"),

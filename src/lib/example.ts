@@ -1,14 +1,14 @@
 // Real results, so the home page can show them without calling GitHub.
 // Made by running RepoPilot on each repository on 30 December 2026.
 
-export const EXAMPLE_ROUTE = [
-  { file: "src/click/__init__.py", minutes: 4, role: "Entry point" },
-  { file: "src/click/core.py", minutes: 40, role: "Core code" },
-  { file: "src/click/types.py", minutes: 40, role: "Shared helpers" },
-  { file: "src/click/utils.py", minutes: 27, role: "Shared helpers" },
-  { file: "src/click/exceptions.py", minutes: 17, role: "Core code" },
-  { file: "src/click/_compat.py", minutes: 26, role: "Core code" },
-  { file: "src/click/termui.py", minutes: 40, role: "Core code" },
+/** What RepoPilot says about creating an account in github.com/bradtraversy/mern-tutorial. */
+export const EXAMPLE_STEPS = [
+  "Reads `name`, `email` and `password` from what the visitor sent.",
+  "If `name`, `email` or `password` is empty, stops with the error “Please add all fields”.",
+  "Looks up one `User` in the database by `email`.",
+  "If there is one, stops with the error “User already exists”.",
+  "Scrambles `password` so it can’t be read back.",
+  "Adds a new `User` to the database.",
 ];
 
 export const RESULTS = [
@@ -21,14 +21,14 @@ export const RESULTS = [
   {
     name: "cobra",
     language: "Go",
-    choice: { chosen: 0.97, alphabetical: 0.7, chance: 0.77 },
-    order: { files: 7, route: 6, alphabetical: 5, chance: 5.6 },
+    choice: { chosen: 1, alphabetical: 0.7, chance: 0.77 },
+    order: { files: 7, route: 6, alphabetical: 5, chance: 5.3 },
   },
   {
     name: "excalidraw",
     language: "TypeScript",
-    choice: { chosen: 0.56, alphabetical: 0.12, chance: 0.19 },
-    order: { files: 7, route: 5, alphabetical: 5, chance: 4.2 },
+    choice: { chosen: 0.46, alphabetical: 0.12, chance: 0.19 },
+    order: { files: 7, route: 6, alphabetical: 5, chance: 4.6 },
   },
   {
     name: "express",

@@ -1,10 +1,14 @@
 // Looks inside files. Splits each one into the pieces a person would point at
 // (screens, data, functions, classes) and joins the pieces up by who uses whom.
-// JavaScript and TypeScript are parsed properly in `javascript.ts`. Other
-// languages are read by their layout, which is enough to find the pieces.
+// JavaScript and TypeScript are parsed in `javascript.ts`, and seven other
+// languages in `tree.ts`. The rest are read by their layout, which is enough to
+// find the pieces.
 
+import { findAddresses, wordsFor, type Address } from "./addresses";
 import { readScripts, type Button } from "./javascript";
-import { mark, test, unmark } from "./words";
+import { classSteps, isTable, Teller } from "./tell";
+import { familyOf, readLoose, readTree, type Family, type Piece } from "./tree";
+import { mark, purpose, test, unmark } from "./words";
 import { baseName, commentFor, languageOf, openingComment } from "./languages";
 
 export type PartKind =
@@ -34,6 +38,11 @@ export interface Part {
   touches: Touch[];
   /** For data: how many entries, and the fields each has. */
   shape?: { entries: number; fields: string[] };
+  /** For a class: the facts it holds, and whether each one is a row in a database. */
+  fields?: string[];
+  table?: boolean;
+  /** Notes above it, such as `@app.route("/")`. */
+  notes?: string[];
   /** For state: each value and the functions that change it. */
   values?: { name: string; changedBy: string[] }[];
 }
@@ -65,6 +74,8 @@ export interface Region {
 
 export interface Program {
   parts: Map<string, Part>;
+  /** Web addresses that a server answers. */
+  addresses: Address[];
   regions: Region[];
   actions: Action[];
   /** Code loaded from other websites. */
@@ -99,6 +110,7 @@ export const emptyPart = (
 export function readParts(contents: Map<string, string>): Program {
   const program: Program = {
     parts: new Map(),
+    addresses: [],
     regions: [],
     actions: [],
     libraries: [],
@@ -108,19 +120,130 @@ export function readParts(contents: Map<string, string>): Program {
     if (!path.endsWith(".ipynb")) program.files.set(path, text.split("\n"));
   const files = [...contents].sort((a, b) => (a[0] < b[0] ? -1 : 1));
   readScripts(files, program);
+  const pieces = new Map<Part, [Piece, Family]>();
   for (const [path, text] of files) {
     const language = languageOf(path);
-    if (language === "python") readPython(path, text, program);
+    const family = familyOf(path);
+    if (path.endsWith(".ipynb")) readNotebook(path, text, program);
+    else if (family) readPieces(path, text, family, program, pieces);
     else if (language && !["js", "html", "style"].includes(language))
       readBraces(path, text, program);
   }
+  // Names from anywhere in the project come first, before the book of phrases.
+  const own = new Set([...pieces.keys()].map((p) => p.name.split(".").pop()!));
+  for (const [part, [piece, family]] of pieces)
+    if (part.kind === "function" || part.kind === "start") {
+      const owner = program.parts.get(`${part.file}#${piece.owner}`);
+      part.steps = new Teller(family, (name) => own.has(name)).tell({
+        ...piece,
+        pages: !!owner?.notes?.some((n) => /^@Controller\b/.test(n)),
+      });
+    }
   joinByName(program);
   for (const part of program.parts.values()) {
     part.uses = part.uses.filter((id) => id !== part.id && program.parts.has(id));
     for (const id of part.uses) program.parts.get(id)!.usedBy.push(part.id);
   }
+  for (const part of program.parts.values()) introduce(part, program);
+  program.addresses = findAddresses(contents, program);
+  for (const a of program.addresses) {
+    const part = program.parts.get(a.runs)!;
+    const call = part.name.split(".").pop()!;
+    program.actions.push({
+      label: wordsFor(a.method, a.path),
+      where: baseName(part.file),
+      runs: part.id,
+      call: / /.test(call) ? call : `${call}()`,
+    });
+  }
   return program;
 }
+
+/** "Runs `getToken()`." says little by itself, so what the function does goes after it. */
+function introduce(part: Part, program: Program) {
+  const helpers = new Map<string, string>();
+  for (const id of part.uses) {
+    const p = program.parts.get(id)!;
+    const does = p.kind === "function" ? inShort(p) : undefined;
+    if (does) helpers.set(p.name.split(".").pop()!, does);
+  }
+  if (!helpers.size) return;
+  part.steps = part.steps.map((s) => {
+    const text = unmark(s);
+    const m = /^(\t*(?:.*, )?[Rr]uns `(?:[^`]*[^\w`])?(\w+)\([^`]*`)\.$/s.exec(text);
+    const does = m && helpers.get(m[2]!);
+    return does ? `${m[1]}: ${does}${s.slice(text.length)}` : s;
+  });
+}
+
+/** One short sentence about a piece, starting in lower case. */
+export function inShort(p: Part): string | undefined {
+  const first = p.about && /^(.{12,110}?[.!])(?:\s|$)/.exec(p.about)?.[1];
+  const said = first ?? (p.about && p.about.length < 100 ? p.about : purpose(p.name));
+  if (!said) return undefined;
+  const text = /^[A-Z][a-z]*\b(?!\.)/.test(said) ? said[0]!.toLowerCase() + said.slice(1) : said;
+  return /[.!?…]$/.test(text) ? text : `${text}.`;
+}
+
+/** Turns what the grammar found in one file into pieces. */
+function readPieces(
+  path: string,
+  text: string,
+  family: Family,
+  program: Program,
+  pieces: Map<Part, [Piece, Family]>,
+) {
+  const lines = text.split("\n");
+  for (const found of readTree(path, text)) {
+    const name = found.owner ? `${found.owner}.${found.name}` : found.name;
+    // A constructor with nothing but field settings, or an empty body, needs no piece of its own.
+    if (found.kind === "function" && !found.body.length && found.to - found.from < 3) continue;
+    const part = add(
+      program,
+      emptyPart(
+        path,
+        name,
+        found.kind,
+        found.from,
+        found.to,
+        lines.slice(found.from - 1, found.to).join("\n"),
+      ),
+    );
+    pieces.set(part, [found, family]);
+    part.params = found.params;
+    part.notes = found.notes;
+    const about =
+      family === "python"
+        ? found.kind === "data"
+          ? commentFor(path, text, name)
+          : found.kind === "start"
+            ? undefined
+            : docstring(part.text)
+        : commentAbove(path, lines, found.from - 1);
+    // Go comments start with the name: "Flags returns the full set" reads better as "Returns the full set".
+    part.about = about
+      ?.replace(new RegExp(`^${found.name}(?:\\(\\))?\\s+(?!is |are |was )(?=[a-z])`), "")
+      .replace(/^[a-z]/, (c) => c.toUpperCase());
+    if (found.kind === "data" && (found.entries ?? 0) > 1)
+      part.shape = { entries: found.entries!, fields: found.fields.map((f) => f.name) };
+    if (found.kind === "class") {
+      part.fields = found.fields.map((f) => f.name);
+      part.table = isTable(found);
+      part.steps = classSteps(found);
+    }
+    for (const m of part.text.matchAll(
+      /\b(?:open|read_csv|read_excel|read_json|to_csv|savefig|ReadFile|fopen)\(\s*[rf]?["']([^"'{%]+)["']/g,
+    ))
+      touch(part, "file", m[1]!);
+    // An address in a comment or a setting is not a request.
+    if (found.kind !== "class" && ASKS.test(part.text))
+      for (const m of part.text.matchAll(/["']https?:\/\/([^/"'\s{]+)/g))
+        touch(part, "network", m[1]!);
+  }
+}
+
+const ASKS =
+  /\b(requests|httpx|aiohttp|session)\.(get|post|put|delete|patch|request)\(|urlopen|http\.(Get|Post|NewRequest)|HttpClient|RestTemplate|WebClient|reqwest|curl_|file_get_contents|URLSession|Net::HTTP|HttpURLConnection/;
 
 function add(program: Program, part: Part) {
   // Two pieces can share a name, such as methods of different classes.
@@ -152,7 +275,9 @@ function joinByName(program: Program) {
     for (const [name, targets] of byName) {
       // A name that several pieces share can't be followed without knowing its type.
       const near = targets.filter((t) => t.file === p.file);
-      const target = near.length === 1 ? near[0] : targets.length === 1 ? targets[0] : undefined;
+      const owner = p.name.includes(".") ? p.name.split(".")[0] : undefined;
+      const same = near.filter((t) => owner && t.name === `${owner}.${name}`);
+      const target = [same, near, targets].find((t) => t.length === 1)?.[0];
       if (!target || target.id === p.id || languageOf(target.file) !== language) continue;
       if (BUILT_IN.has(name)) continue;
       if (target.kind === "data" || target.kind === "class" ? words.has(name) : names.has(name))
@@ -161,108 +286,7 @@ function joinByName(program: Program) {
   }
 }
 
-/* ── Python ─────────────────────────────────────────────────────────── */
-
-function readPython(path: string, text: string, program: Program) {
-  const lines = text.split("\n");
-  if (path.endsWith(".ipynb")) return readNotebook(path, text, program);
-  const blockEnd = (start: number, indent: number) => {
-    let end = start;
-    let depth = 0;
-    for (let i = start; i < lines.length; i++) {
-      const line = lines[i]!;
-      const inside = depth > 0;
-      depth += count(line, /[([{]/g) - count(line, /[)\]}]/g);
-      if (!line.trim()) continue;
-      if (i > start && !inside && indentOf(line) <= indent && !/^\s*[)\]}]/.test(line)) break;
-      end = i;
-    }
-    return end;
-  };
-  const top: string[] = [];
-  let topFrom = 0;
-  const topLines: number[] = [];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    const def = /^(async\s+def|def|class)\s+([A-Za-z_]\w*)/.exec(line);
-    if (def && /^@(\w+\.)?overload/.test(lines[i - 1] ?? "")) continue;
-    if (def) {
-      let from = i;
-      while (from > 0 && /^@/.test(lines[from - 1]!)) from--;
-      const end = blockEnd(i, 0);
-      const isClass = def[1] === "class";
-      const body = lines.slice(from, end + 1).join("\n");
-      const part = add(
-        program,
-        emptyPart(path, def[2]!, isClass ? "class" : "function", from + 1, end + 1, body),
-      );
-      part.about = commentFor(path, text, def[2]!);
-      if (isClass) {
-        for (let j = i + 1; j <= end; j++) {
-          const m = /^(\s+)(?:async\s+)?def\s+([A-Za-z_]\w*)/.exec(lines[j]!);
-          if (!m || m[1]!.length > 4) continue;
-          const last = blockEnd(j, m[1]!.length);
-          if (last - j < 7 || end - i < 60) continue;
-          const method = add(
-            program,
-            emptyPart(
-              path,
-              `${def[2]}.${m[2]}`,
-              "function",
-              j + 1,
-              last + 1,
-              lines.slice(j, last + 1).join("\n"),
-            ),
-          );
-          method.about = docstring(lines.slice(j, last + 1).join("\n"));
-          describePython(method, lines, j);
-        }
-        const methods = [...body.matchAll(/^ {4}(?:async\s+)?def\s+([A-Za-z]\w*)/gm)].map((m) =>
-          tick(m[1]!),
-        );
-        if (methods.length)
-          part.steps = [
-            `Offers ${methods.slice(0, 8).join(", ")}${methods.length > 8 ? ` and ${methods.length - 8} more` : ""}.`,
-          ];
-      } else {
-        describePython(part, lines, i);
-        const route = /^@\w+\.(?:route|get|post|put|delete|patch)\(\s*["']([^"']+)/m.exec(body);
-        if (route)
-          program.actions.push({
-            label: `Someone opens ${route[1]}`,
-            where: baseName(path),
-            runs: part.id,
-            call: part.name,
-          });
-      }
-      i = end;
-      continue;
-    }
-    const data = /^([A-Z][A-Z0-9_]{2,})\s*(?::[^=]+)?=\s*(.*)$/.exec(line);
-    if (data) {
-      const end = blockEnd(i, 0);
-      const part = add(
-        program,
-        emptyPart(path, data[1]!, "data", i + 1, end + 1, lines.slice(i, end + 1).join("\n")),
-      );
-      part.about = commentFor(path, text, data[1]!);
-      i = end;
-      continue;
-    }
-    if (/^\s*(#|$)|^(import|from)\s|^["']{3}/.test(line)) continue;
-    if (!top.length) topFrom = i;
-    top.push(line);
-    topLines.push(i + 1);
-  }
-  const running = pythonSteps(top, (i) => topLines[i]!);
-  if (running.length > 2 || top.some((l) => l.includes("__name__"))) {
-    const start = add(
-      program,
-      emptyPart(path, "startup", "start", topFrom + 1, lines.length, top.join("\n")),
-    );
-    describePython(start, top, -1, topLines);
-  }
-}
+/* ── Reading by layout ──────────────────────────────────────────────── */
 
 const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
 const indentOf = (line: string) => /^\s*/.exec(line)![0].length;
@@ -271,37 +295,17 @@ const docstring = (text: string) => {
   const first = doc
     ?.trim()
     .split(/\n\s*\n/)[0]!
-    .replace(/\s+/g, " ");
+    .replace(/\s+/g, " ")
+    // Markup for the documentation, such as :class:`~click.Context` and ``value``.
+    .replace(/:\w+:`~?([^`]+)`/g, "`$1`")
+    .replace(/``([^`]+)``/g, "`$1`")
+    .replace(/\*(\w+)\*/g, "`$1`");
   return first && first.length > 12 ? clip(first, 300) : undefined;
 };
 export const clip = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 const tick = (code: string, max = 70) =>
   `\`${clip(code.replace(/\s+/g, " ").replace(/`/g, "'").trim(), max)}\``;
-
-/** Says what simple Python statements do, in order. Lines it doesn't know are left out. */
-function describePython(part: Part, lines: string[], header: number, numbers?: number[]) {
-  const first = header < 0 ? part.text.split("\n") : lines.slice(header, part.to);
-  const params =
-    header < 0 ? "" : (/\(([\s\S]*?)\)\s*(?:->[^:]+)?:/.exec(first.join("\n"))?.[1] ?? "");
-  part.params = params
-    .split(",")
-    .map((p) => p.trim().split(/[:=]/)[0]!.trim())
-    .filter((p) => p && p !== "self" && p !== "cls" && p !== "*" && p !== "/");
-  const text = first.join("\n").replace(/("""|''')[\s\S]*?\1/g, (m) => m.replace(/[^\n]/g, ""));
-  const at = header < 0 ? part.from : header + 2;
-  part.steps = pythonSteps(
-    text.split("\n").slice(header < 0 ? 0 : 1),
-    (i) => numbers?.[i] ?? at + i,
-  );
-  const open = [
-    ...text.matchAll(
-      /\b(?:open|read_csv|read_excel|read_json|to_csv|savefig)\(\s*[rf]?["']([^"']+)["']/g,
-    ),
-  ];
-  for (const m of open) touch(part, "file", m[1]!);
-  for (const m of text.matchAll(/["']https?:\/\/([^/"'\s{]+)/g)) touch(part, "network", m[1]!);
-}
 
 export function touch(part: Part, kind: Touch["kind"], name: string) {
   if (!part.touches.some((t) => t.kind === kind && t.name === name))
@@ -368,7 +372,15 @@ export const under = (lead: string, steps: string[]): string[] => {
     lead.length + only.length < 170 &&
     !/^Chooses/.test(lead)
   )
-    return [`${lead}, ${only[0]!.toLowerCase()}${only.slice(1)}`];
+    return [
+      `${lead}, ${only[0]!.toLowerCase()}${only.slice(1)}`.replace(
+        /^Has a helper of its own, (`[^`]*`), /,
+        (_, name: string) =>
+          /^(If|For|Once|When|Whenever|On|Goes|Again|Counts|Unless|Tries)\b/.test(only)
+            ? `Has a helper of its own, ${name}: `
+            : `Its helper ${name} `,
+      ),
+    ];
   return [`${lead}:`, ...steps.map((s) => `\t${s}`)];
 };
 
@@ -447,7 +459,12 @@ function readNotebook(path: string, text: string, program: Program) {
       emptyPart(path, current.name, "section", current.from, current.from, code),
     );
     part.about = current.about || undefined;
-    describePython(part, [], -1);
+    // Lines such as `%matplotlib inline` and `!pip install` aren't Python.
+    const plain = code.replace(/^\s*[%!].*$/gm, "");
+    // The lines of a cell aren't lines of the file, so its steps don't point at any.
+    part.steps = new Teller("python", () => false)
+      .tell({ body: readLoose(plain) })
+      .map((s) => unmark(s));
     current = undefined;
   };
   cells.forEach((cell, i) => {
@@ -533,7 +550,8 @@ function readBraces(path: string, text: string, program: Program) {
     );
     part.about = commentAbove(path, lines, i) ?? undefined;
     if (kind === "function" && !ruby) part.steps = braceSteps(bare, lines, i, end);
-    for (const u of part.text.matchAll(/"https?:\/\/([^/"\s{]+)/g)) touch(part, "network", u[1]!);
+    if (ASKS.test(part.text))
+      for (const u of part.text.matchAll(/"https?:\/\/([^/"\s{]+)/g)) touch(part, "network", u[1]!);
     if (kind === "class") {
       const inside = bare.slice(i + 1, end).map((l) => DEFINITIONS.exec(l));
       const names = inside
@@ -697,7 +715,7 @@ function commentAbove(path: string, lines: string[], line: number) {
   if (from === line) return undefined;
   const text = lines
     .slice(from, line)
-    .filter((l) => !/^\s*(@|#\[)/.test(l))
+    .filter((l) => !/^\s*(@|#\[|#\s*(include|define|if|end|pragma|un|el))/.test(l))
     .join("\n");
   return openingComment(path.replace(/\.\w+$/, ".js"), `${text.replace(/^\s*#/gm, "//")}\n`);
 }

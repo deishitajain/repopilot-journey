@@ -2,8 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Footer, Header } from "@/components/page";
 import { useAnalysisContext } from "@/lib/analysis-context";
-import { EXAMPLE_ROUTE, RESULTS } from "@/lib/example";
-import { baseName } from "@/lib/languages";
+import { EXAMPLE_STEPS, RESULTS } from "@/lib/example";
+import { Say } from "@/components/steps";
 import { EXAMPLE_REPO_URL, parseRepoUrl } from "@/lib/repo-url";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -30,16 +30,18 @@ function Home() {
             <Start />
           </div>
           <Link to="/loading" search={{ repo: EXAMPLE_REPO_URL }} className="preview">
-            <strong>A route through Click, a Python library</strong>
+            <strong>What happens when someone creates an account?</strong>
             <ol>
-              {EXAMPLE_ROUTE.map((s, i) => (
-                <li key={s.file}>
+              {EXAMPLE_STEPS.map((step, i) => (
+                <li key={step}>
                   <span className="stop">{i + 1}</span>
-                  <span>{baseName(s.file)}</span>
-                  <small>{s.minutes} min</small>
+                  <span>
+                    <Say>{step}</Say>
+                  </span>
                 </li>
               ))}
             </ol>
+            <small>From a guide to a small goal-tracking app. Open the whole guide.</small>
           </Link>
         </main>
       </div>
@@ -62,14 +64,14 @@ function Home() {
           <li>
             <h3>Look inside</h3>
             <p>
-              It splits each file into functions, data and screens, and spells out what they do. A
-              small project gets a route through those instead of whole files.
+              It reads each function line by line and says what happens in plain words, from a click
+              or a web address through to the database.
             </p>
           </li>
         </ol>
         <p className="intro">
-          There is no AI in it. The same code always gives the same route, and every stop shows how
-          it scored, so you can disagree with it.
+          The route and the explanations come from fixed rules, so the same code always gives the
+          same guide. Every stop shows how it scored, so you can disagree with it.
         </p>
       </section>
 
@@ -154,8 +156,8 @@ function Home() {
           <ul className="plain">
             <li>Read private repositories.</li>
             <li>
-              Follow imports outside HTML, JavaScript, TypeScript, Python, Go, Rust and Java.
-              Elsewhere it relies on names and sizes.
+              Explain every language equally well. It knows JavaScript, TypeScript, Python, Java,
+              Go, Rust, C, C++ and PHP. Elsewhere it relies on names and layout.
             </li>
             <li>See connections made while a program runs, such as plugins.</li>
             <li>Tell you why the author did something. It only explains what the code does.</li>

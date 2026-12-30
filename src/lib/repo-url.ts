@@ -6,7 +6,7 @@ const ALLOWED_HOSTS = new Set(["github.com", "www.github.com"]);
 const SEGMENT = /^[A-Za-z0-9._-]{1,100}$/;
 
 /** The repository behind "Try an example" on the home page. */
-export const EXAMPLE_REPO_URL = "https://github.com/pallets/click";
+export const EXAMPLE_REPO_URL = "https://github.com/bradtraversy/mern-tutorial";
 
 export type RepoUrlResult = { ok: true; url: string; slug: string } | { ok: false; error: string };
 

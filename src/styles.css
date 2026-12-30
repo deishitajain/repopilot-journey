@@ -230,7 +230,8 @@ form > div {
   gap: 10px;
   margin-top: 8px;
 }
-input[type="url"] {
+input[type="url"],
+input[type="search"] {
   flex: 1 1 260px;
   min-height: 52px;
   padding: 6px 16px 4px;
@@ -283,17 +284,22 @@ form p {
 .preview li {
   position: relative;
   display: grid;
-  grid-template-columns: 34px 1fr auto;
-  align-items: center;
+  grid-template-columns: 34px 1fr;
   gap: 16px;
-  padding-block: 5px;
-  font-weight: 600;
+  padding-block: 7px;
+  line-height: 1.4;
 }
-.preview li + li::before {
+.preview li > span:last-child {
+  padding-top: 6px;
+}
+.preview ol {
+  margin-bottom: 14px;
+}
+.preview li:not(:last-child)::before {
   content: "";
   position: absolute;
   left: 14px;
-  bottom: 50%;
+  top: 20px;
   height: 100%;
   width: 6px;
   background: var(--route);
@@ -471,7 +477,7 @@ td:first-child {
 }
 .sections .wrap {
   display: flex;
-  gap: 26px;
+  gap: 22px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -704,7 +710,8 @@ summary {
   padding: 13px 0 11px;
   border-top: 1px solid var(--rule);
 }
-.rows code {
+.rows li > code,
+.rows li > a > code {
   font-weight: 700;
 }
 .rows p {
@@ -1123,4 +1130,20 @@ summary {
 }
 .logo circle {
   fill: var(--tint);
+}
+
+label[for="name"] {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+input[type="search"] {
+  width: 100%;
+  max-width: 520px;
+}
+#lookup .small {
+  margin-block: 10px 6px;
+}
+#lookup .rows .small {
+  margin-block: 2px 0;
 }

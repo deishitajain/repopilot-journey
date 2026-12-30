@@ -78,7 +78,7 @@ function Reading() {
             <a
               href={`${r.url}/blob/${encodeURI(r.branch)}/${encodeURI(step.path)}${!step.file.includes("#") || step.role === "The page" ? "" : `#L${step.from}-L${step.from + step.lines - 1}`}`}
             >
-              <code>{step.path}</code>
+              {step.title === step.path ? "Open it on GitHub" : <code>{step.path}</code>}
               {step.file.includes("#") && step.role !== "The page" && `, from line ${step.from}`}
             </a>
           </p>
@@ -115,16 +115,15 @@ function Reading() {
                 <p className="small">Open a step to see the lines that do it.</p>
               )}
               <Steps steps={step.steps} />
-              {step.code && <Simply code={step.code} title={step.title} />}
             </section>
           )}
           {step.inside.length > 0 && (
             <section>
               <h2>The parts of this file</h2>
-              {step.inside.map((p) => (
-                <details key={p.name + p.from} className="ask">
+              {step.inside.map((p, i) => (
+                <details key={step.file + p.name + p.from} className="ask" open={i === 0}>
                   <summary>
-                    <code>{p.name === "startup" ? "What runs first" : p.name}</code>{" "}
+                    {p.kind === "Start" ? "What runs first" : <code>{p.name}</code>}{" "}
                     <small>line {p.from}</small>
                     {(p.about ?? p.purpose) && (
                       <span className="about">
@@ -144,6 +143,7 @@ function Reading() {
               ))}
             </section>
           )}
+          {step.code && <Simply key={step.file} code={step.code} title={step.title} />}
           {step.code && (
             <details className="ask whole">
               <summary>

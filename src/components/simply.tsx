@@ -1,8 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+let asked: Promise<boolean> | undefined;
+/** Whether the server has a key. Asked once for each visit. */
+const available = () =>
+  (asked ??= fetch("/api/explain")
+    .then((r) => r.json())
+    .then((d: { on?: boolean }) => d.on === true)
+    .catch(() => false));
 
 /**
- * A button that asks the server to explain some code in plain words. The
- * explanation is written by an AI from the code, so it can be wrong.
+ * A button that asks the server to explain some code in other words. The
+ * explanation is written by an AI from the code, so it can be wrong. There is
+ * no button when the server has no key.
  */
 export function Simply({ code, title }: { code: string; title: string }) {
   const [state, setState] = useState<{ status: "idle" | "busy" | "done" | "error"; text?: string }>(
@@ -10,6 +19,15 @@ export function Simply({ code, title }: { code: string; title: string }) {
       status: "idle",
     },
   );
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let here = true;
+    void available().then((yes) => here && setOn(yes));
+    return () => {
+      here = false;
+    };
+  }, []);
+  if (!on) return null;
   const ask = async () => {
     setState({ status: "busy" });
     try {
@@ -34,6 +52,11 @@ export function Simply({ code, title }: { code: string; title: string }) {
         <button onClick={ask} disabled={state.status === "busy"}>
           {state.status === "busy" ? "Explaining…" : "Explain it simply"}
         </button>
+      )}
+      {state.status === "idle" && (
+        <p className="small">
+          Sends this code to Google’s Gemini, which explains it in other words.
+        </p>
       )}
       {state.status === "error" && (
         <p className="small" role="alert">
