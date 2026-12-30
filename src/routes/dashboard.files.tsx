@@ -14,7 +14,7 @@ function FilesPage() {
       <PageHeader
         eyebrow="Files"
         title="Entry points, important files, and what to ignore"
-        subtitle="Ranked by architectural weight, not by size."
+        subtitle="Ranked by how much other code relies on them."
       />
       <div className="grid gap-6">
         <Section eyebrow="Entry points" title="Where execution begins — and why">
@@ -31,7 +31,7 @@ function FilesPage() {
           </div>
         </Section>
 
-        <Section eyebrow="Important files" title="Ranked by architectural weight">
+        <Section eyebrow="Important files" title="Most relied on first">
           <div className="grid gap-2">
             {analysis.importantFiles.map((f) => (
               <div key={f.path} className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
@@ -39,19 +39,17 @@ function FilesPage() {
                   <FileCode className="h-3.5 w-3.5 text-cyan" />
                   <p className="truncate font-mono text-[12px]">{f.path}</p>
                 </div>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{f.purpose}</p>
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-                  <span>Read before · <span className="font-mono text-foreground/80">{f.before}</span></span>
-                  <span>Read after · <span className="font-mono text-foreground/80">{f.after}</span></span>
-                </div>
+                <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+                  {f.purpose}
+                </p>
               </div>
             ))}
           </div>
         </Section>
 
-        <Section eyebrow="Ignore for now" title="Paths that will only slow you down">
+        <Section eyebrow="Ignore for now" title="Leave these for later">
           <div className="grid gap-2">
-            {analysis.ignoreForNow.map((i) => (
+            {analysis.ignored.map((i) => (
               <div
                 key={i.path}
                 className="grid gap-1 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] sm:items-center sm:gap-6"

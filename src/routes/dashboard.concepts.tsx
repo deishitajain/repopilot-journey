@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
 import { PageHeader, DashboardSection as Section } from "./dashboard.index";
 import { useAnalysis } from "@/lib/analysis-context";
 
@@ -12,43 +11,40 @@ function ConceptsPage() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-14">
       <PageHeader
-        eyebrow="Core concepts"
-        title="Abstractions you must hold in your head"
-        subtitle="The vocabulary the rest of the codebase assumes you already know."
+        eyebrow="Names to know"
+        title="The vocabulary of this codebase"
+        subtitle="Learn these and the rest of the code reads more easily."
       />
       <div className="grid gap-6">
-        <Section eyebrow="Concept chain" title="Dependency between ideas">
-          <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
-            {analysis.conceptChain.map((c, i) => (
-              <li key={c} className="flex items-center gap-1.5">
-                <span className="rounded-full border border-white/10 bg-white/[0.02] px-2.5 py-1 text-[12px] text-foreground/90">
-                  {c}
-                </span>
-                {i < analysis.conceptChain.length - 1 && (
-                  <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
-                )}
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        <Section eyebrow="Glossary" title="Terms & abstractions">
+        <Section eyebrow="From this project" title="Names other files use most">
           <div className="grid gap-3 sm:grid-cols-2">
+            {analysis.concepts.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                No shared names could be found by following imports.
+              </p>
+            )}
             {analysis.concepts.map((c) => (
-              <div key={c.name} className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
-                <p className="text-sm font-medium text-foreground">{c.name}</p>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{c.detail}</p>
+              <div
+                key={c.term + c.definition}
+                className="rounded-xl border border-white/5 bg-white/[0.02] p-4"
+              >
+                <p className="break-all font-mono text-[13px] text-foreground">{c.term}</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+                  {c.definition}
+                </p>
               </div>
             ))}
           </div>
         </Section>
 
-        <Section eyebrow="Definitions" title="Glossary">
+        <Section eyebrow="From outside" title="Packages the code relies on">
           <div className="grid gap-3 sm:grid-cols-2">
             {analysis.glossary.map((g) => (
               <div key={g.term} className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
                 <p className="font-mono text-[13px] text-foreground">{g.term}</p>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{g.definition}</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+                  {g.definition}
+                </p>
               </div>
             ))}
           </div>

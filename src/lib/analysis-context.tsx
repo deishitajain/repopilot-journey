@@ -2,127 +2,168 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import type { RepoPilotAnalysis } from "./types";
-import { mockAnalysis } from "./mockAnalysis";
-import { parseRepoUrl } from "./repo-url";
+import { ANALYSIS_VERSION } from "./analyze";
+import { analyzeRepository, type Stage } from "./github";
+import type { FileCounts, RepoPilotAnalysis } from "./types";
 
-// =====================================================================
-// loadAnalysis — the ONLY function to change when wiring the n8n webhook.
-//
-// After the webhook is provisioned, replace the body of this function with:
-//
-//   const controller = new AbortController();
-//   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-//   try {
-//     const res = await fetch(import.meta.env.VITE_N8N_WEBHOOK_URL!, {
-//       method: "POST",
-//       // Never send cookies/credentials to a third-party workflow endpoint.
-//       credentials: "omit",
-//       referrerPolicy: "no-referrer",
-//       headers: { "Content-Type": "application/json" },
-//       body: JSON.stringify({ repo: url }), // `url` is the validated URL below
-//       signal: controller.signal,
-//     });
-//     if (!res.ok) throw new Error("Analysis failed"); // do not leak upstream details
-//     return assertAnalysisShape(await res.json());
-//   } finally {
-//     clearTimeout(timeout);
-//   }
-//
-// No component code needs to change.
-// =====================================================================
-export const REQUEST_TIMEOUT_MS = 60_000;
+// The latest guide and all progress stay in this browser. Nothing is sent to
+// a server.
+const GUIDE = "repopilot:guide";
+const PROGRESS = "repopilot:progress:";
+const SETTINGS = "repopilot:settings";
 
-/**
- * Runtime guard for untrusted analysis payloads. The frontend renders this data
- * directly, so a malformed/hostile response must be rejected rather than
- * spreading `undefined` reads through the UI.
- */
-export function assertAnalysisShape(value: unknown): RepoPilotAnalysis {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error("Malformed analysis response");
-  }
-  const candidate = value as Partial<RepoPilotAnalysis>;
-  if (!candidate.repository || typeof candidate.repository !== "object") {
-    throw new Error("Malformed analysis response");
-  }
-  return candidate as RepoPilotAnalysis;
+export interface Settings {
+  checkpoints: boolean;
 }
 
-export async function loadAnalysis(
-  repoUrl: string,
-): Promise<RepoPilotAnalysis> {
-  // Validate before anything else: this value is user-controlled and will be
-  // forwarded to the analysis webhook (SSRF / injection hardening).
-  const parsed = parseRepoUrl(repoUrl);
-  if (!parsed.ok) throw new Error(parsed.error);
-  const { url } = parsed;
-  await new Promise((r) => setTimeout(r, 800));
-  return assertAnalysisShape({
-    ...mockAnalysis,
-    repository: {
-      ...mockAnalysis.repository,
-      url,
-    },
-  });
+function load<T>(key: string): T | null {
+  try {
+    const text = localStorage.getItem(key);
+    return text ? (JSON.parse(text) as T) : null;
+  } catch {
+    return null;
+  }
+}
+function save(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage is full or blocked. The guide still works until the tab closes.
+  }
 }
 
-interface AnalysisState {
-  repoUrl: string | null;
-  loading: boolean;
-  error: string | null;
+interface AnalysisContextValue {
+  /** False until the saved guide has been looked for. */
+  ready: boolean;
   analysis: RepoPilotAnalysis | null;
-}
-
-interface AnalysisContextValue extends AnalysisState {
-  fetchAnalysis: (repoUrl: string) => Promise<void>;
-  reset: () => void;
+  stage: Stage | null;
+  counts: Partial<FileCounts>;
+  error: string | null;
+  start: (repoUrl: string) => void;
+  /** Files marked as read in the current guide. */
+  done: Set<string>;
+  setDone: (file: string, value: boolean) => void;
+  settings: Settings;
+  setSettings: (settings: Settings) => void;
+  forget: () => void;
 }
 
 const AnalysisContext = createContext<AnalysisContextValue | null>(null);
+const progressKey = (a: RepoPilotAnalysis) => PROGRESS + a.repository.url.toLowerCase();
 
 export function AnalysisProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AnalysisState>({
-    repoUrl: null,
-    loading: false,
-    error: null,
-    // Seeded with mock so dashboard routes remain viewable on direct navigation.
-    // The loading page overwrites this with a fresh fetch when a repo is submitted.
-    analysis: mockAnalysis,
-  });
+  const [ready, setReady] = useState(false);
+  const [analysis, setAnalysis] = useState<RepoPilotAnalysis | null>(null);
+  const [stage, setStage] = useState<Stage | null>(null);
+  const [counts, setCounts] = useState<Partial<FileCounts>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDoneFiles] = useState<Set<string>>(new Set());
+  const [settings, setSettingsState] = useState<Settings>({ checkpoints: true });
+  const running = useRef<AbortController | null>(null);
 
-  const fetchAnalysis = useCallback(async (repoUrl: string) => {
-    setState((s) => ({ ...s, loading: true, error: null, repoUrl }));
-    try {
-      const analysis = await loadAnalysis(repoUrl);
-      setState({ repoUrl, loading: false, error: null, analysis });
-    } catch (e) {
-      // Surface only safe, human-readable messages — never raw error internals.
-      const message = e instanceof Error && e.message.length < 160 ? e.message : "Failed to load analysis";
-      setState((s) => ({
-        ...s,
-        loading: false,
-        error: message,
-      }));
-    }
+  const open = useCallback((next: RepoPilotAnalysis) => {
+    setAnalysis(next);
+    setDoneFiles(new Set(load<string[]>(progressKey(next)) ?? []));
   }, []);
 
-  const reset = useCallback(() => {
-    setState({ repoUrl: null, loading: false, error: null, analysis: mockAnalysis });
+  useEffect(() => {
+    const saved = load<RepoPilotAnalysis>(GUIDE);
+    // Guides saved by an older version may have a different shape.
+    if (saved?.version === ANALYSIS_VERSION) open(saved);
+    const chosen = load<Settings>(SETTINGS);
+    if (chosen) setSettingsState(chosen);
+    setReady(true);
+  }, [open]);
+
+  const start = useCallback(
+    (repoUrl: string) => {
+      running.current?.abort();
+      const controller = new AbortController();
+      running.current = controller;
+      setError(null);
+      setCounts({});
+      setStage("find");
+      analyzeRepository(
+        repoUrl,
+        (nextStage, nextCounts) => {
+          if (controller.signal.aborted) return;
+          setStage(nextStage);
+          setCounts((c) => ({ ...c, ...nextCounts }));
+        },
+        controller.signal,
+      )
+        .then((next) => {
+          if (controller.signal.aborted) return;
+          save(GUIDE, next);
+          open(next);
+          setStage(null);
+        })
+        .catch((e: unknown) => {
+          if (controller.signal.aborted) return;
+          console.error(e);
+          setStage(null);
+          setError(
+            e instanceof Error && e.message.length < 200
+              ? e.message
+              : "The repository could not be analysed.",
+          );
+        });
+    },
+    [open],
+  );
+
+  const setDone = useCallback(
+    (file: string, value: boolean) => {
+      if (!analysis) return;
+      const next = new Set(done);
+      if (value) next.add(file);
+      else next.delete(file);
+      save(progressKey(analysis), [...next]);
+      setDoneFiles(next);
+    },
+    [analysis, done],
+  );
+
+  const setSettings = useCallback((next: Settings) => {
+    save(SETTINGS, next);
+    setSettingsState(next);
+  }, []);
+
+  const forget = useCallback(() => {
+    try {
+      Object.keys(localStorage)
+        .filter((k) => k === GUIDE || k.startsWith(PROGRESS))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch {
+      // Nothing was stored.
+    }
+    setAnalysis(null);
+    setDoneFiles(new Set());
   }, []);
 
   const value = useMemo(
-    () => ({ ...state, fetchAnalysis, reset }),
-    [state, fetchAnalysis, reset],
+    () => ({
+      ready,
+      analysis,
+      stage,
+      counts,
+      error,
+      start,
+      done,
+      setDone,
+      settings,
+      setSettings,
+      forget,
+    }),
+    [ready, analysis, stage, counts, error, start, done, setDone, settings, setSettings, forget],
   );
-
-  return (
-    <AnalysisContext.Provider value={value}>{children}</AnalysisContext.Provider>
-  );
+  return <AnalysisContext.Provider value={value}>{children}</AnalysisContext.Provider>;
 }
 
 export function useAnalysisContext(): AnalysisContextValue {
@@ -131,11 +172,32 @@ export function useAnalysisContext(): AnalysisContextValue {
   return ctx;
 }
 
-// Convenience hook: returns the current analysis (never null in normal flow,
-// because the provider seeds with mock data). Throws only if the provider is
-// missing.
+/** The current guide. Only use this inside <NeedsGuide>, which makes sure there is one. */
 export function useAnalysis(): RepoPilotAnalysis {
   const { analysis } = useAnalysisContext();
-  if (!analysis) throw new Error("Analysis is not available yet");
+  if (!analysis) throw new Error("There is no guide yet");
   return analysis;
 }
+
+export function useProgress() {
+  const { done, setDone } = useAnalysisContext();
+  const { journey } = useAnalysis();
+  const finished = journey.filter((s) => done.has(s.file));
+  const minutes = finished.reduce((n, s) => n + s.minutes, 0);
+  const total = journey.reduce((n, s) => n + s.minutes, 0);
+  return {
+    done,
+    setDone,
+    finished: finished.length,
+    steps: journey.length,
+    percent: Math.round((finished.length / journey.length) * 100),
+    minutes,
+    minutesLeft: total - minutes,
+    nextIndex: journey.findIndex((s) => !done.has(s.file)),
+  };
+}
+
+export const duration = (minutes: number) =>
+  minutes < 60
+    ? `${minutes} min`
+    : `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;

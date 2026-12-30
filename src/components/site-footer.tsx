@@ -1,10 +1,8 @@
 import { BrandMark } from "./brand-mark";
 
 const LINKS: Array<[string, string]> = [
-  ["Documentation", "#"],
-  ["Privacy", "#"],
-  ["GitHub", "https://github.com"],
-  ["Contact", "mailto:hello@repopilot.dev"],
+  ["How it works", "/#how-it-works"],
+  ["Principles", "/#principles"],
 ];
 
 export function SiteFooter() {
@@ -18,8 +16,8 @@ export function SiteFooter() {
               <span className="text-[15px] font-semibold tracking-tight">RepoPilot</span>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              A calm, architectural way to learn any codebase — built for
-              engineers who want to understand systems, not scroll files.
+              A calm, architectural way to learn any codebase — built for engineers who want to
+              understand systems, not scroll files.
             </p>
           </div>
 
@@ -31,9 +29,6 @@ export function SiteFooter() {
               <a
                 key={label}
                 href={href}
-                {...(href.startsWith("http")
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
                 className="text-muted-foreground transition-colors hover:text-foreground"
               >
                 {label}
@@ -44,7 +39,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/5 pt-6 text-xs text-muted-foreground md:flex-row md:items-center">
           <p>© {new Date().getFullYear()} RepoPilot. Built for engineers.</p>
-          <p className="font-mono">v0.1 · Learning journeys for any repository.</p>
+          <p className="font-mono">v0.1 · Learning journeys for public repositories.</p>
         </div>
       </div>
     </footer>

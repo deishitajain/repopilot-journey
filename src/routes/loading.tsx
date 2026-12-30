@@ -1,11 +1,13 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { AuroraBackground } from "@/components/aurora-background";
+import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
 import { useAnalysisContext } from "@/lib/analysis-context";
+import type { Stage } from "@/lib/github";
 import { safeRepoUrl } from "@/lib/repo-url";
 
 const searchSchema = z.object({
@@ -22,73 +24,54 @@ export const Route = createFileRoute("/loading")({
   component: LoadingPage,
 });
 
-const CHECKS = [
-  "Downloading repository",
-  "Detecting framework & structure",
-  "Ignoring tests, lockfiles and generated code",
-  "Identifying architecture-relevant files",
-  "Mapping dependency graph",
-  "Deriving learning stages",
-  "Preparing checkpoints",
+const CHECKS: { stage: Stage; label: string }[] = [
+  { stage: "find", label: "Finding the repository" },
+  { stage: "list", label: "Listing its files" },
+  { stage: "manifests", label: "Setting aside tests, generated files and assets" },
+  { stage: "read", label: "Reading from the entry points outwards" },
+  { stage: "map", label: "Working out the reading order" },
 ];
 
 function LoadingPage() {
   const { repo } = Route.useSearch();
   const navigate = useNavigate();
-  const { fetchAnalysis, analysis, loading, error } = useAnalysisContext();
-  const [step, setStep] = useState(0);
-  const started = useRef(false);
-  const done = useRef(false);
+  const { start, stage, counts, error } = useAnalysisContext();
+  const [started, setStarted] = useState(false);
 
-  // Kick off the (soon-to-be-webhook) analysis fetch exactly once.
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void fetchAnalysis(repo);
-  }, [fetchAnalysis, repo]);
+    start(repo);
+    setStarted(true);
+  }, [start, repo]);
 
-  // Animate the checklist while the fetch is in flight. When the analysis
-  // resolves, walk the checklist to completion and then navigate.
+  const finished = started && stage === null && !error;
   useEffect(() => {
-    if (done.current) return;
-    const resolved = !loading && analysis !== null;
-    const target = resolved ? CHECKS.length : Math.max(0, CHECKS.length - 1);
-    if (step >= target) {
-      if (resolved && step >= CHECKS.length) {
-        done.current = true;
-        const t = setTimeout(() => navigate({ to: "/dashboard" }), 500);
-        return () => clearTimeout(t);
-      }
-      return;
-    }
-    const t = setTimeout(() => setStep((s) => s + 1), 700);
+    if (!finished) return;
+    const t = setTimeout(() => navigate({ to: "/dashboard", replace: true }), 350);
     return () => clearTimeout(t);
-  }, [step, loading, analysis, navigate]);
+  }, [finished, navigate]);
 
-  const pct = Math.min(100, Math.round((step / CHECKS.length) * 100));
-  const remainingSec = Math.max(1, Math.ceil((CHECKS.length - step) * 0.9));
-  const progress = Math.min(1, step / CHECKS.length);
-  const targets = analysis?.loadingIntel ?? {
-    total: 0,
-    ignored: 0,
-    relevant: 0,
-    selected: 0,
-    stages: 0,
-  };
-  const intel = {
-    total: Math.round(targets.total * Math.min(1, progress * 1.6)),
-    ignored: step >= 2 ? Math.round(targets.ignored * Math.min(1, (progress - 0.2) * 1.6)) : 0,
-    relevant: step >= 3 ? Math.round(targets.relevant * Math.min(1, (progress - 0.35) * 1.8)) : 0,
-    selected: step >= 5 ? Math.round(targets.selected * Math.min(1, (progress - 0.6) * 2.5)) : 0,
-    stages: step >= 6 ? targets.stages : 0,
-  };
+  const step = finished
+    ? CHECKS.length
+    : Math.max(
+        0,
+        CHECKS.findIndex((c) => c.stage === stage),
+      );
+  const pct = Math.round((step / CHECKS.length) * 100);
 
   if (error) {
     return (
-      <div className="relative min-h-screen bg-background text-foreground">
-        <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-6 text-center">
-          <p className="text-xs uppercase tracking-[0.22em] text-destructive">Analysis failed</p>
-          <p className="mt-3 text-sm text-muted-foreground">{error}</p>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center text-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight">This repository couldn't be read</h1>
+        <p role="alert" className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+          {error}
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button variant="brand" onClick={() => start(repo)}>
+            Try again
+          </Button>
+          <Button asChild variant="subtle">
+            <Link to="/">Choose another</Link>
+          </Button>
         </div>
       </div>
     );
@@ -115,14 +98,13 @@ function LoadingPage() {
             </span>
           </h1>
           <p className="mt-3 max-w-lg text-sm text-muted-foreground">
-            We're mapping the architecture and building a personalized reading
-            order. This usually takes under a minute.
+            RepoPilot is following the imports to see what depends on what. This usually takes a few
+            seconds.
           </p>
 
           <ul className="mt-10 space-y-2.5">
-            {CHECKS.map((label, i) => {
-              const state =
-                i < step ? "done" : i === step ? "active" : "pending";
+            {CHECKS.map(({ label }, i) => {
+              const state = i < step ? "done" : i === step ? "active" : "pending";
               return (
                 <li
                   key={label}
@@ -178,11 +160,11 @@ function LoadingPage() {
               Repository intelligence
             </p>
             <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/5 sm:grid-cols-5">
-              <IntelStat label="Files discovered" value={intel.total} />
-              <IntelStat label="Ignored" value={intel.ignored} hint="tests · lockfiles · vendor" />
-              <IntelStat label="Architecture-relevant" value={intel.relevant} />
-              <IntelStat label="Selected" value={intel.selected} accent />
-              <IntelStat label="Learning stages" value={intel.stages} accent />
+              <IntelStat label="Files found" value={counts.total ?? 0} />
+              <IntelStat label="Ignored" value={counts.ignored ?? 0} hint="tests, assets" />
+              <IntelStat label="Source files" value={counts.source ?? 0} />
+              <IntelStat label="Read" value={counts.read ?? 0} accent />
+              <IntelStat label="In your guide" value={counts.selected ?? 0} accent />
             </div>
           </div>
         </div>
@@ -190,9 +172,6 @@ function LoadingPage() {
         <div className="mt-10">
           <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
             <span className="font-mono">{pct}%</span>
-            <span>
-              Est. {remainingSec}s remaining
-            </span>
           </div>
           <div className="h-1 w-full overflow-hidden rounded-full bg-white/5">
             <motion.div
@@ -222,24 +201,19 @@ function IntelStat({
 }) {
   return (
     <div className="bg-card/60 px-4 py-4 backdrop-blur-md">
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </p>
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
       <motion.p
         key={value}
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: "easeOut" }}
         className={
-          "mt-1.5 font-mono text-lg tabular-nums " +
-          (accent ? "text-cyan" : "text-foreground")
+          "mt-1.5 font-mono text-lg tabular-nums " + (accent ? "text-cyan" : "text-foreground")
         }
       >
         {value.toLocaleString()}
       </motion.p>
-      {hint && (
-        <p className="mt-0.5 text-[10px] text-muted-foreground/80">{hint}</p>
-      )}
+      {hint && <p className="mt-0.5 text-[10px] text-muted-foreground/80">{hint}</p>}
     </div>
   );
 }

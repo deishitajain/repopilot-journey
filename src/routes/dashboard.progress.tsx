@@ -1,87 +1,57 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { PageHeader } from "./dashboard.index";
-import { useAnalysis } from "@/lib/analysis-context";
+import { duration, useAnalysis, useProgress } from "@/lib/analysis-context";
 
 export const Route = createFileRoute("/dashboard/progress")({
   component: ProgressPage,
 });
 
 function ProgressPage() {
-  const analysis = useAnalysis();
-  const CONCEPTS = analysis.concepts
-    .filter((c) => typeof c.mastery === "number")
-    .map((c) => ({ name: c.name, mastery: c.mastery ?? 0 }));
-  const UPCOMING = analysis.progress.upcoming;
-  const overall = analysis.progress.overall;
+  const { journey } = useAnalysis();
+  const p = useProgress();
   return (
     <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-14">
       <PageHeader
         eyebrow="Progress"
-        title="Your understanding, at a glance."
-        subtitle="A quiet, honest view — no streaks, no confetti."
+        title="How far you have read"
+        subtitle="Saved in this browser, so you can stop and come back."
       />
 
       <div className="grid gap-4 md:grid-cols-3">
-        <ProgressRing value={overall} label="Overall" hint="of learning path" />
-        <StatCard label="Files completed" value="12" hint="of 34" />
-        <StatCard label="Hours studied" value="6.4h" hint="last 14 days" />
+        <ProgressRing value={p.percent} label="Overall" hint="of the reading order" />
+        <StatCard label="Files read" value={String(p.finished)} hint={`of ${p.steps}`} />
+        <StatCard
+          label="Time left"
+          value={duration(p.minutesLeft)}
+          hint={`about ${duration(p.minutes)} done`}
+        />
       </div>
 
-      <section className="mt-10 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl surface-elevated p-6">
-          <h3 className="text-sm font-medium tracking-tight">Concept mastery</h3>
-          <ul className="mt-5 space-y-4">
-            {CONCEPTS.map((c, i) => (
-              <li key={c.name}>
-                <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="text-foreground">{c.name}</span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {c.mastery}%
-                  </span>
-                </div>
-                <div className="h-1 overflow-hidden rounded-full bg-white/5">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${c.mastery}%` }}
-                    transition={{ duration: 0.8, delay: i * 0.05, ease: "easeOut" }}
-                    className="h-full rounded-full"
-                    style={{ background: "var(--gradient-accent)" }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="rounded-2xl surface-elevated p-6">
-          <h3 className="text-sm font-medium tracking-tight">Upcoming concepts</h3>
-          <ul className="mt-5 space-y-3">
-            {UPCOMING.map((u) => (
-              <li
-                key={u}
-                className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.02] px-4 py-3 text-sm"
-              >
-                <span>{u}</span>
-                <span className="text-xs text-muted-foreground">queued</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="mt-10 rounded-2xl surface-elevated p-6">
+        <h2 className="text-sm font-medium tracking-tight">Tick off what you have read</h2>
+        <ul className="mt-4 divide-y divide-white/5">
+          {journey.map((s) => (
+            <li key={s.file}>
+              <label className="flex cursor-pointer items-center gap-3 py-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-[oklch(0.82_0.09_210)]"
+                  checked={p.done.has(s.file)}
+                  onChange={(e) => p.setDone(s.file, e.target.checked)}
+                />
+                <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{s.file}</span>
+                <span className="text-xs text-muted-foreground">{s.minutes} min</span>
+              </label>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );
 }
 
-function ProgressRing({
-  value,
-  label,
-  hint,
-}: {
-  value: number;
-  label: string;
-  hint: string;
-}) {
+function ProgressRing({ value, label, hint }: { value: number; label: string; hint: string }) {
   const r = 44;
   const c = 2 * Math.PI * r;
   const offset = c - (value / 100) * c;
@@ -113,9 +83,7 @@ function ProgressRing({
         </svg>
         <div>
           <p className="text-3xl font-semibold tracking-tight">{value}%</p>
-          <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
-            {label}
-          </p>
+          <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
           <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
         </div>
       </div>
@@ -126,9 +94,7 @@ function ProgressRing({
 function StatCard({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
     <div className="rounded-2xl surface-elevated p-6">
-      <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-        {label}
-      </p>
+      <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">{label}</p>
       <p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>

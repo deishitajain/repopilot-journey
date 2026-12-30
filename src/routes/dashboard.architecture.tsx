@@ -31,7 +31,7 @@ interface NodeMeta extends Record<string, unknown> {
   purpose: string;
   dependencies: string[];
   usedBy: string[];
-  complexity: "Low" | "Medium" | "High";
+  lines: number;
 }
 
 function FileNode({ data }: { data: NodeMeta }) {
@@ -49,9 +49,7 @@ function FileNode({ data }: { data: NodeMeta }) {
         />
         <span className="font-mono text-[12px] text-foreground">{data.label}</span>
       </div>
-      <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-        {c.label}
-      </p>
+      <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">{c.label}</p>
       <Handle type="source" position={Position.Right} className="!bg-transparent !border-0" />
     </div>
   );
@@ -67,7 +65,7 @@ function ArchitecturePage() {
   const analysis = useAnalysis();
   const NODES = useMemo<Node<NodeMeta>[]>(
     () =>
-      analysis.architectureGraph.nodes.map((n) => ({
+      analysis.graph.nodes.map((n) => ({
         id: n.id,
         type: "file",
         position: n.position,
@@ -77,14 +75,14 @@ function ArchitecturePage() {
           purpose: n.purpose,
           dependencies: n.dependencies,
           usedBy: n.usedBy,
-          complexity: n.complexity,
+          lines: n.lines,
         },
       })),
     [analysis],
   );
   const EDGES = useMemo<Edge[]>(
     () =>
-      analysis.architectureGraph.edges.map((e) => ({
+      analysis.graph.edges.map((e) => ({
         id: e.id,
         source: e.source,
         target: e.target,
@@ -100,7 +98,7 @@ function ArchitecturePage() {
       <PageHeader
         eyebrow="Architecture"
         title="How the pieces connect"
-        subtitle="Hover a node to see its role. Nodes are colored by concern."
+        subtitle="Each line is a real connection in the code. Files further left are closer to the entry points. Select a file to see what it does."
       />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
@@ -110,9 +108,12 @@ function ArchitecturePage() {
             edges={EDGES}
             nodeTypes={nodeTypes}
             fitView
-            fitViewOptions={{ padding: 0.25 }}
+            fitViewOptions={{ padding: 0.1 }}
+            minZoom={0.2}
+            colorMode="dark"
             proOptions={{ hideAttribution: true }}
             onNodeMouseEnter={(_, n) => setSelected(n.data as NodeMeta)}
+            onNodeClick={(_, n) => setSelected(n.data as NodeMeta)}
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable
@@ -131,14 +132,10 @@ function ArchitecturePage() {
         </div>
 
         <aside className="rounded-2xl surface-elevated p-6">
-          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            Inspector
-          </p>
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Inspector</p>
           {selected ? (
             <>
-              <p className="mt-3 font-mono text-sm text-foreground">
-                {selected.label}
-              </p>
+              <p className="mt-3 font-mono text-sm text-foreground">{selected.label}</p>
               <span
                 className="mt-2 inline-block rounded-full border border-white/10 px-2 py-0.5 text-[11px]"
                 style={{ color: KIND_COLORS[selected.kind].dot }}
@@ -147,24 +144,20 @@ function ArchitecturePage() {
               </span>
 
               <Section label="Purpose">{selected.purpose}</Section>
-              <Section label="Dependencies">
+              <Section label="Relies on">
                 {selected.dependencies.length ? selected.dependencies.join(", ") : "None"}
               </Section>
               <Section label="Used by">
                 {selected.usedBy.length ? selected.usedBy.join(", ") : "None"}
               </Section>
-              <Section label="Complexity">{selected.complexity}</Section>
+              <Section label="Length">{selected.lines.toLocaleString("en")} lines</Section>
             </>
           ) : (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Hover a node to inspect it.
-            </p>
+            <p className="mt-3 text-sm text-muted-foreground">Select a file to inspect it.</p>
           )}
 
           <div className="mt-8">
-            <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-              Legend
-            </p>
+            <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Legend</p>
             <ul className="mt-3 space-y-2">
               {(Object.keys(KIND_COLORS) as NodeKind[]).map((k) => (
                 <li key={k} className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -186,9 +179,7 @@ function ArchitecturePage() {
 function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mt-5">
-      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </p>
+      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="mt-1 text-sm text-foreground">{children}</p>
     </div>
   );

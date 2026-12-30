@@ -1,60 +1,17 @@
 // Single source of truth for RepoPilot's analysis payload.
-// Every page reads from this shape. When the n8n webhook is wired,
-// it must return an object matching RepoPilotAnalysis.
+// `analyze.ts` builds it from a real repository and every page reads from it.
 
 export interface Repository {
   url: string;
   owner: string;
   name: string;
   branch: string;
-  stars?: string;
-  primaryLanguage?: string;
-  alsoPresent?: string[];
+  description: string;
+  stars: number;
+  license?: string;
+  primaryLanguage: string;
   framework?: string;
-  type?: string;
-  size?: string;
-  complexityScore?: number;
-  healthScore?: number;
-  estimatedLearningTime?: string;
-}
-
-export interface Purpose {
-  summary: string;
-  bullets: string[];
-}
-
-export interface ExecutiveSummaryItem {
-  label: string;
-  value: string;
-}
-
-export type FlowIcon =
-  | "trigger"
-  | "scheduler"
-  | "reconciler"
-  | "commit"
-  | "renderer"
-  | "host";
-
-export interface ExecutionFlowStep {
-  label: string;
-  icon: FlowIcon;
-  detail: string;
-}
-
-export type ArchIcon =
-  | "api"
-  | "reconciler"
-  | "scheduler"
-  | "renderer"
-  | "server"
-  | "shared";
-
-export interface ArchitectureModule {
-  label: string;
-  icon: ArchIcon;
-  note: string;
-  detail: string;
+  type: string;
 }
 
 export interface EntryPoint {
@@ -62,88 +19,47 @@ export interface EntryPoint {
   why: string;
 }
 
+export interface Question {
+  prompt: string;
+  choices: string[];
+  answer: string;
+  explain: string;
+}
+
 export interface LearningStep {
-  n: string;
   file: string;
-  difficulty: string;
-  time: string;
-  coverage: number;
-  done: boolean;
+  title: string;
+  role: string;
+  /** Rough reading time, from the number of lines. */
+  minutes: number;
+  lines: number;
   reason: string;
   why: string;
-  prerequisites: string[];
-  readBefore: string | null;
-  readAfter: string | null;
-  commonMistakes: string[];
-  keyTakeaways: string[];
+  /** What the file says about itself, from its opening comment. */
+  about?: string;
+  exports: string[];
+  imports: string[];
+  usedBy: string[];
+  packages: string[];
+  code: string;
+  /** Number of lines left out of `code`. */
+  hidden: number;
+  questions: Question[];
 }
 
-export interface Concept {
-  name: string;
-  detail: string;
-  mastery?: number;
-}
-
-export interface ImportantFile {
-  path: string;
-  purpose: string;
-  before: string;
-  after: string;
-}
-
-export interface IgnorePath {
-  path: string;
-  why: string;
-}
-
-export interface DependencyRow {
-  role: string;
-  items: string[];
-}
-
-export interface KnowledgeCoverageRow {
-  label: string;
-  pct: number;
-}
-
-export interface FingerprintField {
-  label: string;
-  value: string;
-  mono?: boolean;
-}
-
-export interface RepositoryFingerprint {
-  fields: FingerprintField[];
-  sourceNote?: string;
-}
-
-export interface READMEComparison {
-  readme: string[];
-  repopilot: string[];
-}
-
-export interface StartHere {
-  minutes: number;
-  steps: string[];
-}
-
-export interface GlossaryTerm {
+export interface Term {
   term: string;
   definition: string;
 }
 
-export interface InterviewQuestion {
-  q: string;
-  a: string;
+export interface ModuleSummary {
+  path: string;
+  role: string;
+  files: number;
+  detail: string;
 }
 
-export type ArchGraphNodeKind =
-  | "readme"
-  | "config"
-  | "core"
-  | "utils"
-  | "api"
-  | "component";
+export type ArchGraphNodeKind = "readme" | "config" | "core" | "utils" | "api" | "component";
 
 export interface ArchGraphNode {
   id: string;
@@ -153,7 +69,7 @@ export interface ArchGraphNode {
   purpose: string;
   dependencies: string[];
   usedBy: string[];
-  complexity: "Low" | "Medium" | "High";
+  lines: number;
 }
 
 export interface ArchGraphEdge {
@@ -162,56 +78,32 @@ export interface ArchGraphEdge {
   target: string;
 }
 
-export interface ArchitectureGraph {
-  nodes: ArchGraphNode[];
-  edges: ArchGraphEdge[];
-}
-
-export interface LoadingIntel {
+export interface FileCounts {
   total: number;
   ignored: number;
-  relevant: number;
+  source: number;
+  read: number;
   selected: number;
-  stages: number;
-}
-
-export interface ProgressSnapshot {
-  overall: number;
-  filesCompleted: number;
-  totalFiles: number;
-  hoursStudied: string;
-  upcoming: string[];
-}
-
-export interface ExportOption {
-  name: string;
-  desc: string;
-  hint: string;
-  icon: "markdown" | "pdf" | "notion" | "obsidian" | "web";
 }
 
 export interface RepoPilotAnalysis {
+  version: number;
+  analyzedAt: string;
   repository: Repository;
-  purpose: Purpose;
-  executiveSummary: ExecutiveSummaryItem[];
-  executionFlow: ExecutionFlowStep[];
-  architecture: ArchitectureModule[];
-  architectureGraph: ArchitectureGraph;
+  summary: string;
+  highlights: string[];
+  journey: LearningStep[];
+  flow: { file: string; detail: string }[];
+  modules: ModuleSummary[];
+  graph: { nodes: ArchGraphNode[]; edges: ArchGraphEdge[] };
   entryPoints: EntryPoint[];
-  learningJourney: LearningStep[];
-  conceptChain: string[];
-  concepts: Concept[];
-  importantFiles: ImportantFile[];
-  ignoreForNow: IgnorePath[];
-  dependencies: DependencyRow[];
-  skillsUnlocked: string[];
-  knowledgeCoverage: KnowledgeCoverageRow[];
-  fingerprint: RepositoryFingerprint;
-  readmeComparison: READMEComparison;
-  startHere: StartHere;
-  glossary: GlossaryTerm[];
-  interviewQuestions: InterviewQuestion[];
-  loadingIntel: LoadingIntel;
-  progress: ProgressSnapshot;
-  exportOptions: ExportOption[];
+  importantFiles: { path: string; purpose: string }[];
+  ignored: { path: string; why: string }[];
+  dependencies: { role: string; items: string[] }[];
+  concepts: Term[];
+  glossary: Term[];
+  interview: { q: string; a: string }[];
+  counts: FileCounts;
+  /** Plain statements about what this analysis could not see. */
+  limits: string[];
 }

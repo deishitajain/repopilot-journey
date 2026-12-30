@@ -75,22 +75,18 @@ const navGroups: NavGroup[] = [
 export function DashboardSidebar() {
   const location = useLocation();
   const { analysis } = useAnalysisContext();
-  const repoSlug = analysis
-    ? `${analysis.repository.owner}/${analysis.repository.name}`
-    : "—";
+  const repoSlug = analysis ? `${analysis.repository.owner}/${analysis.repository.name}` : "—";
 
   return (
-    <aside className="w-64 shrink-0 border-r border-border/40 bg-background/60 backdrop-blur-xl flex flex-col justify-between">
+    <aside className="w-full shrink-0 border-b md:w-64 md:border-b-0 md:border-r border-border/40 bg-background/60 backdrop-blur-xl flex flex-col justify-between">
       <div className="p-4 space-y-6">
         <div className="flex items-center gap-2 px-2 py-1.5">
-          <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+          <div className="h-8 w-8 rounded-lg bg-primary/10 border border-white/10 flex items-center justify-center text-cyan">
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold tracking-tight text-foreground">
-              RepoPilot
-            </h2>
-            <p className="text-xs text-muted-foreground">Dev Workspace</p>
+            <h2 className="text-sm font-semibold tracking-tight text-foreground">RepoPilot</h2>
+            <p className="text-xs text-muted-foreground">Learning guide</p>
           </div>
         </div>
 
@@ -116,8 +112,8 @@ export function DashboardSidebar() {
                       className={cn(
                         "group flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md transition-colors relative",
                         isActive
-                          ? "bg-primary/10 text-primary font-semibold"
-                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                          ? "bg-white/[0.07] text-foreground font-semibold"
+                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                       )}
                     >
                       <div className="flex items-center gap-2.5">
@@ -125,8 +121,8 @@ export function DashboardSidebar() {
                           className={cn(
                             "h-4 w-4 transition-colors",
                             isActive
-                              ? "text-primary"
-                              : "text-muted-foreground group-hover:text-foreground"
+                              ? "text-cyan"
+                              : "text-muted-foreground group-hover:text-foreground",
                           )}
                         />
                         <span>{item.title}</span>
@@ -140,9 +136,7 @@ export function DashboardSidebar() {
                             {item.badge}
                           </Badge>
                         )}
-                        {isActive && (
-                          <ChevronRight className="h-3.5 w-3.5 text-primary" />
-                        )}
+                        {isActive && <ChevronRight className="h-3.5 w-3.5 text-cyan" />}
                       </div>
                     </Link>
                   );
@@ -156,9 +150,10 @@ export function DashboardSidebar() {
       <div className="p-4 border-t border-border/40">
         <div className="rounded-lg bg-accent/30 p-3 border border-border/30">
           <p className="text-xs font-medium text-foreground">Active Repository</p>
-          <p className="text-xs text-muted-foreground truncate mt-0.5 font-mono">
-            {repoSlug}
-          </p>
+          <p className="text-xs text-muted-foreground truncate mt-0.5 font-mono">{repoSlug}</p>
+          <Link to="/" className="mt-2 inline-block text-xs text-cyan hover:underline">
+            Choose another
+          </Link>
         </div>
       </div>
     </aside>

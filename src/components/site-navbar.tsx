@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { Github } from "lucide-react";
 import { BrandMark } from "./brand-mark";
 
 export function SiteNavbar() {
@@ -14,17 +13,13 @@ export function SiteNavbar() {
 
         <nav className="hidden items-center gap-1 md:flex">
           {[
-            { href: "#how-it-works", label: "Docs" },
-            { href: "#principles", label: "About" },
-            { href: "https://github.com/deishitajain/repopilot-journey", label: "GitHub" },
-            { href: "#hero", label: "Generate" },
+            { href: "#how-it-works", label: "How it works" },
+            { href: "#principles", label: "Principles" },
+            { href: "#hero", label: "Start" },
           ].map((l) => (
             <a
               key={l.label}
               href={l.href}
-              {...(l.href.startsWith("http")
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
               className="rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
             >
               {l.label}
@@ -33,17 +28,8 @@ export function SiteNavbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground sm:inline-flex"
-            aria-label="GitHub"
-          >
-            <Github className="h-4 w-4" />
-          </a>
           <Button asChild size="sm" variant="brand">
-            <Link to="/dashboard">Get Started</Link>
+            <Link to="/dashboard">Open guide</Link>
           </Button>
         </div>
       </div>
