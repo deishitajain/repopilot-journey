@@ -10,29 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as LoadingRouteImport } from './routes/loading'
 import { Route as ReadRouteImport } from './routes/read'
-import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
-import { Route as DashboardArchitectureRouteImport } from './routes/dashboard.architecture'
-import { Route as DashboardConceptsRouteImport } from './routes/dashboard.concepts'
-import { Route as DashboardExecutionFlowRouteImport } from './routes/dashboard.execution-flow'
-import { Route as DashboardExportsRouteImport } from './routes/dashboard.exports'
-import { Route as DashboardFilesRouteImport } from './routes/dashboard.files'
-import { Route as DashboardFingerprintRouteImport } from './routes/dashboard.fingerprint'
-import { Route as DashboardInterviewRouteImport } from './routes/dashboard.interview'
-import { Route as DashboardLearningPathRouteImport } from './routes/dashboard.learning-path'
-import { Route as DashboardProgressRouteImport } from './routes/dashboard.progress'
-import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
+import { Route as DashboardSplatRouteImport } from './routes/dashboard.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoadingRoute = LoadingRouteImport.update({
@@ -45,171 +35,48 @@ const ReadRoute = ReadRouteImport.update({
   path: '/read',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardArchitectureRoute = DashboardArchitectureRouteImport.update({
-  id: '/architecture',
-  path: '/architecture',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardConceptsRoute = DashboardConceptsRouteImport.update({
-  id: '/concepts',
-  path: '/concepts',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardExecutionFlowRoute = DashboardExecutionFlowRouteImport.update({
-  id: '/execution-flow',
-  path: '/execution-flow',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardExportsRoute = DashboardExportsRouteImport.update({
-  id: '/exports',
-  path: '/exports',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardFilesRoute = DashboardFilesRouteImport.update({
-  id: '/files',
-  path: '/files',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardFingerprintRoute = DashboardFingerprintRouteImport.update({
-  id: '/fingerprint',
-  path: '/fingerprint',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardInterviewRoute = DashboardInterviewRouteImport.update({
-  id: '/interview',
-  path: '/interview',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardLearningPathRoute = DashboardLearningPathRouteImport.update({
-  id: '/learning-path',
-  path: '/learning-path',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardProgressRoute = DashboardProgressRouteImport.update({
-  id: '/progress',
-  path: '/progress',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => DashboardRoute,
+const DashboardSplatRoute = DashboardSplatRouteImport.update({
+  id: '/dashboard/$',
+  path: '/dashboard/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRouteWithChildren
+  '/guide': typeof GuideRoute
   '/loading': typeof LoadingRoute
   '/read': typeof ReadRoute
-  '/dashboard/architecture': typeof DashboardArchitectureRoute
-  '/dashboard/concepts': typeof DashboardConceptsRoute
-  '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
-  '/dashboard/exports': typeof DashboardExportsRoute
-  '/dashboard/files': typeof DashboardFilesRoute
-  '/dashboard/fingerprint': typeof DashboardFingerprintRoute
-  '/dashboard/interview': typeof DashboardInterviewRoute
-  '/dashboard/learning-path': typeof DashboardLearningPathRoute
-  '/dashboard/progress': typeof DashboardProgressRoute
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/$': typeof DashboardSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/guide': typeof GuideRoute
   '/loading': typeof LoadingRoute
   '/read': typeof ReadRoute
-  '/dashboard/architecture': typeof DashboardArchitectureRoute
-  '/dashboard/concepts': typeof DashboardConceptsRoute
-  '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
-  '/dashboard/exports': typeof DashboardExportsRoute
-  '/dashboard/files': typeof DashboardFilesRoute
-  '/dashboard/fingerprint': typeof DashboardFingerprintRoute
-  '/dashboard/interview': typeof DashboardInterviewRoute
-  '/dashboard/learning-path': typeof DashboardLearningPathRoute
-  '/dashboard/progress': typeof DashboardProgressRoute
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard': typeof DashboardIndexRoute
+  '/dashboard/$': typeof DashboardSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRouteWithChildren
+  '/guide': typeof GuideRoute
   '/loading': typeof LoadingRoute
   '/read': typeof ReadRoute
-  '/dashboard/architecture': typeof DashboardArchitectureRoute
-  '/dashboard/concepts': typeof DashboardConceptsRoute
-  '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
-  '/dashboard/exports': typeof DashboardExportsRoute
-  '/dashboard/files': typeof DashboardFilesRoute
-  '/dashboard/fingerprint': typeof DashboardFingerprintRoute
-  '/dashboard/interview': typeof DashboardInterviewRoute
-  '/dashboard/learning-path': typeof DashboardLearningPathRoute
-  '/dashboard/progress': typeof DashboardProgressRoute
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/$': typeof DashboardSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/dashboard'
-    | '/loading'
-    | '/read'
-    | '/dashboard/architecture'
-    | '/dashboard/concepts'
-    | '/dashboard/execution-flow'
-    | '/dashboard/exports'
-    | '/dashboard/files'
-    | '/dashboard/fingerprint'
-    | '/dashboard/interview'
-    | '/dashboard/learning-path'
-    | '/dashboard/progress'
-    | '/dashboard/settings'
-    | '/dashboard/'
+  fullPaths: '/' | '/guide' | '/loading' | '/read' | '/dashboard/$'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/loading'
-    | '/read'
-    | '/dashboard/architecture'
-    | '/dashboard/concepts'
-    | '/dashboard/execution-flow'
-    | '/dashboard/exports'
-    | '/dashboard/files'
-    | '/dashboard/fingerprint'
-    | '/dashboard/interview'
-    | '/dashboard/learning-path'
-    | '/dashboard/progress'
-    | '/dashboard/settings'
-    | '/dashboard'
-  id:
-    | '__root__'
-    | '/'
-    | '/dashboard'
-    | '/loading'
-    | '/read'
-    | '/dashboard/architecture'
-    | '/dashboard/concepts'
-    | '/dashboard/execution-flow'
-    | '/dashboard/exports'
-    | '/dashboard/files'
-    | '/dashboard/fingerprint'
-    | '/dashboard/interview'
-    | '/dashboard/learning-path'
-    | '/dashboard/progress'
-    | '/dashboard/settings'
-    | '/dashboard/'
+  to: '/' | '/guide' | '/loading' | '/read' | '/dashboard/$'
+  id: '__root__' | '/' | '/guide' | '/loading' | '/read' | '/dashboard/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DashboardRoute: typeof DashboardRouteWithChildren
+  GuideRoute: typeof GuideRoute
   LoadingRoute: typeof LoadingRoute
   ReadRoute: typeof ReadRoute
+  DashboardSplatRoute: typeof DashboardSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -221,11 +88,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/loading': {
@@ -242,123 +109,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard/': {
-      id: '/dashboard/'
-      path: '/'
-      fullPath: '/dashboard/'
-      preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/architecture': {
-      id: '/dashboard/architecture'
-      path: '/architecture'
-      fullPath: '/dashboard/architecture'
-      preLoaderRoute: typeof DashboardArchitectureRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/concepts': {
-      id: '/dashboard/concepts'
-      path: '/concepts'
-      fullPath: '/dashboard/concepts'
-      preLoaderRoute: typeof DashboardConceptsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/execution-flow': {
-      id: '/dashboard/execution-flow'
-      path: '/execution-flow'
-      fullPath: '/dashboard/execution-flow'
-      preLoaderRoute: typeof DashboardExecutionFlowRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/exports': {
-      id: '/dashboard/exports'
-      path: '/exports'
-      fullPath: '/dashboard/exports'
-      preLoaderRoute: typeof DashboardExportsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/files': {
-      id: '/dashboard/files'
-      path: '/files'
-      fullPath: '/dashboard/files'
-      preLoaderRoute: typeof DashboardFilesRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/fingerprint': {
-      id: '/dashboard/fingerprint'
-      path: '/fingerprint'
-      fullPath: '/dashboard/fingerprint'
-      preLoaderRoute: typeof DashboardFingerprintRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/interview': {
-      id: '/dashboard/interview'
-      path: '/interview'
-      fullPath: '/dashboard/interview'
-      preLoaderRoute: typeof DashboardInterviewRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/learning-path': {
-      id: '/dashboard/learning-path'
-      path: '/learning-path'
-      fullPath: '/dashboard/learning-path'
-      preLoaderRoute: typeof DashboardLearningPathRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/progress': {
-      id: '/dashboard/progress'
-      path: '/progress'
-      fullPath: '/dashboard/progress'
-      preLoaderRoute: typeof DashboardProgressRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/settings': {
-      id: '/dashboard/settings'
-      path: '/settings'
-      fullPath: '/dashboard/settings'
-      preLoaderRoute: typeof DashboardSettingsRouteImport
-      parentRoute: typeof DashboardRoute
+    '/dashboard/$': {
+      id: '/dashboard/$'
+      path: '/dashboard/$'
+      fullPath: '/dashboard/$'
+      preLoaderRoute: typeof DashboardSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface DashboardRouteChildren {
-  DashboardArchitectureRoute: typeof DashboardArchitectureRoute
-  DashboardConceptsRoute: typeof DashboardConceptsRoute
-  DashboardExecutionFlowRoute: typeof DashboardExecutionFlowRoute
-  DashboardExportsRoute: typeof DashboardExportsRoute
-  DashboardFilesRoute: typeof DashboardFilesRoute
-  DashboardFingerprintRoute: typeof DashboardFingerprintRoute
-  DashboardInterviewRoute: typeof DashboardInterviewRoute
-  DashboardLearningPathRoute: typeof DashboardLearningPathRoute
-  DashboardProgressRoute: typeof DashboardProgressRoute
-  DashboardSettingsRoute: typeof DashboardSettingsRoute
-  DashboardIndexRoute: typeof DashboardIndexRoute
-}
-
-const DashboardRouteChildren: DashboardRouteChildren = {
-  DashboardArchitectureRoute: DashboardArchitectureRoute,
-  DashboardConceptsRoute: DashboardConceptsRoute,
-  DashboardExecutionFlowRoute: DashboardExecutionFlowRoute,
-  DashboardExportsRoute: DashboardExportsRoute,
-  DashboardFilesRoute: DashboardFilesRoute,
-  DashboardFingerprintRoute: DashboardFingerprintRoute,
-  DashboardInterviewRoute: DashboardInterviewRoute,
-  DashboardLearningPathRoute: DashboardLearningPathRoute,
-  DashboardProgressRoute: DashboardProgressRoute,
-  DashboardSettingsRoute: DashboardSettingsRoute,
-  DashboardIndexRoute: DashboardIndexRoute,
-}
-
-const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
-  DashboardRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DashboardRoute: DashboardRouteWithChildren,
+  GuideRoute: GuideRoute,
   LoadingRoute: LoadingRoute,
   ReadRoute: ReadRoute,
+  DashboardSplatRoute: DashboardSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

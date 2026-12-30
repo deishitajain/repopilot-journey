@@ -1,7 +1,6 @@
 // Strict validation/normalisation for user-supplied repository URLs.
-// Treat the input as fully untrusted: it is rendered in the UI and will later be
-// forwarded to an analysis webhook, so it must be constrained to an allow-list
-// of hosts and a safe owner/repo shape (SSRF + injection hardening).
+// Addresses can arrive in a shared link, so treat them as untrusted: only a
+// github.com owner and repository get through.
 
 const ALLOWED_HOSTS = new Set(["github.com", "www.github.com"]);
 const SEGMENT = /^[A-Za-z0-9._-]{1,100}$/;
@@ -9,13 +8,14 @@ const SEGMENT = /^[A-Za-z0-9._-]{1,100}$/;
 /** The repository behind "Try an example" on the home page. */
 export const EXAMPLE_REPO_URL = "https://github.com/pallets/click";
 
-export const DEFAULT_REPO_URL = "https://github.com/facebook/react";
-
 export type RepoUrlResult = { ok: true; url: string; slug: string } | { ok: false; error: string };
 
 /** Validates and normalises a public GitHub repository URL. */
 export function parseRepoUrl(input: string): RepoUrlResult {
-  const raw = (input ?? "").trim();
+  let raw = (input ?? "").trim();
+  // "owner/repository" is enough.
+  if (/^[\w.-]+\/[\w.-]+$/.test(raw) && !/^(www\.)?github\.com\//i.test(raw))
+    raw = `github.com/${raw}`;
   if (!raw) return { ok: false, error: "Enter a public GitHub repository URL." };
   if (raw.length > 300) return { ok: false, error: "That URL is too long." };
   if (/[\s<>"'`\\]/.test(raw)) return { ok: false, error: "That URL contains invalid characters." };
@@ -56,10 +56,4 @@ export function parseRepoUrl(input: string): RepoUrlResult {
 
   const slug = `${owner}/${repo}`;
   return { ok: true, url: `https://github.com/${slug}`, slug };
-}
-
-/** Returns a safe URL, falling back to the demo repository. Never throws. */
-export function safeRepoUrl(input: string | undefined | null): string {
-  const result = parseRepoUrl(input ?? "");
-  return result.ok ? result.url : DEFAULT_REPO_URL;
 }

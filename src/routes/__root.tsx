@@ -1,86 +1,46 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  type ErrorComponentProps,
-  Outlet,
+  createRootRoute,
   Link,
-  createRootRouteWithContext,
+  Outlet,
   useRouter,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { AnalysisProvider } from "@/lib/analysis-context";
+import { Notice } from "@/components/page";
 
-import { AnalysisProvider } from "../lib/analysis-context";
-
-function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
-  const router = useRouter();
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  component: RootComponent,
-  notFoundComponent: NotFoundComponent,
-  errorComponent: ErrorComponent,
+export const Route = createRootRoute({
+  component: () => (
+    <AnalysisProvider>
+      <Outlet />
+    </AnalysisProvider>
+  ),
+  notFoundComponent: () => (
+    <Notice title="There is no page here">
+      <p>The address may be old or mistyped.</p>
+      <Link to="/" className="button">
+        Go to the start
+      </Link>
+    </Notice>
+  ),
+  errorComponent: Failed,
 });
 
-function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-
+function Failed({ error, reset }: ErrorComponentProps) {
+  const router = useRouter();
+  console.error(error);
   return (
-    <QueryClientProvider client={queryClient}>
-      <AnalysisProvider>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
-      </AnalysisProvider>
-    </QueryClientProvider>
+    <Notice title="This page stopped working">
+      <p>Try again. If it keeps happening, read the repository again from the start page.</p>
+      <button
+        className="button"
+        onClick={() => {
+          void router.invalidate();
+          reset();
+        }}
+      >
+        Try again
+      </button>
+      <Link to="/">Go to the start</Link>
+    </Notice>
   );
 }

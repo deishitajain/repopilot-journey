@@ -26,6 +26,26 @@ export interface Question {
   explain: string;
 }
 
+/** One reason a file scored the way it did. */
+export interface Evidence {
+  label: string;
+  points: number;
+}
+
+export interface OrderCheck {
+  route: { file: string; connected: boolean }[];
+  alphabetical: { file: string; connected: boolean }[];
+  /** How many files would be connected in a random order, on average. */
+  chance: number;
+}
+
+/** Shares from 0 to 1. */
+export interface ChoiceCheck {
+  chosen: number;
+  alphabetical: number;
+  chance: number;
+}
+
 export interface LearningStep {
   file: string;
   title: string;
@@ -45,6 +65,8 @@ export interface LearningStep {
   /** Number of lines left out of `code`. */
   hidden: number;
   questions: Question[];
+  /** Why it was chosen. Empty for the README and manifest, which always come first. */
+  evidence: Evidence[];
 }
 
 export interface Term {
@@ -93,6 +115,8 @@ export interface RepoPilotAnalysis {
   summary: string;
   highlights: string[];
   journey: LearningStep[];
+  check?: OrderCheck;
+  choice?: ChoiceCheck;
   flow: { file: string; detail: string }[];
   modules: ModuleSummary[];
   graph: { nodes: ArchGraphNode[]; edges: ArchGraphEdge[] };

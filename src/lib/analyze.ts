@@ -18,17 +18,19 @@ import {
   type Project,
 } from "./languages";
 import type { RepoMeta, TreeFile } from "./github";
+import { checkChoice, checkOrder } from "./check";
 import { readJson } from "./json";
 import type {
   ArchGraphNodeKind,
   EntryPoint,
+  Evidence,
   LearningStep,
   Question,
   RepoPilotAnalysis,
   Term,
 } from "./types";
 
-export const ANALYSIS_VERSION = 1;
+export const ANALYSIS_VERSION = 2;
 const JOURNEY = 9;
 const GRAPH = 14;
 const COLUMN = 5;
@@ -330,17 +332,35 @@ export function analyze(input: Input): RepoPilotAnalysis {
   }
 
   const isEntry = (p: string) => distance.get(p) === 0;
-  const weigh = (f: FileInfo) =>
-    f.usedBy.length * 7 +
-    Math.min(f.imports.length, 8) * 2 +
-    Math.min(f.lines, 400) / 25 +
-    rank(f.path) / 3 +
-    (isEntry(f.path) ? 14 : 0) +
-    (f.about ? 4 : 0) -
-    (distance.get(f.path) ?? 6) * 2 -
-    (f.lines < 6 ? 25 : 0) -
-    // A file that only passes other files along teaches little by itself.
-    (f.lines < 100 && f.imports.length > 6 ? 14 : 0);
+  // Each part of a file's score, in words, so the guide can show its working.
+  const evidenceFor = (f: FileInfo): Evidence[] => {
+    const steps = distance.get(f.path);
+    return [
+      { label: `Used by ${plural(f.usedBy.length, "file")}`, points: f.usedBy.length * 7 },
+      {
+        label: `Brings together ${plural(f.imports.length, "file")}`,
+        points: Math.min(f.imports.length, 8) * 2,
+      },
+      { label: `${plural(f.lines, "line")} long`, points: Math.min(f.lines, 400) / 25 },
+      { label: "Its name and folder", points: rank(f.path) / 3 },
+      { label: "The code begins here", points: isEntry(f.path) ? 14 : 0 },
+      { label: "Explains itself in a comment", points: f.about ? 4 : 0 },
+      {
+        label:
+          steps === undefined
+            ? "No route found from an entry point"
+            : `${plural(steps, "import")} away from an entry point`,
+        points: (steps ?? 6) * -2,
+      },
+      { label: "Almost empty", points: f.lines < 6 ? -25 : 0 },
+      {
+        // Such a file teaches little by itself.
+        label: "Mostly passes other files along",
+        points: f.lines < 100 && f.imports.length > 6 ? -14 : 0,
+      },
+    ];
+  };
+  const weigh = (f: FileInfo) => evidenceFor(f).reduce((n, e) => n + e.points, 0);
   const byWeight = [...info.values()].sort((a, b) => weigh(b) - weigh(a));
 
   /* The journey: README, manifest, the best entry point, then outwards. */
@@ -421,6 +441,7 @@ export function analyze(input: Input): RepoPilotAnalysis {
       code: lines.slice(0, CODE_LINES).join("\n"),
       hidden: Math.max(0, lines.length - CODE_LINES),
       questions: [],
+      evidence: [],
     });
   }
   order.forEach((path, i) => {
@@ -462,6 +483,9 @@ export function analyze(input: Input): RepoPilotAnalysis {
       code: lines.slice(0, CODE_LINES).join("\n"),
       hidden: Math.max(0, lines.length - CODE_LINES),
       questions: questionsFor(f, allPaths, exportedElsewhere(path)),
+      evidence: evidenceFor(f)
+        .map((e) => ({ ...e, points: Math.round(e.points) }))
+        .filter((e) => e.points),
     });
   });
 
@@ -687,6 +711,8 @@ export function analyze(input: Input): RepoPilotAnalysis {
     summary,
     highlights,
     journey,
+    check: checkOrder(order, (p) => info.get(p)!.imports),
+    choice: checkChoice(order, [...info.keys()], (p) => info.get(p)!.imports),
     flow,
     modules,
     graph: { nodes, edges },

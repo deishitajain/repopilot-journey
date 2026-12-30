@@ -16,11 +16,6 @@ import type { FileCounts, RepoPilotAnalysis } from "./types";
 // a server.
 const GUIDE = "repopilot:guide";
 const PROGRESS = "repopilot:progress:";
-const SETTINGS = "repopilot:settings";
-
-export interface Settings {
-  checkpoints: boolean;
-}
 
 function load<T>(key: string): T | null {
   try {
@@ -49,8 +44,6 @@ interface AnalysisContextValue {
   /** Files marked as read in the current guide. */
   done: Set<string>;
   setDone: (file: string, value: boolean) => void;
-  settings: Settings;
-  setSettings: (settings: Settings) => void;
   forget: () => void;
 }
 
@@ -64,7 +57,6 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
   const [counts, setCounts] = useState<Partial<FileCounts>>({});
   const [error, setError] = useState<string | null>(null);
   const [done, setDoneFiles] = useState<Set<string>>(new Set());
-  const [settings, setSettingsState] = useState<Settings>({ checkpoints: true });
   const running = useRef<AbortController | null>(null);
 
   const open = useCallback((next: RepoPilotAnalysis) => {
@@ -76,8 +68,6 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     const saved = load<RepoPilotAnalysis>(GUIDE);
     // Guides saved by an older version may have a different shape.
     if (saved?.version === ANALYSIS_VERSION) open(saved);
-    const chosen = load<Settings>(SETTINGS);
-    if (chosen) setSettingsState(chosen);
     setReady(true);
   }, [open]);
 
@@ -130,11 +120,6 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     [analysis, done],
   );
 
-  const setSettings = useCallback((next: Settings) => {
-    save(SETTINGS, next);
-    setSettingsState(next);
-  }, []);
-
   const forget = useCallback(() => {
     try {
       Object.keys(localStorage)
@@ -157,11 +142,9 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       start,
       done,
       setDone,
-      settings,
-      setSettings,
       forget,
     }),
-    [ready, analysis, stage, counts, error, start, done, setDone, settings, setSettings, forget],
+    [ready, analysis, stage, counts, error, start, done, setDone, forget],
   );
   return <AnalysisContext.Provider value={value}>{children}</AnalysisContext.Provider>;
 }
