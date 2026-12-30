@@ -17,7 +17,6 @@ function Home() {
       <div className="sign">
         <Header>
           <a href="#how">How it works</a>
-          <a href="#tests">Tests</a>
           {analysis && <Link to="/guide">Your guide</Link>}
         </Header>
         <main className="hero wrap">
@@ -73,72 +72,72 @@ function Home() {
           The route and the explanations come from fixed rules, so the same code always gives the
           same guide. Every stop shows how it scored, so you can disagree with it.
         </p>
-      </section>
-
-      <section id="tests" className="shade">
-        <div className="wrap">
-          <h2>Choosing matters more than ordering</h2>
-          <p className="intro">
-            RepoPilot makes two decisions: which files to read, and in what order. Each is compared
-            with alphabetical order and with chance.
-          </p>
-          <div className="tables">
-            <div>
-              <h3>Imports that touch the chosen files</h3>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Repository</th>
-                    <th>Route</th>
-                    <th>A to Z</th>
-                    <th>Random</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {RESULTS.filter((r) => r.choice).map((r) => (
-                    <tr key={r.name}>
-                      <td className="repo">{r.name}</td>
-                      <td>{percent(r.choice?.chosen)}</td>
-                      <td>{percent(r.choice?.alphabetical)}</td>
-                      <td>{percent(r.choice?.chance)}</td>
+        <details className="ask">
+          <summary>Does it choose well? See the tests</summary>
+          <div className="folded">
+            <p className="intro">
+              RepoPilot makes two decisions: which files to read, and in what order. Each is
+              compared with alphabetical order and with chance.
+            </p>
+            <div className="tables">
+              <div>
+                <h3>Imports that touch the chosen files</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Repository</th>
+                      <th>Route</th>
+                      <th>A to Z</th>
+                      <th>Random</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="small">Express has too few files for the choice to mean much.</p>
-            </div>
-            <div>
-              <h3>Files that follow one they connect to</h3>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Repository</th>
-                    <th>Route</th>
-                    <th>A to Z</th>
-                    <th>Random</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {RESULTS.map((r) => (
-                    <tr key={r.name}>
-                      <td className="repo">{r.name}</td>
-                      <td>
-                        {r.order.route} of {r.order.files}
-                      </td>
-                      <td>{r.order.alphabetical}</td>
-                      <td>{r.order.chance.toFixed(1)}</td>
+                  </thead>
+                  <tbody>
+                    {RESULTS.filter((r) => r.choice).map((r) => (
+                      <tr key={r.name}>
+                        <td className="repo">{r.name}</td>
+                        <td>{percent(r.choice?.chosen)}</td>
+                        <td>{percent(r.choice?.alphabetical)}</td>
+                        <td>{percent(r.choice?.chance)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="small">Express has too few files for the choice to mean much.</p>
+              </div>
+              <div>
+                <h3>Files that follow one they connect to</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Repository</th>
+                      <th>Route</th>
+                      <th>A to Z</th>
+                      <th>Random</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {RESULTS.map((r) => (
+                      <tr key={r.name}>
+                        <td className="repo">{r.name}</td>
+                        <td>
+                          {r.order.route} of {r.order.files}
+                        </td>
+                        <td>{r.order.alphabetical}</td>
+                        <td>{r.order.chance.toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
+            <p className="intro">
+              The right files make a large difference. The order makes a small one, because
+              important files are usually connected to each other anyway. These tests measure what
+              RepoPilot aims for, so it has an advantage. Whether people learn faster is still an
+              open question.
+            </p>
           </div>
-          <p className="intro">
-            The right files make a large difference. The order makes a small one, because important
-            files are usually connected to each other anyway. These tests measure what RepoPilot
-            aims for, so it has an advantage. Whether people learn faster is still an open question.
-          </p>
-        </div>
+        </details>
       </section>
 
       <section className="wrap two">

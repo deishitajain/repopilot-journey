@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useAnalysis } from "@/lib/analysis-context";
+import { useState } from "react";
 import type { TraceStep } from "@/lib/types";
 
 /** Text in which `backticks` mark code. */
@@ -9,15 +10,19 @@ export function Say({ children }: { children: string }) {
     .map((part, i) => (i % 2 ? <code key={i}>{part}</code> : <span key={i}>{part}</span>));
 }
 
+/** A long list is easier to begin when only its first steps show. */
+const MOST = 7;
+
 /**
  * Steps in order. A step opens to show its own few lines of code, or, when it
  * runs another function, the steps of that function.
  */
 export function Steps({ steps }: { steps: TraceStep[] }) {
   const { journey } = useAnalysis();
+  const [all, setAll] = useState(steps.length < MOST + 3);
   return (
     <ol className="steps">
-      {steps.map((s, i) => {
+      {(all ? steps : steps.slice(0, MOST)).map((s, i) => {
         const stop = s.runs ? journey.findIndex((j) => j.file === s.runs) + 1 : 0;
         const opens = s.runs ? s.steps.length > 0 : !s.steps.length && s.code;
         if (!opens)
@@ -47,6 +52,11 @@ export function Steps({ steps }: { steps: TraceStep[] }) {
           </li>
         );
       })}
+      {!all && (
+        <li className="rest">
+          <button onClick={() => setAll(true)}>Show {steps.length - MOST} more steps</button>
+        </li>
+      )}
     </ol>
   );
 }

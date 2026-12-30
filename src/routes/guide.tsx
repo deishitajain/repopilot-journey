@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Checks } from "@/components/checks";
 import { Lookup } from "@/components/lookup";
 import { Map } from "@/components/map";
@@ -13,9 +13,12 @@ import type { Evidence, Term } from "@/lib/types";
 
 export const Route = createFileRoute("/guide")({
   // The address names the repository, so it can be shared.
-  validateSearch: (search): { repo?: string } => {
+  validateSearch: (search): { repo?: string; view?: View } => {
     const parsed = parseRepoUrl(typeof search["repo"] === "string" ? search["repo"] : "");
-    return parsed.ok ? { repo: parsed.slug } : {};
+    return {
+      ...(parsed.ok && { repo: parsed.slug }),
+      ...(isView(search["view"]) && { view: search["view"] }),
+    };
   },
   component: GuidePage,
 });
@@ -33,168 +36,249 @@ function GuidePage() {
   );
 }
 
-const SECTIONS = [
-  ["enter", "Start here"],
-  ["works", "How it works"],
-  ["actions", "What happens when"],
+const VIEWS = [
+  ["start", "Start"],
+  ["does", "What it does"],
   ["route", "The route"],
-  ["lookup", "Look up"],
+  ["find", "Look up"],
   ["map", "Map"],
-  ["folders", "Folders"],
-  ["names", "Names"],
-  ["explain", "Explain it back"],
-  ["checks", "Is it any good?"],
-  ["keep", "Keep it"],
-];
+  ["test", "Test yourself"],
+  ["more", "Save and more"],
+] as const;
+type View = (typeof VIEWS)[number][0];
+const isView = (value: unknown): value is View => VIEWS.some(([id]) => id === value);
 
+/** One part of the guide at a time, so that nobody has to scroll past the rest. */
 function Guide() {
   const a = useAnalysis();
   const r = a.repository;
-  const { finished, steps, nextIndex } = useProgress();
-  const pieces = a.unit === "piece";
-  const sections = SECTIONS.filter(
+  const { view = "start" } = Route.useSearch();
+  const views = VIEWS.filter(
     ([id]) =>
-      (id !== "enter" || a.entry) &&
-      (id !== "works" || a.works.length) &&
-      (id !== "actions" || a.traces.length) &&
-      (id !== "lookup" || a.names.length) &&
-      (id !== "explain" || a.interview.length),
+      (id !== "does" || a.works.length + a.traces.length) &&
+      (id !== "find" || a.names.length) &&
+      (id !== "test" || a.interview.length),
   );
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
+
   return (
     <>
       <div className="sign">
         <Header>
           <Link to="/">Another repository</Link>
         </Header>
-        <div className="guide-head wrap">
-          <div>
-            <h1>
-              {r.name} <span>by {r.owner}</span>
-            </h1>
-            <p className="lead">{a.summary}</p>
-            <Link to="/read" className="button">
-              {finished === 0
-                ? `Start with ${a.journey[0]?.title}`
-                : nextIndex < 0
-                  ? "Read it again"
-                  : `Continue at stop ${nextIndex + 1}`}
-            </Link>
-          </div>
-          <ul>
-            {a.highlights.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-            <li>
-              {a.counts.source.toLocaleString("en")} source{" "}
-              {a.counts.source === 1 ? "file" : "files"}, {a.counts.read} read, {steps} stops on the
-              route.
-            </li>
-          </ul>
+        <div className={view === "start" ? "guide-head wrap" : "guide-head small-head wrap"}>
+          <h1>
+            {r.name} <span>by {r.owner}</span>
+          </h1>
+          {view === "start" && <p className="lead">{a.summary}</p>}
         </div>
       </div>
-      <nav className="sections" aria-label="Sections">
+      <nav className="sections" aria-label="Parts of the guide">
         <div className="wrap">
-          {sections.map(([id, label]) => (
-            <a key={id} href={`#${id}`}>
+          {views.map(([id, label]) => (
+            <Link
+              key={id}
+              to="/guide"
+              search={{ view: id }}
+              aria-current={id === view ? "page" : undefined}
+            >
               {label}
-            </a>
+            </Link>
           ))}
         </div>
       </nav>
-      <main>
-        {a.entry && (
-          <section id="enter" className="wrap two">
-            <div>
-              <h2>Start here</h2>
-              <p className="enter">
-                <Link to="/read" search={{ step: 1 }}>
-                  {a.entry.path}
-                </Link>
-              </p>
-              <p>
-                <Say>{a.entry.why}</Say>
-              </p>
-            </div>
-            <div>
-              <h2>What it’s made with</h2>
-              <dl className="made">
-                {a.madeWith.map((m) => (
-                  <div key={m.term}>
-                    <dt>{m.term}</dt>
-                    <dd>{m.definition}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </section>
-        )}
-        {a.works.length > 0 && (
-          <section id="works" className="wrap">
-            <h2>How it works</h2>
-            <ul className="plain facts">
-              {a.works.map((w) => (
-                <li key={w}>
-                  <Say>{w}</Say>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {a.traces.length > 0 && (
-          <section id="actions" className="shade">
-            <div className="wrap">
-              <h2>What happens when</h2>
-              <p className="intro">
-                Pick something a visitor can do and see what the code does about it. Open any step
-                to look closer.
-              </p>
-              {a.traces.map((t) => (
-                <details key={t.label + t.where} className="ask">
-                  <summary>
-                    {t.label} <small>{t.where}</small>
-                  </summary>
-                  <Steps
-                    steps={t.steps[0]?.runs && t.steps.length === 1 ? t.steps[0].steps : t.steps}
-                  />
-                </details>
-              ))}
-            </div>
-          </section>
-        )}
-        <RouteSection />
-        {a.names.length > 0 && (
-          <section id="lookup" className="shade">
-            <div className="wrap">
-              <h2>Look up a name</h2>
-              <Lookup />
-            </div>
-          </section>
-        )}
-        <section id="map" className="wrap">
-          <h2>Map</h2>
-          <p className="intro">
-            {pieces
-              ? "Each line means that one piece of code uses another. The code begins on the left. Numbered pieces are stops on the route."
-              : "Each line is an import. The code begins on the left. Numbered files are stops on the route."}
+      <main key={view}>
+        {view === "start" && <StartHere />}
+        {view === "does" && <WhatItDoes />}
+        {view === "route" && <RouteSection />}
+        {view === "find" && <Find />}
+        {view === "map" && <Connections />}
+        {view === "test" && <TestYourself />}
+        {view === "more" && <More />}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="ask">
+      <summary>{title}</summary>
+      <div className="folded">{children}</div>
+    </details>
+  );
+}
+
+function StartHere() {
+  const a = useAnalysis();
+  const { finished, steps, nextIndex } = useProgress();
+  const choices: [View, string, string, boolean][] = [
+    ["does", "See what it does", "Follow a click or a visit, step by step.", a.traces.length > 0],
+    ["find", "Look something up", "Type a name or a word from the code.", a.names.length > 0],
+    ["map", "See how it fits together", "A map of the code and its folders.", true],
+  ];
+  return (
+    <section className="wrap">
+      {a.entry && (
+        <div className="begin">
+          <h2>Start with this file</h2>
+          <p className="enter">{a.entry.path}</p>
+          <p>
+            <Say>{a.entry.why}</Say>
           </p>
-          <Map />
-        </section>
-        <section id="folders" className="wrap two">
-          <div>
-            <h2>Folders</h2>
-            <ul className="rows">
-              {a.modules.map((m) => (
-                <li key={m.path}>
-                  <code>{m.path}</code>
-                  <p>
-                    <Say>{`${m.role}, ${m.files} ${m.files === 1 ? "file" : "files"}. ${m.detail}`}</Say>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h2>Leave for later</h2>
+        </div>
+      )}
+      {a.journey.length > 0 && (
+        <p className="actions">
+          <Link to="/read" className="button">
+            {finished === 0
+              ? "Explain it to me"
+              : nextIndex < 0
+                ? "Read it again"
+                : `Continue at stop ${nextIndex + 1} of ${steps}`}
+          </Link>
+          <Link to="/guide" search={{ view: "route" }}>
+            See all {steps} stops
+          </Link>
+        </p>
+      )}
+      <h2 className="or">Or go straight to what you need</h2>
+      <ul className="choices">
+        {choices
+          .filter(([, , , there]) => there)
+          .map(([id, title, text]) => (
+            <li key={id}>
+              <Link to="/guide" search={{ view: id }}>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </Link>
+            </li>
+          ))}
+      </ul>
+      {a.madeWith.length > 0 && (
+        <Fold title="What it’s made with">
+          <dl className="made">
+            {a.madeWith.map((m) => (
+              <div key={m.term}>
+                <dt>{m.term}</dt>
+                <dd>{m.definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </Fold>
+      )}
+      <Fold title="Facts about this repository">
+        <ul className="plain">
+          {a.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+          <li>
+            {a.counts.source.toLocaleString("en")} source {a.counts.source === 1 ? "file" : "files"}
+            , {a.counts.read} of them read.
+          </li>
+        </ul>
+      </Fold>
+    </section>
+  );
+}
+
+const FEW = 5;
+
+function WhatItDoes() {
+  const { works, traces } = useAnalysis();
+  const [all, setAll] = useState(false);
+  return (
+    <section className="wrap">
+      {traces.length > 0 && (
+        <>
+          <h2>What happens when</h2>
+          <p className="intro">Pick one to see what the code does about it.</p>
+          {(all ? traces : traces.slice(0, FEW)).map((t) => (
+            <details key={t.label + t.where} className="ask">
+              <summary>
+                {t.label} <small>{t.where}</small>
+              </summary>
+              <Steps
+                steps={t.steps[0]?.runs && t.steps.length === 1 ? t.steps[0].steps : t.steps}
+              />
+            </details>
+          ))}
+          {!all && traces.length > FEW && (
+            <p className="actions">
+              <button onClick={() => setAll(true)}>Show {traces.length - FEW} more</button>
+            </p>
+          )}
+        </>
+      )}
+      {works.length > 0 && (
+        <div className="next-part">
+          <h2>How it works</h2>
+          <ul className="plain facts">
+            {works.map((w) => (
+              <li key={w}>
+                <Say>{w}</Say>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Find() {
+  const a = useAnalysis();
+  return (
+    <section className="wrap">
+      <h2>Look up a name</h2>
+      <Lookup />
+      <div className="next-part">
+        {a.concepts.length > 0 && (
+          <Fold title="Names that come up a lot">
+            <Terms terms={a.concepts} />
+          </Fold>
+        )}
+        {a.glossary.length > 0 && (
+          <Fold title="Outside packages it uses">
+            <Terms terms={a.glossary} />
+          </Fold>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Connections() {
+  const a = useAnalysis();
+  return (
+    <section className="wrap">
+      <h2>Map</h2>
+      <p className="intro">
+        {a.unit === "piece"
+          ? "A line means that one piece of code uses another. Blue pieces are stops on the route."
+          : "A line means that one file uses another. Blue files are stops on the route."}
+      </p>
+      <Map />
+      <div className="next-part">
+        <Fold title="What each folder is for">
+          <ul className="rows">
+            {a.modules.map((m) => (
+              <li key={m.path}>
+                <code>{m.path}</code>
+                <p>
+                  <Say>{`${m.role}, ${m.files} ${m.files === 1 ? "file" : "files"}. ${m.detail}`}</Say>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Fold>
+        {a.ignored.length > 0 && (
+          <Fold title="What you can ignore for now">
             <ul className="rows">
               {a.ignored.map((i) => (
                 <li key={i.path}>
@@ -203,42 +287,53 @@ function Guide() {
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-        <section id="names" className="wrap two">
-          <Terms title="Names to know" terms={a.concepts} />
-          <Terms title="Outside packages" terms={a.glossary} />
-        </section>
-        {a.interview.length > 0 && (
-          <section id="explain" className="shade">
-            <div className="wrap">
-              <h2>Explain it back</h2>
-              <p className="intro">Answer out loud first, then open the answer.</p>
-              {a.interview.map(({ q, a: answer }) => (
-                <details key={q} className="ask">
-                  <summary>{q}</summary>
-                  <p>
-                    <Say>{answer}</Say>
-                  </p>
-                </details>
-              ))}
-            </div>
-          </section>
+          </Fold>
         )}
-        <section id="checks" className={a.interview.length ? "wrap" : "shade"}>
-          <div className={a.interview.length ? undefined : "wrap"}>
-            <h2>Is it any good?</h2>
-            {a.check || a.choice ? (
-              <Checks order={a.check} choice={a.choice} unit={a.unit} />
-            ) : (
-              <p>There are too few connected source files here to test the route.</p>
-            )}
-          </div>
-        </section>
-        <Keep />
-      </main>
-      <Footer />
-    </>
+      </div>
+    </section>
+  );
+}
+
+function TestYourself() {
+  const { interview } = useAnalysis();
+  return (
+    <section className="wrap">
+      <h2>Explain it back</h2>
+      <p className="intro">Answer out loud first, then open the answer.</p>
+      {interview.map(({ q, a: answer }) => (
+        <details key={q} className="ask">
+          <summary>{q}</summary>
+          <p>
+            <Say>{answer}</Say>
+          </p>
+        </details>
+      ))}
+    </section>
+  );
+}
+
+function More() {
+  const a = useAnalysis();
+  return (
+    <section className="wrap">
+      <Keep />
+      <div className="next-part">
+        <Fold title="How good is this route?">
+          {a.check || a.choice ? (
+            <Checks order={a.check} choice={a.choice} unit={a.unit} />
+          ) : (
+            <p>There are too few connected source files here to test the route.</p>
+          )}
+        </Fold>
+        <Fold title="What this guide can’t see">
+          <ul className="plain">
+            {a.limits.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </Fold>
+      </div>
+    </section>
   );
 }
 
@@ -258,8 +353,8 @@ function RouteSection() {
   const partly =
     time !== null && stops[reached] && stops[reached].starts < time ? stops[reached] : null;
   return (
-    <section id="route" className="wrap">
-      <h2>Then follow the connections</h2>
+    <section className="wrap">
+      <h2>The route</h2>
       <p className="intro">
         Each stop explains one {unit === "file" ? "file" : "part of the code"}, and most are used by
         a stop before them. You don’t have to read the rest.
@@ -303,10 +398,13 @@ function RouteSection() {
               <p>
                 <Say>{s.purpose ?? s.reason}</Say>
               </p>
-              <p className="why">
-                <Say>{s.why}</Say>
-              </p>
-              {s.evidence.length > 0 && <Score evidence={s.evidence} />}
+              <details className="score">
+                <summary>Why it’s on the route</summary>
+                <p>
+                  <Say>{s.why}</Say>
+                </p>
+                {s.evidence.length > 0 && <Score evidence={s.evidence} />}
+              </details>
             </div>
             <p className="when">
               {s.role}
@@ -324,8 +422,8 @@ function RouteSection() {
 function Score({ evidence }: { evidence: Evidence[] }) {
   const total = evidence.reduce((n, e) => n + e.points, 0);
   return (
-    <details className="score">
-      <summary>How it scored {total}</summary>
+    <>
+      <p>It scored {total} points:</p>
       <table>
         <tbody>
           {evidence.map((e) => (
@@ -336,29 +434,22 @@ function Score({ evidence }: { evidence: Evidence[] }) {
           ))}
         </tbody>
       </table>
-    </details>
+    </>
   );
 }
 
-function Terms({ title, terms }: { title: string; terms: Term[] }) {
+function Terms({ terms }: { terms: Term[] }) {
   return (
-    <div>
-      <h2>{title}</h2>
-      {terms.length ? (
-        <ul className="rows">
-          {terms.map((t) => (
-            <li key={t.term}>
-              <code>{t.term}</code>
-              <p>
-                <Say>{t.definition}</Say>
-              </p>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>None were found in the files that were read.</p>
-      )}
-    </div>
+    <ul className="rows">
+      {terms.map((t) => (
+        <li key={t.term}>
+          <code>{t.term}</code>
+          <p>
+            <Say>{t.definition}</Say>
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -377,44 +468,34 @@ function Keep() {
     }
   };
   return (
-    <section id="keep" className="wrap two">
-      <div>
-        <h2>Keep it</h2>
-        <div className="actions">
-          <button
-            className="button"
-            onClick={() => copy(`${location.origin}/guide?repo=${slug}`, "Link")}
-          >
-            Copy link to this guide
-          </button>
-          <button onClick={() => copy(toMarkdown(a), "Guide")}>Copy as Markdown</button>
-          <button onClick={() => download(`${name}.md`, toMarkdown(a))}>Download Markdown</button>
-          <button onClick={() => download(`${name}-obsidian.md`, toMarkdown(a, true))}>
-            Download for Obsidian
-          </button>
-          <button onClick={() => print(toHtml(a))}>Print or save as PDF</button>
-        </div>
-        <p aria-live="polite">{message}</p>
-        <p className="small">
-          Your guide and progress stay in this browser.{" "}
-          <Link to="/loading" search={{ repo: slug }}>
-            Read the latest code
-          </Link>{" "}
-          or{" "}
-          <Link to="/" onClick={forget}>
-            clear everything
-          </Link>
-          .
-        </p>
+    <div>
+      <h2>Save this guide</h2>
+      <div className="actions">
+        <button
+          className="button"
+          onClick={() => copy(`${location.origin}/guide?repo=${slug}`, "Link")}
+        >
+          Copy link to this guide
+        </button>
+        <button onClick={() => copy(toMarkdown(a), "Guide")}>Copy as Markdown</button>
+        <button onClick={() => download(`${name}.md`, toMarkdown(a))}>Download Markdown</button>
+        <button onClick={() => download(`${name}-obsidian.md`, toMarkdown(a, true))}>
+          Download for Obsidian
+        </button>
+        <button onClick={() => print(toHtml(a))}>Print or save as PDF</button>
       </div>
-      <div>
-        <h2>What this guide can’t see</h2>
-        <ul className="plain">
-          {a.limits.map((l) => (
-            <li key={l}>{l}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
+      <p aria-live="polite">{message}</p>
+      <p className="small">
+        Your guide and progress stay in this browser.{" "}
+        <Link to="/loading" search={{ repo: slug }}>
+          Read the latest code
+        </Link>{" "}
+        or{" "}
+        <Link to="/" onClick={forget}>
+          clear everything
+        </Link>
+        .
+      </p>
+    </div>
   );
 }

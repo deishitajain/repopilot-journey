@@ -90,24 +90,6 @@ function Reading() {
               <Say>{step.about}</Say>
             </p>
           )}
-          {step.ideas.length > 0 && (
-            <section>
-              <h2>{index === 0 ? "Know this first" : "New here"}</h2>
-              <dl className="ideas">
-                {step.ideas.map((idea) => (
-                  <div key={idea.name}>
-                    <dt>{idea.name}</dt>
-                    <dd>
-                      <p>
-                        <Say>{idea.plain}</Say>
-                      </p>
-                      <pre tabIndex={0}>{idea.example}</pre>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
           {step.steps.length > 0 && (
             <section>
               <h2>{HEADINGS[step.role] ?? "What it does, in order"}</h2>
@@ -144,55 +126,60 @@ function Reading() {
             </section>
           )}
           {step.code && <Simply key={step.file} code={step.code} title={step.title} />}
-          {step.code && (
-            <details className="ask whole">
-              <summary>
-                {step.hidden ? "See the start of the code" : "See all of the code"}{" "}
-                <small>{step.lines.toLocaleString("en")} lines</small>
-              </summary>
-              <div
-                className="code"
-                tabIndex={0}
-                role="region"
-                aria-label={`Contents of ${step.title}`}
-              >
-                <pre aria-hidden="true">
-                  {Array.from({ length: rows }, (_, i) => i + step.from).join("\n")}
-                </pre>
-                <pre>{step.code}</pre>
-              </div>
-              {step.hidden > 0 && (
-                <p className="small">
-                  {step.hidden.toLocaleString("en")} more lines are on GitHub.
-                </p>
-              )}
-            </details>
-          )}
-          {step.onward.length > 0 && (
-            <section>
-              <h2>Where it leads</h2>
-              <ul className="rows">
-                {step.onward.slice(0, 5).map((o) => (
-                  <li key={o.file}>
-                    <Link to="/read" search={{ step: stopOf(o.file) }}>
-                      {journey[stopOf(o.file) - 1]?.title}
-                    </Link>
-                    <p>
-                      <Say>{o.because}</Say>
-                    </p>
-                  </li>
+          <div className="extras">
+            {step.ideas.length > 0 && (
+              <details className="ask">
+                <summary>
+                  Coding words used here <small>{step.ideas.map((i) => i.name).join(", ")}</small>
+                </summary>
+                <dl className="ideas">
+                  {step.ideas.map((idea) => (
+                    <div key={idea.name}>
+                      <dt>{idea.name}</dt>
+                      <dd>
+                        <p>
+                          <Say>{idea.plain}</Say>
+                        </p>
+                        <pre tabIndex={0}>{idea.example}</pre>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+            {step.code && (
+              <details className="ask">
+                <summary>
+                  {step.hidden ? "See the start of the code" : "See all of the code"}{" "}
+                  <small>{step.lines.toLocaleString("en")} lines</small>
+                </summary>
+                <div
+                  className="code"
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`Contents of ${step.title}`}
+                >
+                  <pre aria-hidden="true">
+                    {Array.from({ length: rows }, (_, i) => i + step.from).join("\n")}
+                  </pre>
+                  <pre>{step.code}</pre>
+                </div>
+                {step.hidden > 0 && (
+                  <p className="small">
+                    {step.hidden.toLocaleString("en")} more lines are on GitHub.
+                  </p>
+                )}
+              </details>
+            )}
+            {step.questions.length > 0 && (
+              <details className="ask">
+                <summary>Check yourself</summary>
+                {step.questions.map((q) => (
+                  <Checkpoint key={step.file + q.prompt} question={q} />
                 ))}
-              </ul>
-            </section>
-          )}
-          {step.questions.length > 0 && (
-            <section>
-              <h2>Check yourself</h2>
-              {step.questions.map((q) => (
-                <Checkpoint key={step.file + q.prompt} question={q} />
-              ))}
-            </section>
-          )}
+              </details>
+            )}
+          </div>
           <div className="actions">
             <button
               className={isDone ? undefined : "button"}
@@ -210,7 +197,7 @@ function Reading() {
                 {next.title}
               </Link>
             ) : (
-              <Link to="/guide" hash="explain" className={isDone ? "button" : undefined}>
+              <Link to="/guide" search={{ view: "test" }} className={isDone ? "button" : undefined}>
                 End of the route. Explain it back
               </Link>
             )}
@@ -224,58 +211,61 @@ function Reading() {
           <p className="small">
             About {step.minutes} min, {step.lines.toLocaleString("en")} lines
           </p>
-          {step.facts.map((f) => (
-            <div key={f.label}>
-              <h2>{f.label}</h2>
-              <p className="names">
-                {f.items.map((item) => (
-                  <code key={item}>{item}</code>
-                ))}
-              </p>
-            </div>
-          ))}
-          {step.exports.length > 0 && (
-            <>
-              <h2>Look for</h2>
-              <p className="names">
-                {step.exports.map((e) => (
-                  <code key={e}>{e}</code>
-                ))}
-              </p>
-            </>
-          )}
-          {connected.map(
-            ([label, paths]) =>
-              paths.length > 0 && (
-                <div key={label}>
-                  <h2>{label}</h2>
-                  <ul>
-                    {paths.slice(0, 8).map((path) => (
-                      <li key={path}>
-                        {stopOf(path) ? (
-                          <Link to="/read" search={{ step: stopOf(path) }}>
+          <details className="ask">
+            <summary>More about it</summary>
+            {step.facts.map((f) => (
+              <div key={f.label}>
+                <h2>{f.label}</h2>
+                <p className="names">
+                  {f.items.map((item) => (
+                    <code key={item}>{item}</code>
+                  ))}
+                </p>
+              </div>
+            ))}
+            {step.exports.length > 0 && (
+              <>
+                <h2>Look for</h2>
+                <p className="names">
+                  {step.exports.map((e) => (
+                    <code key={e}>{e}</code>
+                  ))}
+                </p>
+              </>
+            )}
+            {connected.map(
+              ([label, paths]) =>
+                paths.length > 0 && (
+                  <div key={label}>
+                    <h2>{label}</h2>
+                    <ul>
+                      {paths.slice(0, 8).map((path) => (
+                        <li key={path}>
+                          {stopOf(path) ? (
+                            <Link to="/read" search={{ step: stopOf(path) }}>
+                              <code>{said(path)}</code>
+                            </Link>
+                          ) : (
                             <code>{said(path)}</code>
-                          </Link>
-                        ) : (
-                          <code>{said(path)}</code>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                  {paths.length > 8 && <p className="small">and {paths.length - 8} more</p>}
-                </div>
-              ),
-          )}
-          {step.packages.length > 0 && (
-            <>
-              <h2>Outside packages</h2>
-              <p className="names">
-                {step.packages.slice(0, 14).map((p) => (
-                  <code key={p}>{p}</code>
-                ))}
-              </p>
-            </>
-          )}
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    {paths.length > 8 && <p className="small">and {paths.length - 8} more</p>}
+                  </div>
+                ),
+            )}
+            {step.packages.length > 0 && (
+              <>
+                <h2>Outside packages</h2>
+                <p className="names">
+                  {step.packages.slice(0, 14).map((p) => (
+                    <code key={p}>{p}</code>
+                  ))}
+                </p>
+              </>
+            )}
+          </details>
         </aside>
       </main>
       <Footer />
