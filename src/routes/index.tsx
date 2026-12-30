@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Compass, GitBranch, Layers, Sparkles, Network, Waypoints } from "lucide-react";
@@ -6,7 +6,7 @@ import { AuroraBackground } from "@/components/aurora-background";
 import { SiteNavbar } from "@/components/site-navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
-import { parseRepoUrl, DEFAULT_REPO_URL } from "@/lib/repo-url";
+import { parseRepoUrl, DEFAULT_REPO_URL, EXAMPLE_REPO_URL } from "@/lib/repo-url";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
@@ -135,6 +135,15 @@ function Hero() {
           )}
           <p className="mt-3 text-xs text-muted-foreground">
             Supports public GitHub repositories. No account required.
+          </p>
+          <Button asChild variant="outline" className="mt-6">
+            <Link to="/loading" search={{ repo: EXAMPLE_REPO_URL }}>
+              Try an example
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Opens a guide to Click, a Python library for command-line tools.
           </p>
         </motion.form>
 
