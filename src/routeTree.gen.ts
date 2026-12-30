@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as LoadingRouteImport } from './routes/loading'
 import { Route as ReadRouteImport } from './routes/read'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardArchitectureRouteImport } from './routes/dashboard.architecture'
 import { Route as DashboardConceptsRouteImport } from './routes/dashboard.concepts'
@@ -44,11 +43,6 @@ const LoadingRoute = LoadingRouteImport.update({
 const ReadRoute = ReadRouteImport.update({
   id: '/read',
   path: '/read',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -112,7 +106,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteWithChildren
   '/loading': typeof LoadingRoute
   '/read': typeof ReadRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/concepts': typeof DashboardConceptsRoute
   '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
@@ -129,7 +122,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/loading': typeof LoadingRoute
   '/read': typeof ReadRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/concepts': typeof DashboardConceptsRoute
   '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
@@ -148,7 +140,6 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRouteWithChildren
   '/loading': typeof LoadingRoute
   '/read': typeof ReadRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/architecture': typeof DashboardArchitectureRoute
   '/dashboard/concepts': typeof DashboardConceptsRoute
   '/dashboard/execution-flow': typeof DashboardExecutionFlowRoute
@@ -168,7 +159,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/loading'
     | '/read'
-    | '/sitemap.xml'
     | '/dashboard/architecture'
     | '/dashboard/concepts'
     | '/dashboard/execution-flow'
@@ -185,7 +175,6 @@ export interface FileRouteTypes {
     | '/'
     | '/loading'
     | '/read'
-    | '/sitemap.xml'
     | '/dashboard/architecture'
     | '/dashboard/concepts'
     | '/dashboard/execution-flow'
@@ -203,7 +192,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/loading'
     | '/read'
-    | '/sitemap.xml'
     | '/dashboard/architecture'
     | '/dashboard/concepts'
     | '/dashboard/execution-flow'
@@ -222,7 +210,6 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRouteWithChildren
   LoadingRoute: typeof LoadingRoute
   ReadRoute: typeof ReadRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -253,13 +240,6 @@ declare module '@tanstack/react-router' {
       path: '/read'
       fullPath: '/read'
       preLoaderRoute: typeof ReadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -379,18 +359,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRouteWithChildren,
   LoadingRoute: LoadingRoute,
   ReadRoute: ReadRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -8,9 +8,7 @@ const SEGMENT = /^[A-Za-z0-9._-]{1,100}$/;
 
 export const DEFAULT_REPO_URL = "https://github.com/facebook/react";
 
-export type RepoUrlResult =
-  | { ok: true; url: string; slug: string }
-  | { ok: false; error: string };
+export type RepoUrlResult = { ok: true; url: string; slug: string } | { ok: false; error: string };
 
 /** Validates and normalises a public GitHub repository URL. */
 export function parseRepoUrl(input: string): RepoUrlResult {
@@ -28,8 +26,10 @@ export function parseRepoUrl(input: string): RepoUrlResult {
     return { ok: false, error: "That doesn't look like a valid URL." };
   }
 
-  if (parsed.protocol !== "https:") return { ok: false, error: "Only https:// URLs are supported." };
-  if (parsed.username || parsed.password) return { ok: false, error: "Credentials in URLs are not allowed." };
+  if (parsed.protocol !== "https:")
+    return { ok: false, error: "Only https:// URLs are supported." };
+  if (parsed.username || parsed.password)
+    return { ok: false, error: "Credentials in URLs are not allowed." };
   if (parsed.port) return { ok: false, error: "Custom ports are not allowed." };
   if (!ALLOWED_HOSTS.has(parsed.hostname.toLowerCase())) {
     return { ok: false, error: "Only public github.com repositories are supported." };
@@ -40,7 +40,14 @@ export function parseRepoUrl(input: string): RepoUrlResult {
 
   const owner = parts[0]!;
   const repo = parts[1]!.replace(/\.git$/i, "");
-  if (!SEGMENT.test(owner) || !SEGMENT.test(repo) || owner === "." || owner === ".." || repo === "." || repo === "..") {
+  if (
+    !SEGMENT.test(owner) ||
+    !SEGMENT.test(repo) ||
+    owner === "." ||
+    owner === ".." ||
+    repo === "." ||
+    repo === ".."
+  ) {
     return { ok: false, error: "Use the form github.com/owner/repository." };
   }
 

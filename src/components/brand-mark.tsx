@@ -18,7 +18,15 @@ export function BrandMark({ className = "h-6 w-6" }: Props) {
           <stop offset="100%" stopColor="oklch(0.82 0.09 210)" />
         </linearGradient>
       </defs>
-      <rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke="url(#rp-grad)" strokeWidth="1.5" />
+      <rect
+        x="1.5"
+        y="1.5"
+        width="29"
+        height="29"
+        rx="8"
+        stroke="url(#rp-grad)"
+        strokeWidth="1.5"
+      />
       <path
         d="M10 22V10h6.5a3.5 3.5 0 0 1 1.6 6.6L22 22M10 16h6"
         stroke="url(#rp-grad)"

@@ -14,31 +14,25 @@ export function AuroraBackground({ className = "", intensity = "full" }: Props) 
       style={{ opacity }}
     >
       {/* Base gradient wash */}
-      <div
-        className="absolute inset-0"
-        style={{ background: "var(--gradient-hero)" }}
-      />
+      <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
 
       {/* Aurora blobs */}
       <motion.div
         className="aurora-blob absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full blur-[120px]"
         style={{
-          background:
-            "radial-gradient(circle, oklch(0.55 0.2 285 / 0.55), transparent 70%)",
+          background: "radial-gradient(circle, oklch(0.55 0.2 285 / 0.55), transparent 70%)",
         }}
       />
       <motion.div
         className="aurora-blob-alt absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full blur-[140px]"
         style={{
-          background:
-            "radial-gradient(circle, oklch(0.55 0.18 245 / 0.5), transparent 70%)",
+          background: "radial-gradient(circle, oklch(0.55 0.18 245 / 0.5), transparent 70%)",
         }}
       />
       <motion.div
         className="aurora-blob absolute -bottom-40 left-1/3 h-[500px] w-[500px] rounded-full blur-[130px]"
         style={{
-          background:
-            "radial-gradient(circle, oklch(0.65 0.12 210 / 0.35), transparent 70%)",
+          background: "radial-gradient(circle, oklch(0.65 0.12 210 / 0.35), transparent 70%)",
           animationDelay: "-8s",
         }}
       />
@@ -50,8 +44,7 @@ export function AuroraBackground({ className = "", intensity = "full" }: Props) 
       <div
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse at center, transparent 40%, var(--background) 100%)",
+          background: "radial-gradient(ellipse at center, transparent 40%, var(--background) 100%)",
         }}
       />
     </div>

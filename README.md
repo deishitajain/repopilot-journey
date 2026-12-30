@@ -22,22 +22,29 @@ Everything is worked out from the code itself. There is no language model, key o
 ## Run it
 
 ```sh
-bun install
-bun run dev
+npm install
+npm run dev
 ```
 
-`npm install` and `npm run dev` work too.
+It needs Node 22 or newer. Open the address it prints.
+
+## Put it online
+
+`npm run build` creates a plain static site in `dist/`. There is no server to run and no key to set.
+
+- **Vercel:** import this repository at vercel.com/new and press Deploy. `vercel.json` has the settings.
+- **Netlify or Cloudflare Pages:** the build command is `npm run build` and the folder is `dist`.
 
 ## Where things are
 
-| File | What it does |
-| --- | --- |
-| `src/lib/github.ts` | Lists and downloads the files |
-| `src/lib/languages.ts` | Finds imports, exports and comments in each language |
-| `src/lib/analyze.ts` | Decides what matters, the reading order and the explanations |
-| `src/lib/analysis-context.tsx` | Holds the guide, progress and settings |
-| `src/lib/guide.ts` | Exports |
-| `src/routes/` | The pages |
+| File                           | What it does                                                 |
+| ------------------------------ | ------------------------------------------------------------ |
+| `src/lib/github.ts`            | Lists and downloads the files                                |
+| `src/lib/languages.ts`         | Finds imports, exports and comments in each language         |
+| `src/lib/analyze.ts`           | Decides what matters, the reading order and the explanations |
+| `src/lib/analysis-context.tsx` | Holds the guide, progress and settings                       |
+| `src/lib/guide.ts`             | Exports                                                      |
+| `src/routes/`                  | The pages                                                    |
 
 To change which files are skipped, edit `IGNORE` in `analyze.ts`. To change how files are ranked, edit `NAME_SCORES` and `weigh` in the same file.
 
