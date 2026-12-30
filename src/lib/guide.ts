@@ -34,7 +34,7 @@ export function toMarkdown(a: RepoPilotAnalysis, properties = false): string {
     out.push(
       `### ${i + 1}. ${baseName(s.file)}`,
       "",
-      `${link(s.file)} · ${s.role} · about ${s.minutes} min`,
+      `${link(s.file)}, ${s.role}, about ${s.minutes} min`,
       "",
       s.reason,
       "",
@@ -102,7 +102,7 @@ p{margin:4pt 0}code{font:9.5pt ui-monospace,Menlo,Consolas,monospace;overflow-wr
 <h2>Reading order</h2>${a.journey
     .map(
       (s, i) =>
-        `<section><h3>${i + 1}. ${escape(baseName(s.file))}</h3><p class="q"><code>${escape(s.file)}</code> · ${s.role} · about ${s.minutes} min</p><p>${escape(s.reason)}</p><p>${escape(s.why)}</p></section>`,
+        `<section><h3>${i + 1}. ${escape(baseName(s.file))}</h3><p class="q"><code>${escape(s.file)}</code>, ${s.role}, about ${s.minutes} min</p><p>${escape(s.reason)}</p><p>${escape(s.why)}</p></section>`,
     )
     .join("")}
 <h2>Folders</h2>${list(a.modules.map((m) => [m.path, m.detail]))}

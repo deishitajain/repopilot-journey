@@ -1,10 +1,11 @@
 @import "@fontsource-variable/overpass";
 @import "@fontsource-variable/overpass-mono";
 
-/* RepoPilot looks like a wayfinding sign: yellow, black and one clear route. */
+/* RepoPilot is quiet black on white, with one blue line: the route. */
 :root {
   color-scheme: light;
-  --yellow: #ffcc00;
+  --route: #1f4fd8;
+  --tint: #eef1f6;
   --ink: #16161a;
   --quiet: #5c5c64;
   --rule: #d9d9de;
@@ -163,9 +164,9 @@ button:hover:enabled,
   margin-block: 24px;
 }
 
-/* The yellow sign at the top of every page */
+/* The band at the top of every page */
 .sign {
-  background: var(--yellow);
+  background: var(--tint);
 }
 .sign.full {
   min-height: 100vh;
@@ -295,10 +296,10 @@ form p {
   bottom: 50%;
   height: 100%;
   width: 6px;
-  background: var(--yellow);
+  background: var(--route);
 }
 .preview .stop {
-  border-color: var(--yellow);
+  border-color: var(--route);
 }
 .preview small {
   font-size: 0.9375rem;
@@ -316,7 +317,7 @@ form p {
   margin-bottom: 36px;
 }
 .how li {
-  border-top: 6px solid var(--yellow);
+  border-top: 2px solid var(--ink);
   padding-top: 14px;
 }
 .how p {
@@ -373,7 +374,7 @@ td:first-child {
   color: #c9c9d0;
 }
 .foot :focus-visible {
-  outline-color: var(--yellow);
+  outline-color: #fff;
 }
 
 .notice {
@@ -482,10 +483,10 @@ td:first-child {
 }
 .sections a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--yellow);
+  text-decoration-color: #fff;
 }
 .sections :focus-visible {
-  outline-color: var(--yellow);
+  outline-color: #fff;
   outline-offset: -3px;
 }
 
@@ -538,7 +539,7 @@ td:first-child {
   top: 10px;
   bottom: -10px;
   width: 10px;
-  background: var(--yellow);
+  background: var(--route);
 }
 .route h3 {
   padding-top: 6px;
@@ -663,7 +664,7 @@ summary {
   stroke-width: 1.5;
 }
 .map .on-route rect {
-  fill: var(--yellow);
+  fill: var(--route);
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -761,7 +762,7 @@ summary {
 }
 .strip a[aria-current] {
   box-shadow:
-    0 0 0 4px var(--yellow),
+    0 0 0 4px #fff,
     0 0 0 7px var(--ink);
 }
 .reading {
@@ -852,7 +853,7 @@ summary {
   cursor: default;
 }
 .question .right {
-  background: var(--yellow);
+  background: var(--route);
   border-color: var(--ink);
 }
 .question .wrong {
@@ -938,4 +939,52 @@ summary {
 }
 .repo {
   text-transform: capitalize;
+}
+
+/* The route line, wherever it appears */
+.stop,
+.strip a {
+  border-color: var(--route);
+}
+.route .read .stop,
+.strip .read a {
+  background: var(--route);
+  color: #fff;
+}
+.strip ol::before {
+  background: var(--route);
+}
+.strip a[aria-current] {
+  box-shadow:
+    0 0 0 3px var(--tint),
+    0 0 0 6px var(--route);
+}
+.preview {
+  background: #fff;
+  color: var(--ink);
+}
+.preview:hover {
+  background: #fafbfd;
+}
+.preview small {
+  color: var(--quiet);
+}
+.map .on-route text:not(.n) {
+  fill: #fff;
+}
+.map .on-route rect {
+  stroke: var(--route);
+}
+.map .on-route circle {
+  stroke: #fff;
+}
+.question .right {
+  background: #dfe7fb;
+  border-color: var(--route);
+}
+.bars .ours span {
+  background: var(--route);
+}
+.logo circle {
+  fill: var(--tint);
 }
