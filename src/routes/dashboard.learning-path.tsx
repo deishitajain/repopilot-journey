@@ -16,7 +16,7 @@ function LearningPathPage() {
       <PageHeader
         eyebrow="Learning Path"
         title="Your reading order"
-        subtitle={`${steps} files, ordered so that each one is introduced by something you have already read.`}
+        subtitle={`${steps} files, ordered so that, where possible, each one builds on something you have already read.`}
       />
 
       <div className="mb-8 rounded-2xl surface-elevated p-6">
