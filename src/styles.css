@@ -784,6 +784,28 @@ summary {
   margin-bottom: 14px;
 }
 
+.simply {
+  margin-top: 22px;
+}
+.simply button {
+  min-height: 40px;
+  padding: 6px 16px 4px;
+  font-size: 0.95rem;
+}
+.simply-text {
+  margin-top: 12px;
+  padding: 14px 18px;
+  background: var(--shade);
+  border-radius: 8px;
+}
+.simply-text pre {
+  white-space: pre-wrap;
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
 /* What the code does, in order */
 .steps li {
   position: relative;

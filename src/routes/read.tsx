@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { NeedsGuide } from "@/components/needs-guide";
 import { Footer, Header } from "@/components/page";
 import { Say, Steps } from "@/components/steps";
+import { Simply } from "@/components/simply";
 import { useAnalysis, useProgress } from "@/lib/analysis-context";
 import { said } from "@/lib/steps";
 import type { Question } from "@/lib/types";
@@ -114,6 +115,7 @@ function Reading() {
                 <p className="small">Open a step to see the lines that do it.</p>
               )}
               <Steps steps={step.steps} />
+              {step.code && <Simply code={step.code} title={step.title} />}
             </section>
           )}
           {step.inside.length > 0 && (
