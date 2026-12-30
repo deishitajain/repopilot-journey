@@ -1,7 +1,7 @@
 // What RepoPilot knows about each language: which files are source files, what
 // they import, what they export, and which file an import points at.
 
-export type Language = "js" | "python" | "go" | "rust" | "java" | "other";
+export type Language = "js" | "python" | "go" | "rust" | "java" | "html" | "style" | "other";
 
 const EXTENSIONS: Record<string, [Language, string]> = {
   ts: ["js", "TypeScript"],
@@ -36,10 +36,11 @@ const EXTENSIONS: Record<string, [Language, string]> = {
   lua: ["other", "Lua"],
   sh: ["other", "Shell"],
   zig: ["other", "Zig"],
-  html: ["other", "HTML"],
-  css: ["other", "CSS"],
+  html: ["html", "HTML"],
+  htm: ["html", "HTML"],
+  css: ["style", "CSS"],
   sql: ["other", "SQL"],
-  ipynb: ["other", "Jupyter Notebook"],
+  ipynb: ["python", "Jupyter Notebook"],
 };
 
 export const baseName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
@@ -56,7 +57,8 @@ const lookup = (path: string) => {
 export const languageOf = (path: string): Language | undefined => lookup(path)?.[0];
 export const languageName = (path: string): string | undefined => lookup(path)?.[1];
 /** Languages whose imports RepoPilot can follow. */
-export const canFollow = (path: string) => !["other", undefined].includes(languageOf(path));
+export const canFollow = (path: string) =>
+  !["other", "style", undefined].includes(languageOf(path));
 
 function all(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)]
@@ -131,6 +133,13 @@ export function importsOf(path: string, source: string): ImportRef[] {
       const tail = m[1]!.split("::").pop()!;
       refs.push({ spec: m[1]!, names: m[2] ? namesIn(m[2]) : /^[A-Z]/.test(tail) ? [tail] : [] });
     }
+  } else if (language === "html") {
+    for (const spec of all(source, /<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi))
+      refs.push({ spec, names: [] });
+    for (const spec of all(source, /<link\b[^>]*\bhref\s*=\s*["']([^"']+\.css)["']/gi))
+      refs.push({ spec, names: [] });
+    for (const spec of all(source, /<a\b[^>]*\bhref\s*=\s*["']([^"':#?]+\.html?)["'#?]/gi))
+      refs.push({ spec, names: [] });
   } else if (language === "java") {
     for (const spec of all(text, /^\s*import\s+(?:static\s+)?([\w.]+)\s*;?\s*$/gm))
       refs.push({ spec, names: [spec.split(".").pop()!] });
@@ -179,7 +188,7 @@ export function exportsOf(path: string, source: string): string[] {
     );
   } else if (language === "java") {
     names = all(text, /\b(?:class|interface|enum|record|object)\s+([A-Z]\w*)/g);
-  } else {
+  } else if (language === "other") {
     names = all(text, /^\s*(?:public\s+)?(?:class|module|def|function|func)\s+([A-Za-z]\w*)/gm);
   }
   return unique(names.filter((n) => n !== "from"));
@@ -307,6 +316,13 @@ export function resolveImport(from: string, ref: ImportRef, project: Project): s
   const { paths } = project;
   const one = (path: string | undefined) => (path && path !== from ? [path] : []);
   const { spec } = ref;
+
+  if (language === "html") {
+    if (/^([a-z]+:)?\/\//i.test(spec)) return [];
+    const clean = spec.replace(/[?#].*$/, "");
+    const near = join(dirName(from), clean);
+    return one([near, join("", clean), join("public", clean)].find((p) => paths.has(p)));
+  }
 
   if (language === "js") {
     const clean = spec.replace(/[?#].*$/, "");

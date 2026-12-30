@@ -722,6 +722,112 @@ summary {
   overflow-wrap: anywhere;
 }
 
+.ask summary small {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--quiet);
+}
+.ask .about {
+  display: block;
+  max-width: 66ch;
+  font-weight: 400;
+  font-size: 1.0625rem;
+}
+.facts {
+  max-width: 78ch;
+}
+
+.enter {
+  font: 700 1.5rem/1.2 var(--mono);
+  letter-spacing: -0.03em;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.made div,
+.ideas div {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 11px 0 9px;
+  border-top: 1px solid var(--rule);
+}
+.made dt,
+.ideas dt {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ideas pre,
+.bit pre {
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.ideas pre {
+  margin-top: 4px;
+  color: var(--quiet);
+}
+.bit {
+  margin: 4px 0 12px 22px;
+  padding: 12px 16px;
+  background: var(--shade);
+  border-radius: 8px;
+}
+.bit figcaption {
+  font-size: 0.875rem;
+  color: var(--quiet);
+}
+.whole {
+  margin-top: 36px;
+  border-bottom: 1px solid #c9c9d0;
+}
+.whole .code {
+  margin-bottom: 14px;
+}
+
+/* What the code does, in order */
+.steps li {
+  position: relative;
+  padding-left: 22px;
+}
+.steps li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.92em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--route);
+}
+.steps li:has(> details) {
+  padding-left: 0;
+}
+.steps li:has(> details)::before {
+  content: none;
+}
+.steps summary::marker {
+  color: var(--route);
+}
+.steps p,
+.steps summary {
+  max-width: 78ch;
+  padding: 5px 0;
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+.steps .steps {
+  margin-left: 3px;
+  border-left: 2px solid #c9d3ee;
+  padding-left: 12px;
+}
+.steps .steps li::before {
+  width: 5px;
+  height: 5px;
+}
+.ask > .steps {
+  padding-bottom: 20px;
+}
+
 /* Reading */
 .strip {
   padding-block: 6px 26px;
@@ -779,7 +885,11 @@ summary {
   margin-block: 18px 24px;
 }
 .reading article section {
-  padding: 48px 0 0;
+  padding: 36px 0 0;
+}
+.reading article h2 {
+  font-size: 1.5rem;
+  margin-bottom: 14px;
 }
 .reading aside h2 {
   font-size: 1.1rem;
@@ -904,6 +1014,10 @@ summary {
   }
 }
 @media (max-width: 480px) {
+  .made div,
+  .ideas div {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .how {
     grid-template-columns: 1fr;
   }

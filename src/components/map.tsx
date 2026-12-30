@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Say } from "@/components/steps";
 import { useAnalysis } from "@/lib/analysis-context";
+import { said } from "@/lib/steps";
 import type { ArchGraphNode } from "@/lib/types";
 
 const W = 196;
@@ -7,10 +9,9 @@ const H = 46;
 
 /** The files and the imports between them. Entry points are on the left. */
 export function Map() {
-  const { graph, journey } = useAnalysis();
+  const { graph, journey, unit } = useAnalysis();
   const [picked, setPicked] = useState(graph.nodes[0]?.id);
-  if (!graph.nodes.length)
-    return <p>No connections were found between the files that were read.</p>;
+  if (!graph.nodes.length) return <p>No connections were found in the code that was read.</p>;
 
   const at = new globalThis.Map(graph.nodes.map((n) => [n.id, n.position]));
   const xs = graph.nodes.map((n) => n.position.x);
@@ -41,7 +42,7 @@ export function Map() {
 
   return (
     <div className="map">
-      <div className="map-scroll" tabIndex={0} role="group" aria-label="Map of files">
+      <div className="map-scroll" tabIndex={0} role="group" aria-label={`Map of ${unit}s`}>
         <svg viewBox={box.join(" ")} style={{ minWidth: box[2]! * 0.76, maxWidth: box[2]! * 1.15 }}>
           {edges.map((e) => (
             <path key={e.id} d={path(e.source, e.target)} className={lit(e) ? "lit" : undefined} />
@@ -52,7 +53,7 @@ export function Map() {
               role="button"
               tabIndex={0}
               aria-pressed={n.id === picked}
-              aria-label={n.id}
+              aria-label={said(n.id)}
               transform={`translate(${n.position.x} ${n.position.y})`}
               className={stop(n.id) ? "on-route" : undefined}
               onClick={() => setPicked(n.id)}
@@ -84,9 +85,11 @@ function Detail({ node }: { node: ArchGraphNode }) {
   return (
     <div className="map-detail" aria-live="polite">
       <h3>
-        <code>{node.id}</code>
+        <code>{said(node.id)}</code>
       </h3>
-      <p>{node.purpose}</p>
+      <p>
+        <Say>{node.purpose}</Say>
+      </p>
       <dl>
         <dt>Relies on</dt>
         <dd>{names(node.dependencies)}</dd>

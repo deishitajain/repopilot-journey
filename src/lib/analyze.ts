@@ -17,7 +17,11 @@ import {
   resolveImport,
   type Project,
 } from "./languages";
+import { ANALYSIS_VERSION } from "./types";
 import type { RepoMeta, TreeFile } from "./github";
+import { languagesOf, teacher } from "./ideas";
+import { fewFiles, howItWorks, insideOf, pieceRoute, traces } from "./inside";
+import { readParts } from "./parts";
 import { checkChoice, checkOrder } from "./check";
 import { readJson } from "./json";
 import type {
@@ -30,8 +34,8 @@ import type {
   Term,
 } from "./types";
 
-export const ANALYSIS_VERSION = 2;
-const JOURNEY = 9;
+const JOURNEY = 7;
+const PIECES = 10;
 const GRAPH = 14;
 const COLUMN = 5;
 const CODE_LINES = 260;
@@ -143,6 +147,12 @@ export function findEntries(
     if (typeof json["main"] !== "string" && !json["exports"])
       add(resolveFile(join(root, "index"), project), `The default file for ${label}.`);
   }
+
+  // With nothing to build, a website begins at its page.
+  if (!manifests.some((p) => baseName(p) === "package.json"))
+    source
+      .filter((p) => /^((public|src|docs|frontend|client|static)\/)?index\.html?$/.test(p))
+      .forEach((p) => add(p, "The page that a browser opens first."));
 
   const rules: [RegExp, string][] = [
     [
@@ -363,7 +373,7 @@ export function analyze(input: Input): RepoPilotAnalysis {
   const weigh = (f: FileInfo) => evidenceFor(f).reduce((n, e) => n + e.points, 0);
   const byWeight = [...info.values()].sort((a, b) => weigh(b) - weigh(a));
 
-  /* The journey: README, manifest, the best entry point, then outwards. */
+  /* The journey: one way in, then outwards along what it uses. */
   const start = [...readable]
     .map((e) => info.get(e.path)!)
     .sort(
@@ -372,11 +382,17 @@ export function analyze(input: Input): RepoPilotAnalysis {
         entries.findIndex((e) => e.path === a.path) - entries.findIndex((e) => e.path === b.path),
     )[0];
   const chosen = new Set<string>(start ? [start.path] : []);
-  const opening = [readme, manifests.find((m) => !m.includes("/")) ?? manifests[0]].filter(
-    (p): p is string => !!p && contents.has(p),
+  // A README with only a title teaches nothing.
+  const readmeWords = readme ? (contents.get(readme) ?? "").split(/\s+/).filter(Boolean).length : 0;
+  // The way in has to lead somewhere, so what it uses most comes too.
+  const firstUse = byWeight.find(
+    (f) => start?.imports.includes(f.path) && languageOf(f.path) !== "style",
   );
+  if (firstUse) chosen.add(firstUse.path);
   for (const file of byWeight) {
-    if (chosen.size >= JOURNEY - opening.length) break;
+    if (chosen.size >= JOURNEY) break;
+    // A list of colours and sizes needs no explaining.
+    if (languageOf(file.path) === "style") continue;
     chosen.add(file.path);
   }
   const order: string[] = [];
@@ -401,6 +417,17 @@ export function analyze(input: Input): RepoPilotAnalysis {
     pool.delete(next);
   }
 
+  /* Inside the files. */
+  const program = readParts(new Map([...info.values()].map((f) => [f.path, f.text])));
+  const small = fewFiles(program, contents);
+  const teach = teacher();
+  const onPage = small && [...program.parts.values()].some((p) => p.kind === "page");
+  // A script has no page to begin with, so its first stop is an overview of the file.
+  const firstIdeas = small && !onPage && start ? teach(start.path, start.text.split("\n"), 1) : [];
+  const pieces = small
+    ? pieceRoute(program, PIECES, { pick, shuffle, teach, entry: start?.path })
+    : undefined;
+
   const describe = (f: FileInfo): string => {
     if (f.about) return f.about;
     const parts: string[] = [];
@@ -415,36 +442,23 @@ export function analyze(input: Input): RepoPilotAnalysis {
     [...info.values()].filter((f) => f.path !== path).flatMap((f) => f.exports);
   const allPaths = [...info.keys()];
 
-  const journey: LearningStep[] = [];
-  for (const path of opening) {
-    const text = contents.get(path)!;
-    const isReadme = path === readme;
-    const lines = text.split("\n");
-    const json = isReadme ? undefined : readJson(text);
-    const packages = Object.keys({ ...((json?.["dependencies"] as object) ?? {}) });
-    journey.push({
-      file: path,
-      title: isReadme ? "What the project says about itself" : "What the project is made of",
-      role: isReadme ? "Overview" : "Manifest",
-      minutes: minutesFor(isReadme ? lines.length : Math.min(lines.length, 80)),
-      lines: lines.length,
-      reason: isReadme
-        ? "Start with the authors' own words, so their vocabulary is familiar when it turns up in the code."
-        : "Lists what the project depends on and how it is started or built.",
-      why: isReadme
-        ? "Read the introduction and skim the rest. You only need the purpose for now."
-        : "It names the outside packages you'll meet, and often the file where the code begins.",
-      exports: [],
-      imports: [],
-      usedBy: [],
-      packages,
-      code: lines.slice(0, CODE_LINES).join("\n"),
-      hidden: Math.max(0, lines.length - CODE_LINES),
-      questions: [],
-      evidence: [],
+  const onward = (f: FileInfo, later: string[]) =>
+    later.map((p) => {
+      const names = info
+        .get(p)!
+        .exports.filter((e) => new RegExp(`\\b${e.replace(/\W/g, "\\$&")}\\b`).test(f.text));
+      return {
+        file: p,
+        because: names.length
+          ? `This file uses ${list(
+              names.map((n) => `\`${n}\``),
+              3,
+            )} from it.`
+          : describe(info.get(p)!).slice(0, 160),
+      };
     });
-  }
-  order.forEach((path, i) => {
+  const journey: LearningStep[] = [];
+  const fileStop = (path: string, i: number) => {
     const f = info.get(path)!;
     const before = order.slice(0, i);
     const importers = before.filter((p) => f.usedBy.includes(p));
@@ -469,6 +483,13 @@ export function analyze(input: Input): RepoPilotAnalysis {
     const lines = f.text.split("\n");
     journey.push({
       file: path,
+      path,
+      from: 1,
+      steps: [],
+      inside: insideOf(path, program),
+      ideas: teach(path, lines, 1),
+      onward: onward(f, later),
+      facts: [],
       title: shortName(path),
       role: isEntry(path) ? "Entry point" : roleOf(path),
       minutes: minutesFor(f.lines),
@@ -487,7 +508,22 @@ export function analyze(input: Input): RepoPilotAnalysis {
         .map((e) => ({ ...e, points: Math.round(e.points) }))
         .filter((e) => e.points),
     });
-  });
+  };
+  if (!pieces) order.forEach(fileStop);
+  else {
+    if (!onPage && start) {
+      fileStop(start.path, order.length);
+      Object.assign(journey[0]!, {
+        ideas: firstIdeas,
+        why: entries.find((e) => e.path === start.path)!.why,
+        questions: [],
+        onward: pieces.journey
+          .slice(0, 3)
+          .map((s) => ({ file: s.file, because: s.purpose ?? s.reason })),
+      });
+    }
+    journey.push(...pieces.journey);
+  }
 
   /* Following one path of imports down from the start. */
   const flow: { file: string; detail: string }[] = [];
@@ -504,13 +540,20 @@ export function analyze(input: Input): RepoPilotAnalysis {
     f = next;
   }
 
-  /* The map. */
-  const mapped = [...new Set([...order, ...byWeight.map((f) => f.path)])]
-    .filter((p) => order.includes(p) || info.get(p)!.usedBy.length || info.get(p)!.imports.length)
+  /* The map. In a small project it shows pieces of code instead of files. */
+  const links = (p: string) => (pieces ? program.parts.get(p)!.uses : info.get(p)!.imports);
+  const users = (p: string) => (pieces ? program.parts.get(p)!.usedBy : info.get(p)!.usedBy);
+  const nameOf = (p: string) => (pieces ? program.parts.get(p)!.name : shortName(p));
+  const far = pieces?.distance ?? distance;
+  const onRoute = pieces
+    ? pieces.journey.map((s) => s.file).filter((p) => program.parts.has(p) && !p.endsWith("#page"))
+    : order;
+  const mapped = [...new Set([...onRoute, ...(pieces?.ranked ?? byWeight.map((f) => f.path))])]
+    .filter((p) => onRoute.includes(p) || users(p).length || links(p).length)
     .slice(0, GRAPH);
   const columns = new Map<number, string[]>();
   for (const p of mapped) {
-    const d = Math.min(distance.get(p) ?? 4, 4);
+    const d = Math.min(far.get(p) ?? 4, 4);
     columns.set(d, [...(columns.get(d) ?? []), p]);
   }
   // Tall columns are split, so the map stays readable.
@@ -524,24 +567,20 @@ export function analyze(input: Input): RepoPilotAnalysis {
       );
     });
   const nodes = stacks.flatMap((stack, x) =>
-    stack.map((p, y, all) => {
-      const f = info.get(p)!;
-      return {
-        id: p,
-        label: shortName(p),
-        kind: kindOf(p),
-        position: { x: x * 260, y: (y - (all.length - 1) / 2) * 110 + (x % 2) * 30 },
-        purpose: describe(f),
-        dependencies: f.imports.map(shortName),
-        usedBy: f.usedBy.map(shortName),
-        lines: f.lines,
-      };
-    }),
+    stack.map((p, y, all) => ({
+      id: p,
+      label: nameOf(p),
+      kind: kindOf(p),
+      position: { x: x * 260, y: (y - (all.length - 1) / 2) * 110 + (x % 2) * 30 },
+      purpose: pieces ? pieces.describe(p) : describe(info.get(p)!),
+      dependencies: links(p).map(nameOf),
+      usedBy: users(p).map(nameOf),
+      lines: pieces ? 0 : info.get(p)!.lines,
+    })),
   );
   const edges = mapped.flatMap((p) =>
-    info
-      .get(p)!
-      .imports.filter((t) => mapped.includes(t))
+    links(p)
+      .filter((t) => mapped.includes(t))
       .map((t) => ({ id: `${p}>${t}`, source: p, target: t })),
   );
 
@@ -599,11 +638,18 @@ export function analyze(input: Input): RepoPilotAnalysis {
     }));
 
   /* Words about the whole. */
-  const readmeText = readme ? contents.get(readme)! : "";
+  const readmeText = (readme && contents.get(readme)) ?? "";
   const about = meta.description?.trim().replace(/([^.!?])$/, "$1.");
   const intro = readmeIntro(readmeText, meta.name, !about);
+  // With no description, a web page still says what it is in its title.
+  const page = [...contents].find(([p]) => /(^|\/)index\.html?$/.test(p))?.[1] ?? "";
+  const said = [
+    /<meta\s+name=["']description["']\s+content=["']([^"']+)/i.exec(page)?.[1],
+    /<title>([^<]+)/i.exec(page)?.[1],
+  ].find((t) => t && t.trim().length > 12);
   const summary =
     [about, intro].filter(Boolean).join(" ") ||
+    said?.replace(/&amp;/g, "&").trim() ||
     "The repository has no description, and its README has no introduction.";
   const framework = detectFramework(
     dependencies.flatMap((d) => d.items),
@@ -618,25 +664,77 @@ export function analyze(input: Input): RepoPilotAnalysis {
 
   const highlights = [
     start && `The code begins in ${start.path}.`,
-    hub?.usedBy.length
+    !pieces && hub?.usedBy.length
       ? `${hub.path} is depended on more than any other file that was read.`
       : undefined,
     modules[0] && `Most of the source is in ${list(modules.slice(0, 3).map((m) => m.path))}.`,
     framework && `It is built with ${framework}.`,
+    readme && readmeWords <= 25
+      ? "The README is almost empty, so this guide comes from the code itself."
+      : undefined,
   ].filter((t): t is string => !!t);
 
+  const works = howItWorks(program);
+
+  /* The way in, and what the reader will meet there. */
+  const entry = start && {
+    path: start.path,
+    why: [
+      entries.find((e) => e.path === start.path)!.why,
+      source.length === 1
+        ? `It is also the only code file, ${start.lines.toLocaleString("en")} lines long, so everything happens in here.`
+        : start.imports.length
+          ? `It brings in ${list(start.imports.map(shortName))}, so the rest can be followed from here.`
+          : undefined,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+  const outside = [...program.libraries, ...glossary.map((g) => g.term)].map(
+    (name) => [name, KNOWN[/tailwind/.test(name) ? "tailwindcss" : name]] as const,
+  );
+  const madeWith: Term[] = [
+    ...languagesOf(new Map([...info.values()].map((f) => [f.path, f.text]))),
+    ...outside
+      .flatMap(([term, definition]) =>
+        definition ? [{ term: SPELLED[term] ?? term, definition }] : [],
+      )
+      .filter((t, i, all) => all.findIndex((o) => o.definition === t.definition) === i)
+      .slice(0, 6),
+  ];
+  const flows = traces(program);
+  const spread = pieces
+    ? [...program.parts.values()]
+        .filter((p) => p.kind === "function" && p.usedBy.length > 1)
+        .sort((a, b) => b.usedBy.length - a.usedBy.length)[0]
+    : undefined;
   const interview = [
+    ...flows
+      .slice(0, 12)
+      .filter((t) => t.steps[0]?.runs && t.steps[0].steps.length > 1)
+      .slice(0, 3)
+      .map((t) => ({
+        q: `What happens in the code when someone uses “${t.label}”?`,
+        a: `${t.steps[0]!.text} ${t.steps[0]!.steps.map((s) => s.text.replace(/:$/, ", it takes a few more steps.")).join(" ")}`,
+      })),
+    spread && {
+      q: `What would you check after changing ${spread.name}?`,
+      a: `Everything that uses it: ${list(
+        spread.usedBy.map((id) => program.parts.get(id)!.name),
+        8,
+      )}.`,
+    },
     start && {
       q: `Where does execution begin in ${meta.name}, and how do you know?`,
       a: `In ${start.path}. ${entries.find((e) => e.path === start.path)!.why}`,
     },
-    hub && hub.usedBy.length > 1
+    !pieces && hub && hub.usedBy.length > 1
       ? {
           q: `Which file would you be most careful about changing?`,
           a: `${hub.path}. ${plural(hub.usedBy.length, "file")} that RepoPilot read depend on it: ${list(hub.usedBy.map(shortName), 6)}.`,
         }
       : undefined,
-    flow.length > 2
+    !pieces && flow.length > 2
       ? {
           q: "Walk through one path from the entry point into the core.",
           a: `${flow.map((s) => shortName(s.file)).join(", then ")}. Each one relies on the next.`,
@@ -669,14 +767,20 @@ export function analyze(input: Input): RepoPilotAnalysis {
   const followed = source.filter((f) => canFollow(f.path)).length;
   const limits = [
     `RepoPilot read ${plural(info.size, "source file")} of ${source.length.toLocaleString("en")}. Counts such as "used by" cover only those files.`,
-    followed < source.length / 2
+    pieces
+      ? "Nearly all the code is in very few files, so the route goes through pieces of code instead of whole files."
+      : undefined,
+    program.parts.size
+      ? "The explanations say what the code does. RepoPilot can't know why the author chose to do it that way."
+      : undefined,
+    !pieces && followed < source.length / 2
       ? "Imports can't be followed in this project's main language yet, so the order relies on file names and sizes."
       : undefined,
     input.truncated
       ? "GitHub shortened the file list because the repository is very large, so some folders are missing."
       : undefined,
     input.failed ? `${plural(input.failed, "file")} could not be downloaded.` : undefined,
-    "The map follows imports. It can't see connections made while the program runs, such as plugins or network calls.",
+    `The map follows ${pieces ? "calls" : "imports"}. It can't see connections made while the program runs, such as plugins or network calls.`,
   ].filter((t): t is string => !!t);
 
   const ignored = new Map<string, { why: string; n: number }>();
@@ -710,9 +814,16 @@ export function analyze(input: Input): RepoPilotAnalysis {
     },
     summary,
     highlights,
+    unit: pieces ? "piece" : "file",
+    entry,
+    madeWith,
+    works,
+    traces: flows,
     journey,
-    check: checkOrder(order, (p) => info.get(p)!.imports),
-    choice: checkChoice(order, [...info.keys()], (p) => info.get(p)!.imports),
+    check: pieces ? pieces.check : checkOrder(order, (p) => info.get(p)!.imports),
+    choice: pieces
+      ? pieces.choice
+      : checkChoice(order, [...info.keys()], (p) => info.get(p)!.imports),
     flow,
     modules,
     graph: { nodes, edges },
@@ -1001,6 +1112,14 @@ function detectFramework(packages: string[], files: TreeFile[]): string | undefi
   return files.some((f) => f.path === "manage.py") ? "Django" : undefined;
 }
 
+const SPELLED: Record<string, string> = {
+  "cdn.tailwindcss.com": "Tailwind CSS",
+  tailwindcss: "Tailwind CSS",
+  "chart.js": "Chart.js",
+  lucide: "Lucide",
+  react: "React",
+  express: "Express",
+};
 const KNOWN: Record<string, string> = {
   react: "A library for building interfaces from components.",
   "react-dom": "Puts React components on a web page.",
@@ -1009,6 +1128,34 @@ const KNOWN: Record<string, string> = {
   express: "A small web server framework for Node.js.",
   zod: "Checks that data has the expected shape.",
   typescript: "Adds types to JavaScript.",
+  "chart.js": "Draws charts, such as line and bar charts.",
+  lucide: "A set of small icons.",
+  jquery: "An older library that makes it shorter to change a page.",
+  bootstrap: "Ready-made styles for buttons, grids and forms.",
+  three: "Draws 3D scenes in the browser.",
+  d3: "Draws charts and maps from data.",
+  gsap: "Animates parts of a page.",
+  firebase: "A ready-made database and sign-in from the cloud.",
+  "socket.io": "Sends messages between browser and server instantly.",
+  mongoose: "Stores and reads data in a MongoDB database.",
+  flask: "A small framework for websites in Python.",
+  django: "A large framework for websites in Python.",
+  fastapi: "A framework for web services in Python.",
+  requests: "Asks web addresses for data in Python.",
+  matplotlib: "Draws charts in Python.",
+  seaborn: "Draws statistical charts in Python.",
+  sklearn: "Ready-made machine learning methods.",
+  tensorflow: "Builds and trains neural networks.",
+  torch: "Builds and trains neural networks.",
+  streamlit: "Turns a Python script into a web page.",
+  cv2: "Works with images and video.",
+  random: "Makes random numbers and choices.",
+  math: "Common maths functions.",
+  datetime: "Works with dates and times.",
+  time: "Works with time and waiting.",
+  sqlite3: "A small database kept in one file.",
+  tkinter: "Makes desktop windows in Python.",
+  pygame: "Makes games in Python.",
   tailwindcss: "Styles pages with small utility classes.",
   axios: "Makes web requests.",
   fs: "Node.js module for reading and writing files.",

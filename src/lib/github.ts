@@ -17,7 +17,7 @@ import type { FileCounts, RepoPilotAnalysis } from "./types";
 import { parseRepoUrl } from "./repo-url";
 
 const MAX_FILES = 70;
-const MAX_BYTES = 200_000;
+const MAX_BYTES = 600_000;
 const MAX_MANIFESTS = 40;
 
 export interface RepoMeta {

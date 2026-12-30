@@ -1,12 +1,18 @@
 # RepoPilot
 
-RepoPilot helps you learn an unfamiliar codebase. Give it a public GitHub repository and it works out what to read, in what order, and why each file comes next.
+RepoPilot helps you learn an unfamiliar codebase. Give it a public GitHub repository and it works out what to read and in what order, and explains what each part of the code does.
 
 ## What it does
 
 - Finds where the code begins, then follows imports outwards.
-- Puts up to nine files in a reading order, with a reason for each one.
-- Shows how each file scored, so you can disagree with it.
+- Picks one file to begin with and says why, along with the languages and libraries it uses, in plain words.
+- Follows the connections from there for up to ten stops. Nobody has to page through every file.
+- Teaches each coding idea once, next to a line of the project that uses it.
+- Shows code a few lines at a time, beside the step that it carries out.
+- Looks inside files and writes out what each function does, step by step, in plain English.
+- Follows what happens after a click, from the first function to the last.
+- When a project is only a few large files, plans a route through its functions, data and screens instead.
+- Shows how each stop scored, so you can disagree with it.
 - Asks how long you have and shows how far you would get.
 - Compares its choice of files, and their order, with alphabetical order and with chance.
 - Draws a map of how the files connect, with the route on it.
@@ -28,7 +34,9 @@ On the repositories tried, the choice of files made a large difference and the o
 
 - Public GitHub repositories only.
 - GitHub allows 60 list requests an hour for each network. A guide uses two.
-- Imports are followed in JavaScript, TypeScript, Python, Go, Rust and Java. Other languages are ordered by file name and size.
+- The explanations say what the code does, not why the author wrote it that way.
+- JavaScript, TypeScript and the scripts in HTML pages are parsed, so they are explained best. Python and languages with braces are read by their layout.
+- Imports are followed in HTML, JavaScript, TypeScript, Python, Go, Rust and Java. Other languages are ordered by file name and size.
 - At most 70 source files are read, so large projects are only partly covered.
 
 ## Run it
@@ -53,6 +61,11 @@ It needs Node 22 or newer. Open the address it prints.
 | ------------------------------ | ------------------------------------------------------------ |
 | `src/lib/github.ts`            | Lists and downloads the files                                |
 | `src/lib/languages.ts`         | Finds imports, exports and comments in each language         |
+| `src/lib/parts.ts`             | Splits files into pieces and joins them by who uses whom     |
+| `src/lib/javascript.ts`        | Turns JavaScript and web pages into steps and actions        |
+| `src/lib/inside.ts`            | Explains how the pieces work together, and the piece route   |
+| `src/lib/ideas.ts`             | Coding ideas and languages in plain words                    |
+| `src/lib/words.ts`             | Puts conditions and function names into words                |
 | `src/lib/analyze.ts`           | Decides what matters, the reading order and the explanations |
 | `src/lib/check.ts`             | Tests the choice and the order of files                      |
 | `src/lib/analysis-context.tsx` | Holds the guide and progress                                 |

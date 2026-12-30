@@ -8,8 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ANALYSIS_VERSION } from "./analyze";
-import { analyzeRepository, type Stage } from "./github";
+import type { Stage } from "./github";
+import { ANALYSIS_VERSION } from "./types";
 import type { FileCounts, RepoPilotAnalysis } from "./types";
 
 // The latest guide and all progress stay in this browser. Nothing is sent to
@@ -79,15 +79,19 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       setError(null);
       setCounts({});
       setStage("find");
-      analyzeRepository(
-        repoUrl,
-        (nextStage, nextCounts) => {
-          if (controller.signal.aborted) return;
-          setStage(nextStage);
-          setCounts((c) => ({ ...c, ...nextCounts }));
-        },
-        controller.signal,
-      )
+      // Reading code takes a parser, so it is only downloaded when it is needed.
+      import("./github")
+        .then(({ analyzeRepository }) =>
+          analyzeRepository(
+            repoUrl,
+            (nextStage, nextCounts) => {
+              if (controller.signal.aborted) return;
+              setStage(nextStage);
+              setCounts((c) => ({ ...c, ...nextCounts }));
+            },
+            controller.signal,
+          ),
+        )
         .then((next) => {
           if (controller.signal.aborted) return;
           save(GUIDE, next);
@@ -99,9 +103,11 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
           console.error(e);
           setStage(null);
           setError(
-            e instanceof Error && e.message.length < 200
-              ? e.message
-              : "The repository could not be analysed.",
+            /import|module script/i.test(String(e))
+              ? "RepoPilot couldn’t load fully. Reload the page and try again."
+              : e instanceof Error && e.message.length < 200
+                ? e.message
+                : "The repository could not be analysed.",
           );
         });
     },

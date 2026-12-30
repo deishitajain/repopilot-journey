@@ -18,26 +18,36 @@ export function Bars({ rows }: { rows: { label: string; share: number; text: str
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
-export function Checks({ choice, order }: { choice?: ChoiceCheck; order?: OrderCheck }) {
+export function Checks({
+  choice,
+  order,
+  unit,
+}: {
+  choice?: ChoiceCheck;
+  order?: OrderCheck;
+  unit: "file" | "piece";
+}) {
+  const things = unit === "file" ? "files" : "pieces";
   const count = (stops: { connected: boolean }[]) => stops.filter((s) => s.connected).length;
   return (
     <div className="checks">
       {choice && (
         <section>
-          <h3>Were these the right files?</h3>
+          <h3>Were these the right {things}?</h3>
           <p>
-            The share of all the imports RepoPilot found that start or end at a file on the route.
+            The share of all the {unit === "file" ? "imports" : "links between pieces of code"}{" "}
+            RepoPilot found that start or end at a {unit} on the route.
           </p>
           <Bars
             rows={[
               { label: "This route", share: choice.chosen, text: percent(choice.chosen) },
               {
-                label: "First files A to Z",
+                label: `First ${things} A to Z`,
                 share: choice.alphabetical,
                 text: percent(choice.alphabetical),
               },
               {
-                label: "Files picked at random",
+                label: "Picked at random",
                 share: choice.chance,
                 text: percent(choice.chance),
               },
@@ -49,21 +59,21 @@ export function Checks({ choice, order }: { choice?: ChoiceCheck; order?: OrderC
         <section>
           <h3>Does the order help?</h3>
           <p>
-            How many of the {order.route.length} source files arrive after another file they connect
-            to. The first one never can.
+            How many of the {order.route.length} {unit === "file" ? "source files" : "pieces"}{" "}
+            arrive after another one they connect to. The first one never can.
           </p>
           <Bars
             rows={[
               { label: "This order", n: count(order.route) },
-              { label: "Same files A to Z", n: count(order.alphabetical) },
-              { label: "Same files shuffled", n: order.chance },
+              { label: `Same ${things} A to Z`, n: count(order.alphabetical) },
+              { label: `Same ${things} shuffled`, n: order.chance },
             ].map(({ label, n }) => ({
               label,
               share: n / order.route.length,
               text: Number.isInteger(n) ? String(n) : n.toFixed(1),
             }))}
           />
-          <p className="small">{verdict(order)}</p>
+          <p className="small">{verdict(order, things)}</p>
         </section>
       )}
       <p className="small">
@@ -74,11 +84,12 @@ export function Checks({ choice, order }: { choice?: ChoiceCheck; order?: OrderC
   );
 }
 
-function verdict(order: OrderCheck) {
+function verdict(order: OrderCheck, things: string) {
   const ours = order.route.filter((s) => s.connected).length;
   const gain = ours - Math.max(order.chance, order.alphabetical.filter((s) => s.connected).length);
-  if (gain < 0.01) return "Here the order makes no difference. The choice of files is what counts.";
+  if (gain < 0.01)
+    return `Here the order makes no difference. The choice of ${things} is what counts.`;
   if (gain < 1)
-    return "The gain is small. These files are so closely connected that most orders would work.";
+    return `The gain is small. These ${things} are so closely connected that most orders would work.`;
   return "Here the order makes a clear difference.";
 }
